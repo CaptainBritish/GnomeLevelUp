@@ -714,3 +714,33 @@ RegisterLocaleBuilder("zhCN", function() return { ["Restore Debug tuning, includ
 RegisterLocaleBuilder("zhCN", function() return { ["Saved Beast Training"] = "已保存的野兽训练", ["Last refreshed: %s"] = "上次刷新：%s", ["Last refreshed: unknown"] = "上次刷新：未知", ["Open Beast Training to refresh this list."] = "打开野兽训练以刷新此列表。" } end)
 
 RegisterLocaleBuilder("zhCN", function() return { ["Total played: %s"] = "总游戏时间：%s" } end)
+
+RegisterLocaleBuilder("zhCN", function() return {
+    ["General"] = "常规",
+    ["Layout"] = "布局",
+    ["3D portrait controls"] = "3D头像设置",
+    ["Level timeline"] = "等级时间线",
+    ["Effects"] = "效果",
+    ["Controls"] = "操作",
+    ["Screenshots"] = "截图",
+    ["Costs"] = "费用",
+    ["Filters"] = "筛选",
+    ["Particles"] = "粒子",
+    ["Reports"] = "报告",
+    ["Records"] = "纪录",
+    ["Expand or collapse this section."] = "展开或折叠此部分。",
+} end)
+
+RegisterLocaleBuilder("zhCN", function() return {
+    ["Separate settings for each Druid form"] = "为每种德鲁伊形态单独保存设置",
+    ["Save separate 3D portrait adjustments for each Druid form on this character. Disable forced 2D portraits to use this option."] = "为此角色的每种德鲁伊形态单独保存3D头像设置。关闭强制2D头像后可使用此选项。",
+} end)
+
+RegisterLocaleBuilder("zhCN", function() return { ["%d skills left to train"] = "还有%d项技能待训练" } end)
+
+RegisterLocaleBuilder("zhCN", function() return {
+    ["Show untrained skill count"] = "显示待训练技能数量",
+    ["Show remaining class training on the minimap button. Counts above nine display as 9+."] = "在小地图按钮上显示待训练的职业技能数量，超过九项时显示9+。",
+} end)
+
+RegisterLocaleBuilder("zhCN", function() return { ["Theme and layout"] = "主题与布局" } end)

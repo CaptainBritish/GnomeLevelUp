@@ -714,3 +714,33 @@ RegisterLocaleBuilder("zhTW", function() return { ["Restore Debug tuning, includ
 RegisterLocaleBuilder("zhTW", function() return { ["Saved Beast Training"] = "已儲存的野獸訓練", ["Last refreshed: %s"] = "上次更新：%s", ["Last refreshed: unknown"] = "上次更新：未知", ["Open Beast Training to refresh this list."] = "開啟野獸訓練以更新此清單。" } end)
 
 RegisterLocaleBuilder("zhTW", function() return { ["Total played: %s"] = "總遊戲時間：%s" } end)
+
+RegisterLocaleBuilder("zhTW", function() return {
+    ["General"] = "一般",
+    ["Layout"] = "配置",
+    ["3D portrait controls"] = "3D頭像設定",
+    ["Level timeline"] = "等級時間軸",
+    ["Effects"] = "效果",
+    ["Controls"] = "操作",
+    ["Screenshots"] = "截圖",
+    ["Costs"] = "費用",
+    ["Filters"] = "篩選",
+    ["Particles"] = "粒子",
+    ["Reports"] = "報告",
+    ["Records"] = "紀錄",
+    ["Expand or collapse this section."] = "展開或摺疊此區段。",
+} end)
+
+RegisterLocaleBuilder("zhTW", function() return {
+    ["Separate settings for each Druid form"] = "為每種德魯伊形態分別儲存設定",
+    ["Save separate 3D portrait adjustments for each Druid form on this character. Disable forced 2D portraits to use this option."] = "為此角色的每種德魯伊形態分別儲存3D頭像設定。關閉強制2D頭像後即可使用此選項。",
+} end)
+
+RegisterLocaleBuilder("zhTW", function() return { ["%d skills left to train"] = "還有%d項技能待訓練" } end)
+
+RegisterLocaleBuilder("zhTW", function() return {
+    ["Show untrained skill count"] = "顯示待訓練技能數量",
+    ["Show remaining class training on the minimap button. Counts above nine display as 9+."] = "在小地圖按鈕上顯示待訓練的職業技能數量，超過九項時顯示9+。",
+} end)
+
+RegisterLocaleBuilder("zhTW", function() return { ["Theme and layout"] = "主題與配置" } end)

@@ -83,7 +83,7 @@ function ns.CreatePopupSectionPositioner(context)
             if IsHorizontalLayout() then
                 -- Section refreshes must preserve the footer anchor too.
                 content.levelTimeText:ClearAllPoints()
-                local inset = 26 / math.max(.001, content:GetScale())
+                local inset = render.LevelTimeBottomInset()
                 if centerStats then
                     content.levelTimeText:SetPoint("BOTTOM", content, "BOTTOM", context.horizontalStatsOnlyOffset, inset)
                 else

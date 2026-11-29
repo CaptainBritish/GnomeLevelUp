@@ -466,6 +466,7 @@ local function BuildEntries(key)
         end
         if ns.OPTION_SETTINGS.druidForms2D.isAvailable() then
             table.insert(entries, 3, Toggle(nil, "druidForms2D"))
+            table.insert(entries, 4, Toggle(nil, "separateDruidPortraitSettings"))
         end
         if ns.LevelTimelineEnabled() then
             if ns.NewAbilitiesEnabled() then table.insert(entries, #entries - 2, NumericOption("timelineSkillCount")) end
@@ -473,6 +474,20 @@ local function BuildEntries(key)
             table.insert(entries, #entries - 2, NumericOption("timelineSteps"))
             if ns.OPTION_SETTINGS.showTimelineNextUnlock.isAvailable() then
                 table.insert(entries, #entries - 2, Toggle(nil, "showTimelineNextUnlock"))
+            end
+        end
+        if ns.ModelSettingsAvailable() then
+            for index, spec in ipairs(ns.MODEL_SETTINGS) do
+                table.insert(entries, 2 + index, {
+                    label = spec.label, isAvailable = ns.ModelSettingsAvailable,
+                    get = function() return tostring(ns.GetPlayerModelSetting(spec.key)) end,
+                    activate = function(direction)
+                        if not ns.ModelSettingsAvailable() then return end
+                        local value = ns.GetPlayerModelSetting(spec.key) + (direction or 1) * (spec.step or 1)
+                        ns.SetPlayerModelSetting(spec.key, math.max(spec.min, math.min(spec.max, value)))
+                        ns.ApplyPlayerModelSettings()
+                    end,
+                })
             end
         end
         return entries
@@ -490,6 +505,7 @@ local function BuildEntries(key)
             Toggle("Don't show until combat ends", "waitForCombatEnd"),
             Toggle("Show time played this level", "showLevelTime"),
             Toggle("Show minimap button", "minimapButtonShown", function(v) ns.SetMinimapButtonShown(v) end),
+            Toggle(nil, "minimapTrainingCount"),
             Toggle("Compact Layout", "compactMode"),
             Toggle("Horizontal layout", "horizontalMode"),
             Toggle("Right-click to close", "rightClickClose"),
@@ -634,8 +650,10 @@ local function BuildEntries(key)
 end
 
 local function EntriesFor(key)
-    local entries = BuildEntries(key)
-    for _, entry in ipairs(entries) do entry.description = ns.GetOptionDescription(entry.label) end
+    local entries = ns.GroupControllerOptions(key, BuildEntries(key))
+    for _, entry in ipairs(entries) do
+        entry.description = entry.isOptionGroup and ns.OPTION_GROUP_HELP or ns.GetOptionDescription(entry.label)
+    end
     return entries
 end
 
@@ -923,12 +941,17 @@ local function Render()
             local entry = window.entries[entryIndex]
             row:Hide()
             if entry then
+                local indent = entry.groupParent and 12 or 0
+                row.text:ClearAllPoints()
+                row.text:SetPoint("TOPLEFT", row, "TOPLEFT", 20 + indent, -6)
                 row.text:SetText(ns.L(entry.label))
                 local value, fontLocale
                 if entry.get then value, fontLocale = entry.get() end
                 row.value.gluTextLocale = fontLocale
                 row.value:SetText(ns.L(tostring(value or "")))
-                local height = math.max(ROW_HEIGHT, math.max(ns.WrapOptionsText(row.text, labelWidth), ns.WrapOptionsText(row.value, valueWidth, "RIGHT")) + 12)
+                local height = math.max(entry.isOptionGroup and 28 or ROW_HEIGHT,
+                    math.max(ns.WrapOptionsText(row.text, labelWidth - indent), ns.WrapOptionsText(row.value, valueWidth, "RIGHT")) + 12)
+                if row.subsectionLine then row.subsectionLine:SetShown(entry.isOptionGroup == true) end
                 if cursor + height > bottom then break end
                 row:SetSize(width, height)
                 row:ClearAllPoints()
@@ -1063,6 +1086,12 @@ local function Build()
     bindingOwner = CreateFrame("Frame", "GnomeLevelUpControllerOptionsBindings", UIParent)
     bindingOwner:Hide()
     window = CreateFrame("Frame", "GnomeLevelUpControllerOptions", UIParent, "BackdropTemplate")
+    window:RegisterEvent("UPDATE_SHAPESHIFT_FORM")
+    window:RegisterUnitEvent("UNIT_MODEL_CHANGED", "player")
+    window:SetScript("OnEvent", function()
+        local _, class = UnitClass("player")
+        if class == "DRUID" and window:IsShown() then ns.RefreshPlayerModelIdentity();Render() end
+    end)
     window:Hide()
     local specialFrames = _G["UISpecialFrames"]
     if type(specialFrames) == "table" then specialFrames[#specialFrames + 1] = "GnomeLevelUpControllerOptions" end
@@ -1180,6 +1209,11 @@ local function Build()
         row.value = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
         row.value:SetPoint("TOPRIGHT", row, "TOPRIGHT", -4, -6)
         row.value:SetJustifyH("RIGHT")
+        row.subsectionLine = row:CreateTexture(nil, "BACKGROUND")
+        row.subsectionLine:SetColorTexture(.55, .55, .55, .45)
+        row.subsectionLine:SetHeight(1)
+        row.subsectionLine:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 4, 0)
+        row.subsectionLine:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -4, 0)
         row.selectionIndicator = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
         row.selectionIndicator:SetPoint("TOPLEFT", row, "TOPLEFT", 4, -6)
         row.selectionIndicator:SetSize(14, 16)

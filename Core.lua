@@ -132,6 +132,7 @@ local defaults = {
     framePosition = { point = "CENTER", relativePoint = "CENTER", x = 0, y = 90 },
     horizontalFramePosition = { point = "TOP", relativePoint = "TOP", x = 0, y = -80 },
     minimapButtonShown = true,
+    minimapTrainingCount = true,
     suspendPreview = true,
     minimapAngle = 225,
     portraitMode = "player",
@@ -508,6 +509,9 @@ SharedToggle("ignoreMouseoverDelay", "Ignore mouseover delay", function(value)
 end)
 SharedToggle("clickThrough", "Allow click-through", function(value) ns.ApplyClickThrough(value) end)
 SharedToggle("rightClickClose", "Right-click to close", nil, "Close the popup by right-clicking it.")
+SharedToggle("minimapTrainingCount", "Show untrained skill count", function()
+    ns.RefreshMinimapTrainingCount()
+end, "Show remaining class training on the minimap button. Counts above nine display as 9+.")
 SharedToggle("lockFramePosition", "Lock Location", function(value) ns.ApplyFrameLock(value) end)
 SharedToggle("equalStatWidths", "Equal-width stat text", function()
     ns.RefreshStatTextLayout(); ns.RefreshPopupLayout()
@@ -535,6 +539,7 @@ end, "Fill the background behind the 3D player portrait with your class colour."
 SharedToggle("druidForms2D", "Force 2D portraits in Druid forms", function()
     ns.RefreshClassIcon()
     ns.RefreshPopupLayout()
+    if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
 end, "Use a 2D portrait while transformed and restore the selected portrait when leaving form.",
     function() local _, class = UnitClass("player"); return class == "DRUID" end)
 
@@ -542,6 +547,26 @@ local function RefreshTimeline()
     if ns.RefreshLevelTimeline then ns.RefreshLevelTimeline() end
     if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
 end
+function ns.SeparateDruidPortraitSettings()
+    return not GnomeLevelUpCharacterDB or GnomeLevelUpCharacterDB.separateDruidPortraitSettings ~= false
+end
+ns.OPTION_SETTINGS.separateDruidPortraitSettings = {
+    label = "Separate settings for each Druid form",
+    description = "Save separate 3D portrait adjustments for each Druid form on this character. Disable forced 2D portraits to use this option.",
+    get = ns.SeparateDruidPortraitSettings,
+    isAvailable = function()
+        local _, class = UnitClass("player")
+        return class == "DRUID" and ns.db.druidForms2D == false
+    end,
+    set = function(value)
+        GnomeLevelUpCharacterDB = GnomeLevelUpCharacterDB or {}
+        GnomeLevelUpCharacterDB.separateDruidPortraitSettings = value == true
+        ns.RefreshClassIcon()
+        ns.RefreshPopupLayout()
+        if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
+    end,
+}
+
 SharedToggle("showLevelTimeline", "Show level timeline", function()
     if ns.db.horizontalMode then ns.RefreshPopupLayout() end
     RefreshTimeline()
@@ -632,7 +657,7 @@ ns.APPEARANCE_SETTING_KEYS = {
 -- Keep the reset paths on the same copy-and-restore implementation. The
 -- appearance subset is also reused by custom theme application.
 ns.RESETTABLE_SETTING_KEYS = {
-    "guildTimeSync",
+    "guildTimeSync", "minimapTrainingCount",
     "themeFontSizes", "themeFontSizeOffsets", "themeFontSizeOffset", "themeFontPreferences",
     "showLevelTimeline", "showTimelineNextUnlock", "timelineSteps", "timelineSkillCount", "timelineOpacity", "timelineColour", "timelineClassColour",
     "abilityCostSize", "horizontalAbilityCostSize",
@@ -1685,7 +1710,7 @@ local portraitModelPresets = {
         [2] = { 0, 0, 0, 100, 98, 105, 0 },
         [3] = { 0, 0, 0, 100, 98, 105, 0 },
     },
-    -- Humanoid forms have their own presets and saved Debug overrides.
+    -- Humanoid forms have their own presets and saved portrait adjustments.
     WorgenHuman = {
         [2] = { -0.08, 0.08, -0.02, 100, 98, 105, 0 },
         [3] = { -0.06, 0.06, 0, 100, 98, 105, -10 },
@@ -1832,26 +1857,41 @@ function ns.RefreshPlayerModelIdentity(displayID)
         or portraitFormIdentity ~= previousFormIdentity
 end
 
+local function PlayerModelTuning()
+    GnomeLevelUpCharacterDB = GnomeLevelUpCharacterDB or {}
+    local all = GnomeLevelUpCharacterDB.portraitModelTuning
+    if type(all) ~= "table" then all = {};GnomeLevelUpCharacterDB.portraitModelTuning = all end
+    local separate = portraitDruidForm and ns.SeparateDruidPortraitSettings()
+    local identity = portraitIdentity or "Default"
+    if separate then
+        local form = portraitDruidFormID or portraitDruidFormSlot
+        if form == 8 then form = 5 end -- Bear and Dire Bear share a calibration.
+        identity = "DruidForm:" .. ns.GetClientFlavor() .. ":" .. tostring(form)
+        if not all[identity] and type(all[portraitFormIdentity]) == "table" then
+            all[identity] = ns.CopyValue(all[portraitFormIdentity])
+        end
+    elseif identity == "Default" and type(all[identity]) ~= "table" then
+        -- Capture fallback values once so profile switches cannot change tuning.
+        all[identity] = {}
+        for key in pairs(portraitModelIndexes) do all[identity][key] = tonumber(ns.db and ns.db[key]) or ns.defaults[key] end
+    end
+    return all, identity, separate
+end
+
 function ns.GetPlayerModelSetting(key)
     if not portraitIdentityReady then ns.RefreshPlayerModelIdentity() end
     local preview = ns.GetPortraitPreviewTuning and ns.GetPortraitPreviewTuning()
     if preview and portraitModelIndexes[key] and preview[key] ~= nil then return preview[key] end
-    if portraitDruidForm and portraitModelIndexes[key] then
-        local all = GnomeLevelUpCharacterDB and GnomeLevelUpCharacterDB.portraitModelTuning
-        local tuning = type(all) == "table" and all[portraitFormIdentity]
+    if portraitModelIndexes[key] then
+        local all, identity, separate = PlayerModelTuning()
+        local tuning = all[identity]
         local value = type(tuning) == "table" and tonumber(tuning[key])
         if value and value == value and value ~= math.huge and value ~= -math.huge then return value end
-        local preset = ns.GetDruidPortraitTuning(portraitDruidDisplayID, portraitDruidFormID)
-        if preset[key] ~= nil then return preset[key] end
-        return ns.defaults[key]
-    end
-    local index = portraitModelIndexes[key]
-    if portraitPreset and index then
-        local all = GnomeLevelUpCharacterDB and GnomeLevelUpCharacterDB.portraitModelTuning
-        local tuning = type(all) == "table" and all[portraitIdentity]
-        local value = type(tuning) == "table" and tonumber(tuning[key])
-        if value and value == value and value ~= math.huge and value ~= -math.huge then return value end
-        return portraitPreset[index]
+        if separate then
+            local preset = ns.GetDruidPortraitTuning(portraitDruidDisplayID, portraitDruidFormID)
+            return preset[key] ~= nil and preset[key] or ns.defaults[key]
+        end
+        return portraitPreset and portraitPreset[portraitModelIndexes[key]] or ns.defaults[key]
     end
     return tonumber(ns.db and ns.db[key]) or ns.defaults[key]
 end
@@ -1887,24 +1927,20 @@ function ns.SetPlayerModelSetting(key, value)
     local preview = ns.GetPortraitPreviewTuning and ns.GetPortraitPreviewTuning()
     if preview then preview[key] = value; return end
     ns.RefreshPlayerModelIdentity()
-    local identity = portraitFormIdentity or portraitIdentity
-    if identity then
-        -- Calibration belongs to this character, not a shared appearance profile.
-        GnomeLevelUpCharacterDB = GnomeLevelUpCharacterDB or {}
-        local all = GnomeLevelUpCharacterDB.portraitModelTuning
-        if type(all) ~= "table" then all = {}; GnomeLevelUpCharacterDB.portraitModelTuning = all end
-        if type(all[identity]) ~= "table" then all[identity] = {} end
-        all[identity][key] = value
-    else
-        ns.db[key] = value
-    end
+    local all, identity = PlayerModelTuning()
+    if type(all[identity]) ~= "table" then all[identity] = {} end
+    all[identity][key] = value
+end
+
+function ns.ModelSettingsAvailable()
+    return ns.GetEffectivePortraitMode() == "player3d"
 end
 
 ns.MODEL_SETTINGS = {
     { key = "portraitModelRotation", label = "3D model rotation (degrees)", min = -180, max = 180 },
-    { key = "portraitModelX", label = "3D model depth", min = -5, max = 5 },
-    { key = "portraitModelY", label = "3D model horizontal position", min = -5, max = 5 },
-    { key = "portraitModelZ", label = "3D model vertical position", min = -5, max = 5 },
+    { key = "portraitModelX", label = "3D model depth", min = -5, max = 5, step = .01 },
+    { key = "portraitModelY", label = "3D model horizontal position", min = -5, max = 5, step = .01 },
+    { key = "portraitModelZ", label = "3D model vertical position", min = -5, max = 5, step = .01 },
     { key = "portraitModelScale", label = "3D model scale (%)", min = 25, max = 300 },
     { key = "portraitModelMaskSize", label = "3D mask size (%)", min = 25, max = 300 },
     { key = "portraitModelViewportSize", label = "3D viewport size (%)", min = 25, max = 300 },

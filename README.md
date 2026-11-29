@@ -1,6 +1,6 @@
 # GnomeLevelUp
 
-**Version 2.0 · WoW Forever and Retail**
+**Version 2.0.1 · WoW Forever and Retail**
 
 A CRPG-inspired level-up screen showing stat gains, available abilities and
 level times, with customizable themes, sounds and controller support.

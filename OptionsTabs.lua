@@ -24,7 +24,7 @@ function ns.CreateOptionsTabs(panel, chrome, scroll, layout)
     }
     panel.gluOptionsTabs = tabs
     layout.filterCell = function(cell)
-        if cell.kind == "header" then return false end
+        if cell.kind == "header" and not cell.subsectionHeader then return false end
         local key = cell.debugOnly and "debug" or cell.section and cell.section.key
         return key == tabs.selected
     end

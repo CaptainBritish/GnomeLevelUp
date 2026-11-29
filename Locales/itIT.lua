@@ -714,3 +714,33 @@ RegisterLocaleBuilder("itIT", function() return { ["Restore Debug tuning, includ
 RegisterLocaleBuilder("itIT", function() return { ["Saved Beast Training"] = "Addestramento bestie salvato", ["Last refreshed: %s"] = "Ultimo aggiornamento: %s", ["Last refreshed: unknown"] = "Ultimo aggiornamento: sconosciuto", ["Open Beast Training to refresh this list."] = "Apri Addestramento bestie per aggiornare questo elenco." } end)
 
 RegisterLocaleBuilder("itIT", function() return { ["Total played: %s"] = "Tempo totale giocato: %s" } end)
+
+RegisterLocaleBuilder("itIT", function() return {
+    ["General"] = "Generale",
+    ["Layout"] = "Disposizione",
+    ["3D portrait controls"] = "Controlli del ritratto 3D",
+    ["Level timeline"] = "Cronologia dei livelli",
+    ["Effects"] = "Effetti",
+    ["Controls"] = "Comandi",
+    ["Screenshots"] = "Schermate",
+    ["Costs"] = "Costi",
+    ["Filters"] = "Filtri",
+    ["Particles"] = "Particelle",
+    ["Reports"] = "Segnalazioni",
+    ["Records"] = "Record",
+    ["Expand or collapse this section."] = "Espandi o comprimi questa sezione.",
+} end)
+
+RegisterLocaleBuilder("itIT", function() return {
+    ["Separate settings for each Druid form"] = "Impostazioni separate per ogni forma del Druido",
+    ["Save separate 3D portrait adjustments for each Druid form on this character. Disable forced 2D portraits to use this option."] = "Salva impostazioni del ritratto 3D separate per ogni forma del Druido di questo personaggio. Disattiva i ritratti 2D forzati per usare questa opzione.",
+} end)
+
+RegisterLocaleBuilder("itIT", function() return { ["%d skills left to train"] = "%d abilità ancora da apprendere" } end)
+
+RegisterLocaleBuilder("itIT", function() return {
+    ["Show untrained skill count"] = "Mostra il numero di abilità da apprendere",
+    ["Show remaining class training on the minimap button. Counts above nine display as 9+."] = "Mostra le abilità di classe da apprendere sul pulsante della minimappa. I numeri superiori a nove appaiono come 9+.",
+} end)
+
+RegisterLocaleBuilder("itIT", function() return { ["Theme and layout"] = "Tema e disposizione" } end)

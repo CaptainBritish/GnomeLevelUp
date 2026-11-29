@@ -711,3 +711,33 @@ RegisterLocaleBuilder("trTR", function() return { ["Restore Debug tuning, includ
 RegisterLocaleBuilder("trTR", function() return { ["Saved Beast Training"] = "Kayıtlı Hayvan Eğitimi", ["Last refreshed: %s"] = "Son yenileme: %s", ["Last refreshed: unknown"] = "Son yenileme: bilinmiyor", ["Open Beast Training to refresh this list."] = "Bu listeyi yenilemek için Hayvan Eğitimi penceresini aç." } end)
 
 RegisterLocaleBuilder("trTR", function() return { ["Total played: %s"] = "Toplam oynama süresi: %s" } end)
+
+RegisterLocaleBuilder("trTR", function() return {
+    ["General"] = "Genel",
+    ["Layout"] = "Yerleşim",
+    ["3D portrait controls"] = "3B portre kontrolleri",
+    ["Level timeline"] = "Seviye zaman çizelgesi",
+    ["Effects"] = "Efektler",
+    ["Controls"] = "Kontroller",
+    ["Screenshots"] = "Ekran görüntüleri",
+    ["Costs"] = "Maliyetler",
+    ["Filters"] = "Filtreler",
+    ["Particles"] = "Parçacıklar",
+    ["Reports"] = "Raporlar",
+    ["Records"] = "Rekorlar",
+    ["Expand or collapse this section."] = "Bu bölümü genişlet veya daralt.",
+} end)
+
+RegisterLocaleBuilder("trTR", function() return {
+    ["Separate settings for each Druid form"] = "Her Druid formu için ayrı ayarlar",
+    ["Save separate 3D portrait adjustments for each Druid form on this character. Disable forced 2D portraits to use this option."] = "Bu karakterin her Druid formu için ayrı 3B portre ayarları kaydeder. Bu seçeneği kullanmak için zorunlu 2B portreleri kapatın.",
+} end)
+
+RegisterLocaleBuilder("trTR", function() return { ["%d skills left to train"] = "Öğrenilecek %d yetenek kaldı" } end)
+
+RegisterLocaleBuilder("trTR", function() return {
+    ["Show untrained skill count"] = "Öğrenilmemiş yetenek sayısını göster",
+    ["Show remaining class training on the minimap button. Counts above nine display as 9+."] = "Mini harita düğmesinde öğrenilecek sınıf yeteneklerini gösterir. Dokuzdan büyük sayılar 9+ olarak görünür.",
+} end)
+
+RegisterLocaleBuilder("trTR", function() return { ["Theme and layout"] = "Tema ve yerleşim" } end)

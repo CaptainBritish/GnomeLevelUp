@@ -92,9 +92,10 @@ function ns.CreateOptionsLayout(parent, minimumHeight)
             Place(control, x, top)
             return ns.LayoutLevelHistory(control, width)
         elseif kind == "header" then
-            local height = ns.WrapOptionsText(label, width - 12) + 12
-            control:SetSize(width, height)
-            Place(control, x, top)
+            local indent = cell.indent or 0
+            local height = ns.WrapOptionsText(label, width - 12 - indent) + 12
+            control:SetSize(width - indent, height)
+            Place(control, x + indent, top)
             label:ClearAllPoints()
             label:SetPoint("TOPLEFT", control, "TOPLEFT", 4, -6)
             return height
@@ -220,6 +221,15 @@ function ns.CreateOptionsLayout(parent, minimumHeight)
         table.sort(order, function(a, b) return a > b end)
         local top = self.topPadding and self.topPadding(width) or 84
         local debugEnabled = not ns.IsDebugEnabled or ns.IsDebugEnabled()
+        for _, group in pairs(self.subsections or {}) do
+            group.available = false
+            for _, cell in ipairs(group.cells) do
+                if (not cell.debugOnly or debugEnabled) and (not cell.isVisible or cell.isVisible()) then
+                    group.available = true;break
+                end
+            end
+            group.header.label:SetText((ns.IsOptionGroupCollapsed(group.key) and "[+] " or "[-] ") .. ns.L(group.title))
+        end
         for _, originalY in ipairs(order) do
             local cells = {}
             for _, cell in ipairs(self.rows[originalY]) do
@@ -228,6 +238,9 @@ function ns.CreateOptionsLayout(parent, minimumHeight)
                         and (not self.filterCell or self.filterCell(cell))
                         and (not cell.debugOnly or debugEnabled)
                         and (not cell.isVisible or cell.isVisible())
+                        and (not cell.subsection or cell.subsection.available
+                            and not ns.IsOptionGroupHidden(cell.subsection.key)
+                            and (cell.subsectionHeader or not ns.IsOptionGroupCollapsed(cell.subsection.key)))
                     for _, widget in ipairs(cell.widgets) do widget:SetShown(shown) end
                     if shown then cells[#cells + 1] = cell end
                 end

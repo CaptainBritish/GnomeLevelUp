@@ -348,6 +348,27 @@ function ns.GetTrainerAbilitiesForLevel(level)
     return abilities
 end
 
+-- Count training purchases, independently of the popup's rank and level filters.
+function ns.GetUnlearnedTrainerCount(currentLevel)
+    if not ns.SupportsTrainerData() then return 0 end
+    local known = ns.BuildKnownTrainingLookup(ns.SnapshotSpellBook())
+    local learned = ns.GetLearnedTrainingStore and ns.GetLearnedTrainingStore()
+    local seen, count = {}, 0
+    for _, item in ipairs(ns.GetTrainerCatalogIndex()) do
+        local entry = item.entry
+        local key = item.id or ns.TrainingEntryKey(entry, item.level)
+        local talent = entry.requiredTalentId
+        if item.level <= currentLevel and not seen[key] and not entry.hideInLevelUp
+            and not ns.IsHunterPetTrainingEntry(entry)
+            and (not talent or known.spells[talent] or ns.IsSpellKnownAcrossClients(talent))
+            and not (not entry.bundled and ns.IsTrainerSkillLearned(entry, item.level, learned))
+            and not ns.IsTrainerSkillKnown(entry, known) then
+            seen[key], count = true, count + 1
+        end
+    end
+    return count
+end
+
 function ns.GetAllTrainableUpToLevel(currentLevel, spellSnapshot, rangeStart)
     -- Return only skills that fit the player's level and are not learned.
     currentLevel = tonumber(currentLevel) or 0

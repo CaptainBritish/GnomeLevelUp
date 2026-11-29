@@ -714,3 +714,33 @@ RegisterLocaleBuilder("koKR", function() return { ["Restore Debug tuning, includ
 RegisterLocaleBuilder("koKR", function() return { ["Saved Beast Training"] = "저장된 야수 훈련", ["Last refreshed: %s"] = "마지막 갱신: %s", ["Last refreshed: unknown"] = "마지막 갱신: 알 수 없음", ["Open Beast Training to refresh this list."] = "이 목록을 갱신하려면 야수 훈련을 여세요." } end)
 
 RegisterLocaleBuilder("koKR", function() return { ["Total played: %s"] = "총 플레이 시간: %s" } end)
+
+RegisterLocaleBuilder("koKR", function() return {
+    ["General"] = "일반",
+    ["Layout"] = "배치",
+    ["3D portrait controls"] = "3D 초상화 설정",
+    ["Level timeline"] = "레벨 타임라인",
+    ["Effects"] = "효과",
+    ["Controls"] = "조작",
+    ["Screenshots"] = "스크린샷",
+    ["Costs"] = "비용",
+    ["Filters"] = "필터",
+    ["Particles"] = "입자",
+    ["Reports"] = "보고서",
+    ["Records"] = "기록",
+    ["Expand or collapse this section."] = "이 항목을 펼치거나 접습니다.",
+} end)
+
+RegisterLocaleBuilder("koKR", function() return {
+    ["Separate settings for each Druid form"] = "드루이드 변신별 설정 저장",
+    ["Save separate 3D portrait adjustments for each Druid form on this character. Disable forced 2D portraits to use this option."] = "이 캐릭터의 드루이드 변신마다 별도의 3D 초상화 설정을 저장합니다. 이 옵션을 사용하려면 2D 초상화 강제를 끄세요.",
+} end)
+
+RegisterLocaleBuilder("koKR", function() return { ["%d skills left to train"] = "배울 수 있는 기술 %d개" } end)
+
+RegisterLocaleBuilder("koKR", function() return {
+    ["Show untrained skill count"] = "미습득 기술 수 표시",
+    ["Show remaining class training on the minimap button. Counts above nine display as 9+."] = "미니맵 버튼에 배울 수 있는 직업 기술 수를 표시합니다. 9개를 넘으면 9+로 표시합니다.",
+} end)
+
+RegisterLocaleBuilder("koKR", function() return { ["Theme and layout"] = "테마 및 배치" } end)

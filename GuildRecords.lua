@@ -3,6 +3,10 @@ local records = { ready = false }
 ns.GuildRecords = records
 local authority, authorityGuild = {}, nil
 local MAX_DELETIONS = 4096
+local fingerprintStore, fingerprints = nil, {}
+local function InvalidateFingerprints()
+    fingerprints = {}
+end
 
 local function GuildKey(realm, name)
     realm = realm:gsub("[%s%-']", ""):lower()
@@ -61,6 +65,7 @@ local function CanonicalName(name)
 end
 
 function records.RefreshAuthority()
+    InvalidateFingerprints()
     if ns.InvalidateCharacterNames then ns.InvalidateCharacterNames() end
     authority, authorityGuild = {}, records.Identity()
     if not authorityGuild then return end
@@ -78,7 +83,8 @@ function records.RefreshAuthority()
                     officer = ok and type(permissions) == "table" and permissions[7] == true
                 end
                 local entry = { officer = officer == true, guid = guid,
-                    classToken = records.ValidClass(member[11]) and member[11] or nil }
+                    classToken = records.ValidClass(member[11]) and member[11] or nil,
+                    online = member[9] ~= false }
                 authority[CanonicalName(name)] = entry
                 if records.ValidGUID(guid) then authority[guid] = entry end
             end
@@ -91,11 +97,18 @@ function records.RefreshAuthority()
     local guid = UnitGUID and UnitGUID("player")
     local previous = authority[CanonicalName(records.OwnName())]
     local _, classToken = UnitClass("player")
-    local entry = { officer = rank == 0 or ok and allowed == true
+    local entry = { online = true, officer = rank == 0 or ok and allowed == true
         or not check and previous and previous.officer == true, guid = guid,
         classToken = records.ValidClass(classToken) and classToken or nil }
     authority[CanonicalName(records.OwnName())] = entry
     if records.ValidGUID(guid) then authority[guid] = entry end
+end
+
+function records.TargetOnline(name)
+    if not name then return true end
+    local member = authority[CanonicalName(name)]
+    -- Unknown members may simply be missing from a partial roster.
+    return not member or member.online ~= false
 end
 
 function records.Authority(name)
@@ -134,6 +147,7 @@ end
 
 local function MergeArchive(target, source)
     if target == source or type(source) ~= "table" then return end
+    InvalidateFingerprints()
     target.deleted = type(target.deleted) == "table" and target.deleted or {}
     target.classes = type(target.classes) == "table" and target.classes or {}
     local markerCount = 0
@@ -299,6 +313,7 @@ function records.UpdateClass(owner, classToken, flavor)
             record.classToken, changed = classToken, true
         end
     end
+    if changed then InvalidateFingerprints() end
     return changed
 end
 
@@ -313,6 +328,7 @@ function records.Save(level, seconds, owner, flavor, source)
         local clock = GetServerTime or time
         mode[level] = { seconds = seconds, owner = owner, receivedFrom = source or records.OwnName(),
             receivedAt = clock and clock() or 0, classToken = classToken }
+        if fingerprints[flavor] then fingerprints[flavor][level] = nil end
         return true
     end
     return false
@@ -356,6 +372,7 @@ function records.AddDeletion(level, seconds, owner, issuer, flavor)
     local levels = store.deleted[flavor]
     levels[level] = levels[level] or {}
     levels[level][DeletionKey(seconds, owner)] = { seconds = seconds, owner = owner, issuer = issuer }
+    if fingerprints[flavor] then fingerprints[flavor][level] = nil end
     local previous = mode[level]
     if type(previous) == "table" and previous.seconds == seconds and records.ValidOwner(previous.owner)
         and CanonicalName(previous.owner) == CanonicalName(owner) then mode[level] = nil end
@@ -377,18 +394,26 @@ function records.Entries(level, flavor)
 end
 
 function records.Fingerprint(level, flavor)
+    local store = records.Store(false)
+    if store ~= fingerprintStore then fingerprintStore = store;InvalidateFingerprints() end
+    local seconds, owner = records.Best(level, flavor)
+    local classToken = seconds and records.RecordClass(level, owner, flavor)
+    local cap = records.Cap(flavor)
+    local cached = fingerprints[flavor] and fingerprints[flavor][level]
+    if cached and cached.seconds == seconds and cached.owner == owner
+        and cached.classToken == classToken and cached.cap == cap then return cached.hash end
     local entries = records.Entries(level, flavor)
-    if #entries == 0 then return "0" end
     -- The removal itself is the shared state; later officer endorsements do
     -- not make equivalent archives appear different.
     for index, entry in ipairs(entries) do
         if entry:sub(1, 2) == "x:" then entries[index] = entry:gsub("=Player%-%x+%-%x+$", "") end
     end
-    local seconds, owner = records.Best(level, flavor)
-    local classToken = seconds and records.RecordClass(level, owner, flavor)
     if classToken then entries[#entries + 1] = "class:" .. classToken end
     local first, second = 1, 0
     local text = table.concat(entries, "\n")
     for index = 1, #text do first = (first + text:byte(index)) % 65521; second = (second + first) % 65521 end
-    return string.format("%x", second * 65536 + first)
+    local hash = #entries == 0 and "0" or string.format("%x", second * 65536 + first)
+    fingerprints[flavor] = fingerprints[flavor] or {}
+    fingerprints[flavor][level] = { seconds = seconds, owner = owner, classToken = classToken, cap = cap, hash = hash }
+    return hash
 end

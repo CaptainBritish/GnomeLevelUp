@@ -714,3 +714,33 @@ RegisterLocaleBuilder("frFR", function() return { ["Restore Debug tuning, includ
 RegisterLocaleBuilder("frFR", function() return { ["Saved Beast Training"] = "Dressage des bêtes enregistré", ["Last refreshed: %s"] = "Dernière actualisation : %s", ["Last refreshed: unknown"] = "Dernière actualisation : inconnue", ["Open Beast Training to refresh this list."] = "Ouvrez Dressage des bêtes pour actualiser cette liste." } end)
 
 RegisterLocaleBuilder("frFR", function() return { ["Total played: %s"] = "Temps de jeu total : %s" } end)
+
+RegisterLocaleBuilder("frFR", function() return {
+    ["General"] = "Général",
+    ["Layout"] = "Disposition",
+    ["3D portrait controls"] = "Réglages du portrait 3D",
+    ["Level timeline"] = "Chronologie des niveaux",
+    ["Effects"] = "Effets",
+    ["Controls"] = "Commandes",
+    ["Screenshots"] = "Captures d’écran",
+    ["Costs"] = "Coûts",
+    ["Filters"] = "Filtres",
+    ["Particles"] = "Particules",
+    ["Reports"] = "Rapports",
+    ["Records"] = "Records",
+    ["Expand or collapse this section."] = "Déplier ou replier cette section.",
+} end)
+
+RegisterLocaleBuilder("frFR", function() return {
+    ["Separate settings for each Druid form"] = "Réglages distincts pour chaque forme de druide",
+    ["Save separate 3D portrait adjustments for each Druid form on this character. Disable forced 2D portraits to use this option."] = "Enregistre des réglages de portrait 3D distincts pour chaque forme de druide de ce personnage. Désactivez les portraits 2D forcés pour utiliser cette option.",
+} end)
+
+RegisterLocaleBuilder("frFR", function() return { ["%d skills left to train"] = "%d compétences restant à apprendre" } end)
+
+RegisterLocaleBuilder("frFR", function() return {
+    ["Show untrained skill count"] = "Afficher le nombre de compétences à apprendre",
+    ["Show remaining class training on the minimap button. Counts above nine display as 9+."] = "Affiche les compétences de classe restant à apprendre sur le bouton de minicarte. Au-delà de neuf, affiche 9+.",
+} end)
+
+RegisterLocaleBuilder("frFR", function() return { ["Theme and layout"] = "Thème et disposition" } end)

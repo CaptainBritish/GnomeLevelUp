@@ -714,3 +714,33 @@ RegisterLocaleBuilder("deDE", function() return { ["Restore Debug tuning, includ
 RegisterLocaleBuilder("deDE", function() return { ["Saved Beast Training"] = "Gespeicherte Tierausbildung", ["Last refreshed: %s"] = "Zuletzt aktualisiert: %s", ["Last refreshed: unknown"] = "Zuletzt aktualisiert: unbekannt", ["Open Beast Training to refresh this list."] = "Öffne die Tierausbildung, um diese Liste zu aktualisieren." } end)
 
 RegisterLocaleBuilder("deDE", function() return { ["Total played: %s"] = "Gesamte Spielzeit: %s" } end)
+
+RegisterLocaleBuilder("deDE", function() return {
+    ["General"] = "Allgemein",
+    ["Layout"] = "Anordnung",
+    ["3D portrait controls"] = "3D-Porträteinstellungen",
+    ["Level timeline"] = "Stufen-Zeitleiste",
+    ["Effects"] = "Effekte",
+    ["Controls"] = "Steuerung",
+    ["Screenshots"] = "Screenshots",
+    ["Costs"] = "Kosten",
+    ["Filters"] = "Filter",
+    ["Particles"] = "Partikel",
+    ["Reports"] = "Berichte",
+    ["Records"] = "Rekorde",
+    ["Expand or collapse this section."] = "Diesen Abschnitt ein- oder ausklappen.",
+} end)
+
+RegisterLocaleBuilder("deDE", function() return {
+    ["Separate settings for each Druid form"] = "Eigene Einstellungen für jede Druidengestalt",
+    ["Save separate 3D portrait adjustments for each Druid form on this character. Disable forced 2D portraits to use this option."] = "Speichert für jede Druidengestalt dieses Charakters eigene 3D-Porträteinstellungen. Deaktiviere erzwungene 2D-Porträts, um diese Option zu verwenden.",
+} end)
+
+RegisterLocaleBuilder("deDE", function() return { ["%d skills left to train"] = "%d Fähigkeiten noch zu erlernen" } end)
+
+RegisterLocaleBuilder("deDE", function() return {
+    ["Show untrained skill count"] = "Anzahl ungelernter Fähigkeiten anzeigen",
+    ["Show remaining class training on the minimap button. Counts above nine display as 9+."] = "Zeigt verbleibende Klassenausbildung am Minikartenknopf. Mehr als neun wird als 9+ angezeigt.",
+} end)
+
+RegisterLocaleBuilder("deDE", function() return { ["Theme and layout"] = "Design und Anordnung" } end)

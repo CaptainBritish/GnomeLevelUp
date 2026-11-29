@@ -212,7 +212,7 @@ function ns.ShowOptionTooltip(owner, label, description)
     ClampOptionTooltip(GameTooltip)
     GameTooltip:SetText(ns.L(label))
     GameTooltip:AddLine(ns.L(description), 1, 1, 1, true)
-    if (key or label) == "Portrait" then
+    if (key or label) == "Portrait" and description == shared then
         GameTooltip:AddLine(ns.L(ns.PORTRAIT_MEMORY_WARNING), 1, .2, .2, true)
     end
     ns.ApplyTooltipLocaleFont(GameTooltip)

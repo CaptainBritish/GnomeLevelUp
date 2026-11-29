@@ -613,6 +613,23 @@ local function BuildOptions()
     byline:SetText(ns.L("by %s", "Lessá - Argent Dawn EU / Lessa Fizzlewits (WoWF EU RP-PVE)"))
     y = y - 132
 
+    local function AddAdjustButtons(input, step, current, commit)
+        local function Make(text, direction)
+            local button = CreateFrame("Button", nil, input, "UIPanelButtonTemplate")
+            button:SetSize(22, 24)
+            button:SetText(text)
+            button:SetPoint(direction < 0 and "RIGHT" or "LEFT", input,
+                direction < 0 and "LEFT" or "RIGHT", direction * 4, 0)
+            button:SetScript("OnClick", function()
+                local value = tonumber(input:GetText()) or current()
+                input:SetText(tostring(tonumber(string.format("%.4f", value + direction * step))))
+                commit()
+            end)
+            return button
+        end
+        return Make("-", -1), Make("+", 1)
+    end
+
     AddSectionHeader("Appearance", "appearance")
 
     local appearanceRow = y
@@ -622,6 +639,7 @@ local function BuildOptions()
             ns.db.portraitMode = value
             ns.RefreshClassIcon()
             ns.RefreshPopupLayout()
+            ns.RefreshOptionsPanel()
         end, appearanceRow, 140, LEFT, CONTROL_X)
 
     local portraitRingDropdown
@@ -645,6 +663,10 @@ local function BuildOptions()
 
     local druidPortraitToggle = AddSettingCheckbox("druidForms2D", LEFT, y)
     druidPortraitToggle.gluOptionsCell.isVisible = ns.OPTION_SETTINGS.druidForms2D.isAvailable
+    y = y - 32
+    local separateDruidToggle, separateDruidLabel = AddSettingCheckbox("separateDruidPortraitSettings", LEFT, y)
+    separateDruidToggle.gluOptionsCell.isVisible = ns.OPTION_SETTINGS.druidForms2D.isAvailable
+    AddAvailabilityRefresh(separateDruidToggle, separateDruidLabel, ns.OPTION_SETTINGS.separateDruidPortraitSettings.isAvailable)
     y = y - 32
 
     local appearanceThemeRow = y
@@ -757,7 +779,7 @@ local function BuildOptions()
         label:SetPoint("TOPLEFT", body, "TOPLEFT", LEFT, y)
         label:SetText(ns.L(text))
         label:SetTextColor(0.65, 0.65, 0.65)
-        TrackElement(label, LEFT, y)
+        TrackElement(label, LEFT, y).subsectionLabel = true
         y = y - 20
     end
 
@@ -1011,8 +1033,49 @@ local function BuildOptions()
         y = y - 34
     end
 
+    local modelCells, modelLabels = {}, {}
+    for index, spec in ipairs(ns.MODEL_SETTINGS) do
+        local column = (index - 1) % 3 + 1
+        local label = AddLabel(spec.label, y, LEFT + (column - 1) * 175)
+        local input = CreateFrame("EditBox", nil, body, "InputBoxTemplate")
+        input:SetSize(110, 24)
+        input:SetAutoFocus(false)
+        input:SetMaxLetters(8)
+        local function refresh()
+            if ns.ModelSettingsAvailable() then input:SetText(tostring(ns.GetPlayerModelSetting(spec.key))) end
+        end
+        local function commit()
+            if not ns.ModelSettingsAvailable() then return end
+            local value = tonumber(input:GetText())
+            if value and value == value and value ~= math.huge and value ~= -math.huge then
+                ns.SetPlayerModelSetting(spec.key, math.max(spec.min, math.min(spec.max, value)))
+                if ns.ApplyPlayerModelSettings then ns.ApplyPlayerModelSettings() end
+            end
+            refresh()
+        end
+        input:SetScript("OnEnterPressed", function(self) commit(); self:ClearFocus() end)
+        input:SetScript("OnEditFocusLost", commit)
+        input:SetScript("OnEscapePressed", function(self) refresh(); self:ClearFocus() end)
+        local step = spec.step or 1
+        local minus, plus = AddAdjustButtons(input, step,
+            function() return ns.GetPlayerModelSetting(spec.key) end, commit)
+        local cell = LayoutCell("edit", y, LEFT + (column - 1) * 175, label, input, { label, input, minus, plus }, nil,
+            { columns = 3, column = column, minus = minus, plus = plus, optionLabel = spec.label })
+        cell.isVisible = ns.ModelSettingsAvailable
+        modelCells[#modelCells + 1], modelLabels[#modelLabels + 1] = cell, spec.label
+        refreshers[#refreshers + 1] = function() if not input:HasFocus() then refresh() end end
+        refresh()
+        if column == 3 or index == #ns.MODEL_SETTINGS then y = y - 60 end
+    end
+
     -- Pack the main Appearance settings independently of the optional debug rows.
     local appearanceCells = {}
+    for _, cell in ipairs(modelCells) do appearanceCells[#appearanceCells + 1] = cell end
+    for _, button in ipairs({druidPortraitToggle, separateDruidToggle}) do
+        local cell = button.gluOptionsCell
+        cell.optionLabel = button == druidPortraitToggle and "Force 2D portraits in Druid forms" or "Separate settings for each Druid form"
+        appearanceCells[#appearanceCells + 1] = cell
+    end
     for key, button in pairs({ lockFramePosition = lockButton, horizontalMode = horizontalButton,
         compactMode = compactButton, showLevelTimeline = timelineButton, showTimelineNextUnlock = nextUnlockButton }) do
         local cell = button.gluOptionsCell
@@ -1032,9 +1095,10 @@ local function BuildOptions()
         return a.y > b.y
     end)
     optionLayout:ArrangeGroups(appearanceCells, {
-        { columns = 3, labels = { "Portrait", "Portrait ring", "Theme", "Background", "Background Fill Mode", "Frame" } },
-        { columns = 1, labels = { "Force 2D portraits in Druid forms" } },
-        { columns = 3, positions = { 1, 3 }, labels = { "Frame strata", "Font" } },
+        { columns = 2, labels = { "Portrait", "Portrait ring" } },
+        { columns = 2, labels = { "Force 2D portraits in Druid forms", "Separate settings for each Druid form" } },
+        { columns = 3, labels = modelLabels },
+        { columns = 3, labels = { "Theme", "Background", "Frame", "Background Fill Mode", "Frame strata", "Font" } },
         { columns = 2, labels = { "Lock Location", "Horizontal layout", "Compact Layout", "Show level timeline" } },
         { columns = 2, labels = { "Background opacity", "Display duration", "Popup scale", "Section padding", "Heading text size", "Time to Level text size" } },
         { columns = 2, labels = { "Ability Cost Size", "Stat text size" } },
@@ -1181,9 +1245,11 @@ local function BuildOptions()
             ns.db.minimapButtonShown = v
             ns.SetMinimapButtonShown(v)
         end, LEFT, y)
+    AddSettingCheckbox("minimapTrainingCount", LEFT + 270, y)
+    y = y - 32
     AddCheckbox("Don't show until combat ends",
         function() return ns.db.waitForCombatEnd end,
-        function(v) ns.db.waitForCombatEnd = v end, LEFT + 270, y)
+        function(v) ns.db.waitForCombatEnd = v end, LEFT, y)
     y = y - 32
 
     AddSettingCheckbox("ignoreMouseoverDelay", LEFT, y)
@@ -1205,7 +1271,7 @@ local function BuildOptions()
         end, LEFT, y)
     y = y - 32
 
-    DeferDebugControls(math.ceil(#ns.ANIMATION_SOUND_SETTINGS / 3) * 60 + 32 + math.ceil(#ns.MODEL_SETTINGS / 3) * 60 + #ns.PARTICLE_SETTINGS * 60 + 120 + 64 + 3 * 34 + 64, function()
+    DeferDebugControls(math.ceil(#ns.ANIMATION_SOUND_SETTINGS / 3) * 60 + 32 + #ns.PARTICLE_SETTINGS * 60 + 120 + 64 + 3 * 34 + 64, function()
         AddButton("Reset debug settings", 220, LEFT, y, function()
             -- Finish pending edits before resetting, so focus-loss callbacks
             -- cannot write an old value back over the restored defaults.
@@ -1233,23 +1299,6 @@ local function BuildOptions()
         trainerReportCheck.gluOptionsCell.isVisible = IsForeverMode
         y = y - 32
 
-        local function AddDebugAdjustButtons(input, step, current, commit)
-            local function Make(text, direction)
-                local button = CreateFrame("Button", nil, input, "UIPanelButtonTemplate")
-                button:SetSize(22, 24)
-                button:SetText(text)
-                button:SetPoint(direction < 0 and "RIGHT" or "LEFT", input,
-                    direction < 0 and "LEFT" or "RIGHT", direction * 4, 0)
-                button:SetScript("OnClick", function()
-                    local value = tonumber(input:GetText()) or current()
-                    input:SetText(tostring(tonumber(string.format("%.4f", value + direction * step))))
-                    commit()
-                end)
-                return button
-            end
-            return Make("-", -1), Make("+", 1)
-        end
-
         local function AddVisualTuningField(spec, kind, rowY, column)
             local key = spec[kind]
             local label = AddLabel(spec[kind .. "Label"], rowY, LEFT + (column - 1) * 175, true)
@@ -1270,7 +1319,7 @@ local function BuildOptions()
             input:SetScript("OnEnterPressed", function(self) commit(); self:ClearFocus() end)
             input:SetScript("OnEditFocusLost", commit)
             input:SetScript("OnEscapePressed", function(self) refresh(); self:ClearFocus() end)
-            local minus, plus = AddDebugAdjustButtons(input, 1,
+            local minus, plus = AddAdjustButtons(input, 1,
                 function() return ns.GetParticleValue(spec, kind) end, commit)
             local cell = LayoutCell("edit", rowY, LEFT + (column - 1) * 175, label, input, { label, input, minus, plus }, true,
                 { columns = 3, column = column, minus = minus, plus = plus })
@@ -1302,34 +1351,6 @@ local function BuildOptions()
             refreshers[#refreshers + 1] = function() if not input:HasFocus() then refresh() end end
             refresh()
             if column == 3 or index == #ns.ANIMATION_SOUND_SETTINGS then y = y - 60 end
-        end
-        for index, spec in ipairs(ns.MODEL_SETTINGS) do
-            local column = (index - 1) % 3 + 1
-            local label = AddLabel(spec.label, y, LEFT + (column - 1) * 175, true)
-            local input = CreateFrame("EditBox", nil, body, "InputBoxTemplate")
-            input:SetSize(110, 24)
-            input:SetAutoFocus(false)
-            input:SetMaxLetters(8)
-            local function refresh() input:SetText(tostring(ns.GetPlayerModelSetting(spec.key))) end
-            local function commit()
-                local value = tonumber(input:GetText())
-                if value and value == value and value ~= math.huge and value ~= -math.huge then
-                    ns.SetPlayerModelSetting(spec.key, math.max(spec.min, math.min(spec.max, value)))
-                    if ns.ApplyPlayerModelSettings then ns.ApplyPlayerModelSettings() end
-                end
-                refresh()
-            end
-            input:SetScript("OnEnterPressed", function(self) commit(); self:ClearFocus() end)
-            input:SetScript("OnEditFocusLost", commit)
-            input:SetScript("OnEscapePressed", function(self) refresh(); self:ClearFocus() end)
-            local step = (spec.key == "portraitModelX" or spec.key == "portraitModelY" or spec.key == "portraitModelZ") and 0.01 or 1
-            local minus, plus = AddDebugAdjustButtons(input, step,
-                function() return ns.GetPlayerModelSetting(spec.key) end, commit)
-            LayoutCell("edit", y, LEFT + (column - 1) * 175, label, input, { label, input, minus, plus }, true,
-                { columns = 3, column = column, minus = minus, plus = plus })
-            refreshers[#refreshers + 1] = function() if not input:HasFocus() then refresh() end end
-            refresh()
-            if column == 3 or index == #ns.MODEL_SETTINGS then y = y - 60 end
         end
         for _, spec in ipairs(ns.PARTICLE_SETTINGS) do
             for column, kind in ipairs({ "count", "size", "opacity" }) do
@@ -1871,6 +1892,8 @@ local function BuildOptions()
             optionsScroll:SetVerticalScroll(math.min(optionsScroll:GetVerticalScroll(), maximum))
         end
     end
+    ns.GroupMouseOptions(optionLayout)
+    panel.gluOptionGroups = optionLayout.subsections
     optionLayout.ready = true
     local function RefreshOptionsWidth()
         local width = optionsScroll and optionsScroll:GetWidth() or panel:GetWidth()
@@ -1897,6 +1920,7 @@ local function BuildOptions()
             for _, build in ipairs(debugBuilders) do build() end
             debugBuilders = nil
             panel.gluDebugOptionsBuilt = true
+            ns.GroupMouseOptions(optionLayout)
         end
         for _, refresh in ipairs(refreshers) do
             refresh()
@@ -1910,12 +1934,34 @@ local function BuildOptions()
             and ((panel.IsVisible and panel:IsVisible() or not panel.IsVisible and panel:IsShown()) or (ns.IsControllerOptionsShown and ns.IsControllerOptionsShown()))
     end
 
+    local function RefreshModelFields()
+        ns.RefreshPlayerModelIdentity()
+        for _, cell in ipairs(modelCells) do
+            if cell.control:HasFocus() then
+                -- Replace pending text before focus loss can commit it to a new form.
+                for _, spec in ipairs(ns.MODEL_SETTINGS) do
+                    if cell.optionLabel == spec.label then cell.control:SetText(tostring(ns.GetPlayerModelSetting(spec.key)));break end
+                end
+                cell.control:ClearFocus()
+            end
+        end
+    end
+    panel:RegisterEvent("UPDATE_SHAPESHIFT_FORM")
+    panel:RegisterUnitEvent("UNIT_MODEL_CHANGED", "player")
+    panel:SetScript("OnEvent", function()
+        local _, class = UnitClass("player")
+        if class ~= "DRUID" or not panel:IsShown() then return end
+        RefreshModelFields()
+        ns.RefreshOptionsPanel()
+    end)
     panel:SetScript("OnShow", function()
+        RefreshModelFields()
         controllerPollElapsed = 0
         lastControllerActive, lastControllerGlyphStyle = nil, nil
         RefreshControllerOptionsButton()
         RefreshSeasonalWatermark()
         ns.RefreshOptionsPanel()
+        if optionTabs.selected == "level_history" then ns.RefreshLevelHistoryOptions() end
         ns.RefreshPreviewSuspension()
     end)
     panel:SetScript("OnHide", function()

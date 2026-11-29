@@ -714,3 +714,33 @@ RegisterLocaleBuilder("ruRU", function() return { ["Restore Debug tuning, includ
 RegisterLocaleBuilder("ruRU", function() return { ["Saved Beast Training"] = "Сохранённое обучение питомца", ["Last refreshed: %s"] = "Последнее обновление: %s", ["Last refreshed: unknown"] = "Последнее обновление: неизвестно", ["Open Beast Training to refresh this list."] = "Откройте обучение питомца, чтобы обновить этот список." } end)
 
 RegisterLocaleBuilder("ruRU", function() return { ["Total played: %s"] = "Общее время игры: %s" } end)
+
+RegisterLocaleBuilder("ruRU", function() return {
+    ["General"] = "Общие",
+    ["Layout"] = "Расположение",
+    ["3D portrait controls"] = "Настройки 3D-портрета",
+    ["Level timeline"] = "Шкала уровней",
+    ["Effects"] = "Эффекты",
+    ["Controls"] = "Управление",
+    ["Screenshots"] = "Снимки экрана",
+    ["Costs"] = "Стоимость",
+    ["Filters"] = "Фильтры",
+    ["Particles"] = "Частицы",
+    ["Reports"] = "Отчёты",
+    ["Records"] = "Рекорды",
+    ["Expand or collapse this section."] = "Развернуть или свернуть этот раздел.",
+} end)
+
+RegisterLocaleBuilder("ruRU", function() return {
+    ["Separate settings for each Druid form"] = "Отдельные настройки для каждой формы друида",
+    ["Save separate 3D portrait adjustments for each Druid form on this character. Disable forced 2D portraits to use this option."] = "Сохраняет отдельные настройки 3D-портрета для каждой формы друида этого персонажа. Отключите принудительные 2D-портреты, чтобы использовать эту настройку.",
+} end)
+
+RegisterLocaleBuilder("ruRU", function() return { ["%d skills left to train"] = "Осталось изучить навыков: %d" } end)
+
+RegisterLocaleBuilder("ruRU", function() return {
+    ["Show untrained skill count"] = "Показывать число неизученных навыков",
+    ["Show remaining class training on the minimap button. Counts above nine display as 9+."] = "Показывает оставшиеся навыки класса на кнопке миникарты. Числа больше девяти отображаются как 9+.",
+} end)
+
+RegisterLocaleBuilder("ruRU", function() return { ["Theme and layout"] = "Тема и расположение" } end)

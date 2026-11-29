@@ -714,3 +714,33 @@ RegisterLocaleBuilder("ptBR", function() return { ["Restore Debug tuning, includ
 RegisterLocaleBuilder("ptBR", function() return { ["Saved Beast Training"] = "Treinamento de Feras salvo", ["Last refreshed: %s"] = "Última atualização: %s", ["Last refreshed: unknown"] = "Última atualização: desconhecida", ["Open Beast Training to refresh this list."] = "Abra Treinamento de Feras para atualizar esta lista." } end)
 
 RegisterLocaleBuilder("ptBR", function() return { ["Total played: %s"] = "Tempo total jogado: %s" } end)
+
+RegisterLocaleBuilder("ptBR", function() return {
+    ["General"] = "Geral",
+    ["Layout"] = "Disposição",
+    ["3D portrait controls"] = "Controles do retrato 3D",
+    ["Level timeline"] = "Linha do tempo de níveis",
+    ["Effects"] = "Efeitos",
+    ["Controls"] = "Controles",
+    ["Screenshots"] = "Capturas de tela",
+    ["Costs"] = "Custos",
+    ["Filters"] = "Filtros",
+    ["Particles"] = "Partículas",
+    ["Reports"] = "Relatórios",
+    ["Records"] = "Recordes",
+    ["Expand or collapse this section."] = "Expandir ou recolher esta seção.",
+} end)
+
+RegisterLocaleBuilder("ptBR", function() return {
+    ["Separate settings for each Druid form"] = "Configurações separadas para cada forma de Druida",
+    ["Save separate 3D portrait adjustments for each Druid form on this character. Disable forced 2D portraits to use this option."] = "Salva ajustes de retrato 3D separados para cada forma de Druida deste personagem. Desative os retratos 2D forçados para usar esta opção.",
+} end)
+
+RegisterLocaleBuilder("ptBR", function() return { ["%d skills left to train"] = "%d habilidades restantes para aprender" } end)
+
+RegisterLocaleBuilder("ptBR", function() return {
+    ["Show untrained skill count"] = "Mostrar quantidade de habilidades por aprender",
+    ["Show remaining class training on the minimap button. Counts above nine display as 9+."] = "Mostra as habilidades de classe restantes no botão do minimapa. Quantidades acima de nove aparecem como 9+.",
+} end)
+
+RegisterLocaleBuilder("ptBR", function() return { ["Theme and layout"] = "Tema e disposição" } end)

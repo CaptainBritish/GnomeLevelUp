@@ -716,3 +716,33 @@ RegisterLocaleBuilder("esES", function() return { ["Restore Debug tuning, includ
 RegisterLocaleBuilder("esES", function() return { ["Saved Beast Training"] = "Adiestramiento de bestias guardado", ["Last refreshed: %s"] = "Última actualización: %s", ["Last refreshed: unknown"] = "Última actualización: desconocida", ["Open Beast Training to refresh this list."] = "Abre Adiestramiento de bestias para actualizar esta lista." } end)
 
 RegisterLocaleBuilder("esES", function() return { ["Total played: %s"] = "Tiempo total jugado: %s" } end)
+
+RegisterLocaleBuilder("esES", function() return {
+    ["General"] = "General",
+    ["Layout"] = "Distribución",
+    ["3D portrait controls"] = "Controles del retrato 3D",
+    ["Level timeline"] = "Cronología de niveles",
+    ["Effects"] = "Efectos",
+    ["Controls"] = "Controles",
+    ["Screenshots"] = "Capturas de pantalla",
+    ["Costs"] = "Costes",
+    ["Filters"] = "Filtros",
+    ["Particles"] = "Partículas",
+    ["Reports"] = "Informes",
+    ["Records"] = "Récords",
+    ["Expand or collapse this section."] = "Expandir o contraer esta sección.",
+} end)
+
+RegisterLocaleBuilder("esES", function() return {
+    ["Separate settings for each Druid form"] = "Ajustes separados para cada forma de druida",
+    ["Save separate 3D portrait adjustments for each Druid form on this character. Disable forced 2D portraits to use this option."] = "Guarda ajustes de retrato 3D separados para cada forma de druida de este personaje. Desactiva los retratos 2D forzados para usar esta opción.",
+} end)
+
+RegisterLocaleBuilder("esES", function() return { ["%d skills left to train"] = "%d habilidades pendientes de aprender" } end)
+
+RegisterLocaleBuilder("esES", function() return {
+    ["Show untrained skill count"] = "Mostrar habilidades pendientes de aprender",
+    ["Show remaining class training on the minimap button. Counts above nine display as 9+."] = "Muestra las habilidades de clase pendientes en el botón del minimapa. Las cantidades superiores a nueve aparecen como 9+.",
+} end)
+
+RegisterLocaleBuilder("esES", function() return { ["Theme and layout"] = "Tema y distribución" } end)

@@ -699,3 +699,33 @@ RegisterLocaleBuilder("xxXX", function() return {
 } end)
 
 RegisterLocaleBuilder("xxXX", function() return { ["Saved Beast Training"] = "Saved Beast Training", ["Last refreshed: %s"] = "Last refreshed: %s", ["Last refreshed: unknown"] = "Last refreshed: unknown", ["Open Beast Training to refresh this list."] = "Open Beast Training to refresh this list." } end)
+
+RegisterLocaleBuilder("xxXX", function() return {
+    ["General"] = "General",
+    ["Layout"] = "Layout",
+    ["3D portrait controls"] = "3D portrait controls",
+    ["Level timeline"] = "Level timeline",
+    ["Effects"] = "Effects",
+    ["Controls"] = "Controls",
+    ["Screenshots"] = "Screenshots",
+    ["Costs"] = "Costs",
+    ["Filters"] = "Filters",
+    ["Particles"] = "Particles",
+    ["Reports"] = "Reports",
+    ["Records"] = "Records",
+    ["Expand or collapse this section."] = "Expand or collapse this section.",
+} end)
+
+RegisterLocaleBuilder("xxXX", function() return {
+    ["Separate settings for each Druid form"] = "Separate settings for each Druid form",
+    ["Save separate 3D portrait adjustments for each Druid form on this character. Disable forced 2D portraits to use this option."] = "Save separate 3D portrait adjustments for each Druid form on this character. Disable forced 2D portraits to use this option.",
+} end)
+
+RegisterLocaleBuilder("xxXX", function() return { ["%d skills left to train"] = "%d skills left to train" } end)
+
+RegisterLocaleBuilder("xxXX", function() return {
+    ["Show untrained skill count"] = "Show untrained skill count",
+    ["Show remaining class training on the minimap button. Counts above nine display as 9+."] = "Show remaining class training on the minimap button. Counts above nine display as 9+.",
+} end)
+
+RegisterLocaleBuilder("xxXX", function() return { ["Theme and layout"] = "Theme and layout" } end)

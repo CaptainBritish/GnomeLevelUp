@@ -7,12 +7,63 @@ local pulses = {}
 local sentClasses = {}
 local completedLevel
 local awaitingAuthority, rosterRequested = {}, nil
+-- Normal peers send at most two packets a second. Allow sync bursts, but
+-- bound incoming work independently of the outgoing queue.
+local incoming, incomingCount, incomingCleanup = {}, 0, 0
+local incomingGlobal = { tokens = 1000, updated = 0 }
+local deferredPacket
+local function TakeIncomingToken(bucket, now, rate, burst)
+    bucket.tokens = math.min(burst, bucket.tokens + math.max(0, now - bucket.updated) * rate)
+    bucket.updated = now
+    return bucket.tokens >= 1
+end
+
+local function AcceptIncoming(sender, channel, text)
+    local now = GetTime()
+    local key = ns.CanonicalCharacterName(sender)
+    local peer = incoming[key]
+    if peer and not TakeIncomingToken(peer, now, 10, 40) then return false end
+    if not TakeIncomingToken(incomingGlobal, now, 200, 1000) then return false end
+    if not peer then
+        if now >= incomingCleanup then
+            for name, previous in pairs(incoming) do
+                if now - previous.seen >= 120 then incoming[name] = nil;incomingCount = incomingCount - 1 end
+            end
+            incomingCleanup = now + 30
+        end
+        if incomingCount >= 1024 then return false end
+        peer = { tokens = 40, updated = now, seen = now, recent = {}, ring = {}, next = 1 }
+        incoming[key], incomingCount = peer, incomingCount + 1
+    end
+    peer.tokens, incomingGlobal.tokens, peer.seen = peer.tokens - 1, incomingGlobal.tokens - 1, now
+    local packetKey = channel .. "\t" .. text
+    local previous = peer.recent[packetKey]
+    if previous and now - previous < 3 then return false end
+    local oldest = peer.ring[peer.next]
+    if oldest and peer.recent[oldest.key] == oldest.time then peer.recent[oldest.key] = nil end
+    peer.ring[peer.next] = { key = packetKey, time = now }
+    peer.next = peer.next % 16 + 1
+    peer.recent[packetKey] = now
+    return true
+end
+
 local frame = CreateFrame("Frame")
 frame:Hide()
 
+local historyRefreshQueued = false
+local function HistoryVisible()
+    local panel = ns.optionsPanel
+    return panel and panel.gluOptionsTabs and panel.gluOptionsTabs.selected == "level_history" and panel:IsVisible()
+end
+
 local function RefreshHistory()
-    if ns.RefreshLevelHistoryOptions then ns.RefreshLevelHistoryOptions() end
     if ns.RefreshGuildRecordCelebration then ns.RefreshGuildRecordCelebration() end
+    if historyRefreshQueued or not HistoryVisible() then return end
+    historyRefreshQueued = true
+    C_Timer.After(.1, function()
+        historyRefreshQueued = false
+        if HistoryVisible() and ns.RefreshLevelHistoryOptions then ns.RefreshLevelHistoryOptions() end
+    end)
 end
 
 function ns.NoteGuildLevelCompletion(reached, seconds)
@@ -189,6 +240,8 @@ function ns.RefreshGuildTimeSync()
     guild, flavor = nextGuild, nextFlavor
     queue, jobs, order, peers, confirmations, pulses, pending, wait = {}, {}, {}, {}, {}, {}, nil, 0
     awaitingAuthority = {}
+    incoming, incomingCount, incomingCleanup = {}, 0, 0
+    incomingGlobal = { tokens = 1000, updated = GetTime() }
     sentClasses = {}
     completedLevel = nil
     query, queryUntil, queryDeadline = nil, nil, nil
@@ -217,18 +270,6 @@ local function DropTarget(target)
     end
 end
 
-local function TargetOnline(target)
-    if not target or not GetNumGuildMembers or not GetGuildRosterInfo then return true end
-    local canonical = ns.CanonicalCharacterName(target)
-    local found = false
-    for index = 1, math.min(1000, GetNumGuildMembers() or 0) do
-        local member = { GetGuildRosterInfo(index) }
-        local name = member[1]
-        if name and ns.CanonicalCharacterName(name) == canonical then found = true; return member[9] ~= false end
-    end
-    return not found -- A partial roster must not discard a valid reply.
-end
-
 frame:SetScript("OnUpdate", function(_, elapsed)
     if not pending and #queue == 0 and #order == 0 then frame:Hide(); return end
     if not data.Enabled() or data.Identity() ~= guild then
@@ -238,7 +279,7 @@ frame:SetScript("OnUpdate", function(_, elapsed)
     if wait > 0 then return end
     pending = pending or table.remove(queue, 1) or NextJobPacket()
     if not pending then frame:Hide(); return end
-    if not TargetOnline(pending.target) then DropTarget(pending.target); pending = nil; wait = .5; return end
+    if not data.TargetOnline(pending.target) then DropTarget(pending.target); pending = nil; wait = .5; return end
     local ok, result = pcall(C_ChatInfo.SendAddonMessage, PREFIX, pending.text,
         pending.target and "WHISPER" or "GUILD", pending.target)
     if (not ok or Retryable(result)) and (pending.attempts or 0) < 5 then
@@ -340,7 +381,13 @@ frame:SetScript("OnEvent", function(_, event, prefix, text, channel, sender)
             for _, packet in ipairs(saved) do
                 if packet.expires >= GetTime() then
                     if data.Authority(packet.sender) == nil then awaitingAuthority[#awaitingAuthority + 1] = packet
-                    else frame:GetScript("OnEvent")(frame, "CHAT_MSG_ADDON", PREFIX, packet.text, packet.channel, packet.sender) end
+                    else
+                        -- This packet was admitted before the roster arrived.
+                        -- Recheck authority without charging or deduplicating it twice.
+                        deferredPacket = packet
+                        frame:GetScript("OnEvent")(frame, "CHAT_MSG_ADDON", PREFIX, packet.text, packet.channel, packet.sender)
+                        deferredPacket = nil
+                    end
                 end
             end
         end
@@ -351,6 +398,8 @@ frame:SetScript("OnEvent", function(_, event, prefix, text, channel, sender)
         or (channel ~= "GUILD" and channel ~= "WHISPER") or type(text) ~= "string" or #text > 255
         or not data.ValidOwner(sender)
         or ns.CanonicalCharacterName(sender) == ns.CanonicalCharacterName(data.OwnName()) then return end
+    if not (deferredPacket and deferredPacket.sender == sender and deferredPacket.channel == channel and deferredPacket.text == text)
+        and not AcceptIncoming(sender, channel, text) then return end
     local kind, mode, rest = text:match("^T4\t([SNRPCXVK])\t(%a+)\t(.+)$")
     if mode ~= flavor then return end
     if kind == "K" then

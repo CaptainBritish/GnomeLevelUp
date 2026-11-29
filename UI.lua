@@ -1822,6 +1822,12 @@ function render.LevelTimeFontSize()
     return ns.GetThemeFontSize("time", content.levelTimeBaseFontSize + (IsHorizontalLayout() and 2 or 1)) * ns.GetTextScale("timeTextScale")
 end
 
+function render.LevelTimeBottomInset()
+    local scale = math.max(.001, content:GetScale())
+    -- Keep the two-line record block centred on the original timer position.
+    return math.max(4 / scale, 26 / scale - (content.paceRowExtra or 0) / 2)
+end
+
 function render.MeasureLevelTime()
     local horizontal = IsHorizontalLayout()
     local size = render.LevelTimeFontSize()
@@ -1842,7 +1848,8 @@ function render.MeasureLevelTime()
         content.levelTimeMetricKey = key
     end
     ApplyToTextLayers(content.levelTimeText, "SetJustifyV", horizontal and "BOTTOM" or "MIDDLE")
-    ApplyToTextLayers(content.levelTimeText, "SetHeight", (content.levelTimeNaturalHeight or 18) + (content.paceRowExtra or 0))
+    ApplyToTextLayers(content.levelTimeText, "SetHeight", (content.levelTimeNaturalHeight or 18)
+        + (horizontal and 0 or (content.paceRowExtra or 0)))
 end
 
 local ABILITY_ICON_SIZE = 40
@@ -4295,6 +4302,15 @@ function render.AlignPaceRecord(eased)
     record.newTime:SetPoint("BOTTOM", record, "BOTTOM", x + record.valueX - 32 * (1 - eased), y)
 end
 
+function render.RevealPaceRecordLabel()
+    local record = content.levelTimeRecord
+    if not record or not record:IsShown() then return end
+    local progress = record.labelReveal or 0
+    local eased = progress * progress * (3 - 2 * progress)
+    record.label:ClearAllPoints()
+    record.label:SetPoint("BOTTOM", record.labelClip, "BOTTOM", 0, -record.labelClip:GetHeight() * (1 - eased))
+end
+
 function render.PositionPaceRecord()
     render.StylePaceRecord()
     local record = content.levelTimeRecord
@@ -4373,8 +4389,11 @@ function render.PositionPaceRecord()
         if key ~= "label" then ApplyToTextLayers(text, "SetJustifyV", record.hasCompanion and "BOTTOM" or "MIDDLE") end
     end
     render.AlignPaceRecord(record.transition or 0)
-    record.label:ClearAllPoints()
-    record.label:SetPoint("BOTTOM", record, "BOTTOM", 0, (content.levelTimeNaturalHeight or 18) - (IsHorizontalLayout() and 4 or 0))
+    record.labelClip:SetSize(record.label:GetWidth(), record.label:GetHeight() + 2)
+    record.labelClip:ClearAllPoints()
+    record.labelClip:SetPoint("BOTTOM", record, "BOTTOM", 0,
+        (content.levelTimeNaturalHeight or 18) - (IsHorizontalLayout() and 4 or 0))
+    render.RevealPaceRecordLabel()
 end
 
 function render.SetPaceRecordClaim(record, index)
@@ -4395,8 +4414,11 @@ function render.PreparePaceRecord(seconds, previous, guild, totalRun)
     if not record then
         record = CreateFrame("Frame", nil, content)
         record:SetAllPoints(content.levelTimeText)
+        record.labelClip = CreateFrame("Frame", nil, record)
+        record.labelClip:SetClipsChildren(true)
+        record.labelClip:EnableMouse(false)
         for _, key in ipairs({"label", "prefix", "oldTime", "newTime"}) do
-            local text = NewText(record, "GameFontHighlightSmall", 1.5)
+            local text = NewText(key == "label" and record.labelClip or record, "GameFontHighlightSmall", 1.5)
             text.gluThemeFontRole = ({label="recordLabel",prefix="recordPrefix",oldTime="recordOld",newTime="recordNew"})[key]
             text.glowAlpha = 0.08
             ApplyToTextLayers(text, "SetWordWrap", false)
@@ -4416,6 +4438,7 @@ function render.PreparePaceRecord(seconds, previous, guild, totalRun)
         content.levelTimeRecord = record
     end
     record.transition = 0
+    record.labelReveal = 0
     record.totalRun = totalRun == true
     record.startAge = content.recordStartAge
     record.claimIndex, record.claims = nil, {}
@@ -4480,13 +4503,15 @@ function render.UpdatePaceTransition(age, moving)
     local t = moving and math.max(0, math.min(1, (elapsed - .18) / .38)) or 1
     local eased = t * t * (3 - 2 * t)
     local expansion = moving and math.max(0, math.min(1, (elapsed - .56) / .22)) or 1
+    local reveal = expansion
     expansion = expansion * expansion * (3 - 2 * expansion)
     local extra = (select(2,record.label:GetFont()) + 10 - (IsHorizontalLayout() and 4 or 0)) * expansion
     if math.abs((content.paceRowExtra or 0) - extra) > .01 then
         content.paceRowExtra = extra
         if render.ResizeTimeRow then render.ResizeTimeRow() end
     end
-    local label = moving and math.max(0, math.min(1, (elapsed - .78) / .18)) or 1
+    local label = expansion
+    record.labelReveal = reveal
     SetLineAlpha(record.prefix, 1)
     if record.hasCompanion and not record.intervalComparison then SetLineAlpha(record.companion, 1) end
     if record.intervalComparison then
@@ -4510,6 +4535,7 @@ function render.UpdatePaceTransition(age, moving)
         if render.SetPaceRecordClaim(record, index) then render.PositionPaceRecord() end
     end
     SetLineAlpha(record.label, label)
+    render.RevealPaceRecordLabel()
     render.AlignPaceRecord(eased)
     return (moving and label < 1) or #record.claims > 1
 end
@@ -5458,7 +5484,7 @@ local function LayoutFrame(statCount, preservePortrait)
             + (ns.db and ns.GetEffectiveBackgroundMode() ~= "MODERN" and content.isMaxLevel
                 and UI_METRICS.texturedHorizontalMaxBottomPadding or 0)
         content:SetPoint("CENTER", frame, "CENTER", 0, (bottomClearance - topClearance) / 2)
-        local inset = 26 / fit
+        local inset = render.LevelTimeBottomInset()
         content.statsContainer:ClearAllPoints()
         content.statsContainer:SetPoint("TOP", content.statsHeaderDivider, "BOTTOM", 0, -topGap)
         if hasTime then
@@ -5520,6 +5546,13 @@ end
 
 -- Grow only the timing row; keep the current animation timeline and icon state.
 function render.ResizeTimeRow()
+    if IsHorizontalLayout() then
+        -- Use the existing footer clearance without resizing the ability grid.
+        render.MeasureLevelTime()
+        PositionSections()
+        render.PositionPaceRecord()
+        return
+    end
     if not render.timeRowOrigin then
         render.timeRowOrigin = { height = frame:GetHeight(), point = { frame:GetPoint() } }
     end
