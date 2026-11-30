@@ -744,3 +744,28 @@ RegisterLocaleBuilder("zhTW", function() return {
 } end)
 
 RegisterLocaleBuilder("zhTW", function() return { ["Theme and layout"] = "主題與配置" } end)
+
+RegisterLocaleBuilder("zhTW", function() return {
+    ["Click to reveal abilities"] = "點擊揭曉技能",
+    ["Click to reveal this ability"] = "點擊揭曉此技能",
+    ["Hide abilities in boxes until clicked, with a bigger reveal for new skills. Keeps the popup open until all boxes are revealed. Unavailable with click-through enabled."] = "點擊前將技能藏在寶箱中，新技能的揭曉效果更華麗。所有寶箱揭曉前彈窗保持開啟。啟用點擊穿透時無法使用。",
+} end)
+
+RegisterLocaleBuilder("zhTW", function() return {
+    ["Mouseover to reveal abilities"] = "滑鼠懸停揭曉技能",
+    ["Hide abilities in boxes and play their reveal when the mouse moves over them. Keeps the popup open until all boxes are revealed. Unavailable with click-through enabled."] = "將技能藏在寶箱中，滑鼠懸停時播放揭曉效果。所有寶箱揭曉前彈窗保持開啟。啟用點擊穿透時無法使用。",
+} end)
+
+RegisterLocaleBuilder("zhTW", function() return {
+    ["Reveal new skill sound"] = "揭曉新技能音效",
+    ["Reveal new rank sound"] = "揭曉新等級音效",
+} end)
+
+RegisterLocaleBuilder("zhTW", function() return {
+    ["Enter one or more WoW sound file IDs, separated by commas. A random sound plays each time. Enter 0 to clear the override."] = "輸入一個或多個魔獸世界音效檔案ID，以逗號分隔。每次觸發時隨機播放一個音效。輸入0可清除覆寫設定。",
+} end)
+
+RegisterLocaleBuilder("zhTW", function() return {
+    ["Use GLU Sounds"] = "使用GLU音效",
+    ["Play GLU's animation sounds without changing your level-up sound."] = "播放GLU的動畫音效，但不變更升級音效。",
+} end)

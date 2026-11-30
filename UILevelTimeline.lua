@@ -130,6 +130,7 @@ function ns.InstallLevelTimeline(render, popup, modernBottomLine, texturedBottom
                 icon:SetScript("OnEnter", function(self)
                     local skill = self.skill
                     if not GameTooltip or not skill or popup.closingInputSuppressed or ns.db.clickThrough then return end
+                    if render.IsTimelineSkillConcealed and render.IsTimelineSkillConcealed(skill) then return end
                     if skill.id and GameTooltip.SetSpellByID then
                         GameTooltip:SetOwner(self, "ANCHOR_TOP")
                         GameTooltip:SetSpellByID(skill.id)
@@ -456,6 +457,9 @@ function ns.InstallLevelTimeline(render, popup, modernBottomLine, texturedBottom
                         icon.sequenceOrder = upcomingCount
                     end
                     local texture = skill.texture or ns.GetSpellIconTexture(skill.id)
+                    if render.IsTimelineSkillConcealed and render.IsTimelineSkillConcealed(skill) then
+                        texture = "Interface\\Icons\\INV_Misc_TreasureChest01"
+                    end
                     icon.artwork:SetTexture(texture or 134400)
                     icon.fullSize = iconSize
                     local rowStart = j > 2 and 3 or 1

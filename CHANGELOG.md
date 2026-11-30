@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.2
+
+##### New Features
+
+* Added optional "Lucky Vault" style ability boxes that hide your abilities until you click or mouseover them, then reveal them with a flourish. (I can't stop, I'm encouragable. I'm sorry, it sounded cute. Blame Curse user sw1ftly :3)
+
+##### Customization Options
+
+* Finished my old experiment to add sound effects. This is off by default for current users, but can be toggled on under Sounds.
+
+##### Bug Fixes and Optimization
+
+* Fixed record animations snapping the popup back after dragging it.
+* Fixed replacing an active popup with Preview or Replay leaving dragging stuck until the popup closed.
+
 ## 2.0.1
 
 ##### New Features

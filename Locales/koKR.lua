@@ -744,3 +744,28 @@ RegisterLocaleBuilder("koKR", function() return {
 } end)
 
 RegisterLocaleBuilder("koKR", function() return { ["Theme and layout"] = "테마 및 배치" } end)
+
+RegisterLocaleBuilder("koKR", function() return {
+    ["Click to reveal abilities"] = "클릭하여 능력 공개",
+    ["Click to reveal this ability"] = "클릭하여 이 능력 공개",
+    ["Hide abilities in boxes until clicked, with a bigger reveal for new skills. Keeps the popup open until all boxes are revealed. Unavailable with click-through enabled."] = "클릭하기 전까지 능력을 상자에 숨기며 새로운 능력에는 더 화려한 효과를 적용합니다. 모든 상자를 열 때까지 창이 유지됩니다. 클릭 통과가 켜져 있으면 사용할 수 없습니다.",
+} end)
+
+RegisterLocaleBuilder("koKR", function() return {
+    ["Mouseover to reveal abilities"] = "마우스를 올려 능력 공개",
+    ["Hide abilities in boxes and play their reveal when the mouse moves over them. Keeps the popup open until all boxes are revealed. Unavailable with click-through enabled."] = "능력을 상자에 숨기고 마우스를 올리면 공개 효과를 재생합니다. 모든 상자를 열 때까지 창이 유지됩니다. 클릭 통과가 켜져 있으면 사용할 수 없습니다.",
+} end)
+
+RegisterLocaleBuilder("koKR", function() return {
+    ["Reveal new skill sound"] = "새 능력 공개 소리",
+    ["Reveal new rank sound"] = "새 등급 공개 소리",
+} end)
+
+RegisterLocaleBuilder("koKR", function() return {
+    ["Enter one or more WoW sound file IDs, separated by commas. A random sound plays each time. Enter 0 to clear the override."] = "WoW 소리 파일 ID를 하나 이상 쉼표로 구분해 입력하세요. 효과가 발생할 때마다 무작위 소리가 재생됩니다. 0을 입력하면 재정의를 지웁니다.",
+} end)
+
+RegisterLocaleBuilder("koKR", function() return {
+    ["Use GLU Sounds"] = "GLU 소리 사용",
+    ["Play GLU's animation sounds without changing your level-up sound."] = "레벨 상승 소리를 변경하지 않고 GLU 애니메이션 소리를 재생합니다.",
+} end)

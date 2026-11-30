@@ -1184,6 +1184,9 @@ local function BuildOptions()
     local highlightCheck, highlightLabel = AddCheckboxPair(EffectToggle("Highlight new abilities", "highlightNewAbilities"),
         EffectToggle("Emphasize stat gains", "emphasizeStatGains"))
     AddAvailabilityRefresh(highlightCheck, highlightLabel, ns.NewAbilitiesEnabled)
+    local revealCheck, revealLabel, hoverRevealCheck, hoverRevealLabel = AddSettingCheckboxPair("clickToRevealAbilities", "mouseoverRevealAbilities")
+    AddAvailabilityRefresh(revealCheck, revealLabel, ns.OPTION_SETTINGS.clickToRevealAbilities.isAvailable)
+    AddAvailabilityRefresh(hoverRevealCheck, hoverRevealLabel, ns.OPTION_SETTINGS.mouseoverRevealAbilities.isAvailable)
     local portraitMotes = EffectToggle("Portrait motes", "portraitSparks")
     AddCheckbox(portraitMotes[1], portraitMotes[2], portraitMotes[3])
     local _, _, weatherCheck, weatherLabel = AddSettingCheckboxPair("backgroundEmbers", "weatherMotes")
@@ -1336,8 +1339,8 @@ local function BuildOptions()
             input.gluAnimationSoundCue = spec.cue
             input:SetSize(110, 24)
             input:SetAutoFocus(false)
-            input:SetMaxLetters(10)
-            local function refresh() input:SetText(tostring(ns.GetAnimationSoundID(spec.cue))) end
+            input:SetMaxLetters(1024)
+            local function refresh() input:SetText(tostring(ns.GetAnimationSoundValue(spec.cue))) end
             local function commit()
                 ns.SetAnimationSoundID(spec.cue, input:GetText())
                 ns.RefreshVisualEffects()
@@ -1561,8 +1564,8 @@ local function BuildOptions()
     })
     AddAvailabilityRefresh(playCheck, playLabel, function() return not ns.UsesNativeLevelUpSound() end)
     AddAvailabilityRefresh(muteCheck, muteLabel, function() return not ns.UsesNativeLevelUpSound() end)
-    local themeSoundsCheck = AddSettingCheckbox("useThemeSounds")
-    themeSoundsCheck.gluOptionsCell.isVisible = ns.IsDebugEnabled
+    local themeSoundsCheck, themeSoundsLabel = AddSettingCheckboxPair("useThemeSounds", "useGLUSounds")
+    AddAvailabilityRefresh(themeSoundsCheck, themeSoundsLabel, ns.OPTION_SETTINGS.useThemeSounds.isAvailable)
 
     local refreshCustomSound -- assigned below
     local refreshSoundChoice

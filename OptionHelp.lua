@@ -150,7 +150,7 @@ for _, spec in ipairs(ns.EFFECT_OPACITY_SETTINGS) do
     ns.OPTION_DESCRIPTIONS[spec.opacityLabel] = "Set the opacity of the named animation. Zero makes it invisible."
 end
 for _, spec in ipairs(ns.ANIMATION_SOUND_SETTINGS) do
-    ns.OPTION_DESCRIPTIONS[spec.label .. " (ID)"] = "Enter a WoW sound file ID to override this cue. Enter 0 to clear the override."
+    ns.OPTION_DESCRIPTIONS[spec.label .. " (ID)"] = "Enter one or more WoW sound file IDs, separated by commas. A random sound plays each time. Enter 0 to clear the override."
 end
 
 local descriptionLookup, descriptionLocale

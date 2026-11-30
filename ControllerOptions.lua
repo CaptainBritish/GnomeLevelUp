@@ -391,6 +391,7 @@ local function BuildEntries(key)
                 function(v) ns.db.portraitMode = v; ns.RefreshClassIcon(); ns.RefreshPopupLayout() end, ns.PORTRAIT_CHOICES),
             Toggle("Show time played this level", "showLevelTime"),
             Toggle("Compact Layout", "compactMode"),
+            Toggle(nil, "useGLUSounds"),
         }
         if ns.SupportsTrainerData() then
             entries[#entries + 1] = { label = "Show pet skills", isAvailable = ns.TrainerAbilitiesEnabled,
@@ -581,9 +582,8 @@ local function BuildEntries(key)
             { label = "Play sound", get = function() return "A to play" end,
                 activate = function() ns.PlayLevelUpSound(true) end },
         }
-        if ns.IsDebugEnabled() then
-            table.insert(options, 3, Toggle("Use Theme Sounds", "useThemeSounds"))
-        end
+        table.insert(options, 3, Toggle(nil, "useThemeSounds"))
+        table.insert(options, 4, Toggle(nil, "useGLUSounds"))
         return options
     elseif key == "animation" then
         local classic = Toggle("Classic Mode", "reducedMotion")
@@ -594,6 +594,8 @@ local function BuildEntries(key)
             Toggle("Max Level Celebration", "maxLevelCelebration", function() ns.RefreshMaxLevelCelebration() end),
             Toggle("Portrait pulse and starburst", "portraitAnimation", function() ns.RefreshVisualEffects() end),
             Toggle("Highlight new abilities", "highlightNewAbilities", function() ns.RefreshVisualEffects() end),
+            Toggle(nil, "clickToRevealAbilities"),
+            Toggle(nil, "mouseoverRevealAbilities"),
             Toggle("Emphasize stat gains", "emphasizeStatGains", function() ns.RefreshVisualEffects() end),
             Toggle("Portrait motes", "portraitSparks", function() ns.RefreshVisualEffects() end),
             Toggle("Background motes", "backgroundEmbers"),

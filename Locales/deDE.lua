@@ -744,3 +744,28 @@ RegisterLocaleBuilder("deDE", function() return {
 } end)
 
 RegisterLocaleBuilder("deDE", function() return { ["Theme and layout"] = "Design und Anordnung" } end)
+
+RegisterLocaleBuilder("deDE", function() return {
+    ["Click to reveal abilities"] = "Fähigkeiten per Klick enthüllen",
+    ["Click to reveal this ability"] = "Klicken, um diese Fähigkeit zu enthüllen",
+    ["Hide abilities in boxes until clicked, with a bigger reveal for new skills. Keeps the popup open until all boxes are revealed. Unavailable with click-through enabled."] = "Verbirgt Fähigkeiten bis zum Anklicken in Kisten. Neue Fähigkeiten erhalten einen größeren Effekt. Das Fenster bleibt offen, bis alle Kisten enthüllt sind. Bei aktiviertem Durchklicken nicht verfügbar.",
+} end)
+
+RegisterLocaleBuilder("deDE", function() return {
+    ["Mouseover to reveal abilities"] = "Fähigkeiten beim Darüberfahren enthüllen",
+    ["Hide abilities in boxes and play their reveal when the mouse moves over them. Keeps the popup open until all boxes are revealed. Unavailable with click-through enabled."] = "Verbirgt Fähigkeiten in Kisten und enthüllt sie, wenn der Mauszeiger darüberfährt. Das Fenster bleibt offen, bis alle Kisten enthüllt sind. Bei aktiviertem Durchklicken nicht verfügbar.",
+} end)
+
+RegisterLocaleBuilder("deDE", function() return {
+    ["Reveal new skill sound"] = "Ton beim Aufdecken einer neuen Fähigkeit",
+    ["Reveal new rank sound"] = "Ton beim Aufdecken eines neuen Rangs",
+} end)
+
+RegisterLocaleBuilder("deDE", function() return {
+    ["Enter one or more WoW sound file IDs, separated by commas. A random sound plays each time. Enter 0 to clear the override."] = "Gib eine oder mehrere WoW-Sounddatei-IDs durch Kommas getrennt ein. Bei jeder Auslösung wird ein zufälliger Sound abgespielt. Gib 0 ein, um die Überschreibung zu löschen.",
+} end)
+
+RegisterLocaleBuilder("deDE", function() return {
+    ["Use GLU Sounds"] = "GLU-Sounds verwenden",
+    ["Play GLU's animation sounds without changing your level-up sound."] = "Spielt die Animationssounds von GLU ab, ohne deinen Stufenaufstiegssound zu ändern.",
+} end)

@@ -225,14 +225,14 @@ frame:EnableMouse(true)
 frame:RegisterForDrag("LeftButton")
 frame:SetScript("OnDragStart", function(self)
     if ns.db and ns.db.lockFramePosition then return end
+    render.dragging = true
     self:StartMoving()
 end)
 frame:SetScript("OnDragStop", function(self)
-    if ns.db and ns.db.lockFramePosition then return end
     self:StopMovingOrSizing()
-    -- StartMoving marks the frame user-placed even when native saving is disabled.
-    if type(self.SetUserPlaced) == "function" and self:IsMovable() then self:SetUserPlaced(false) end
-    if not ns.db then return end
+    render.dragging = nil
+    if not ns.db or ns.db.lockFramePosition then return end
+    -- Capture the dragged anchor before clearing the native layout-cache flag.
     local point, _, relativePoint, x, y = self:GetPoint(1)
     if point and relativePoint and x and y then
         ns.db[IsHorizontalLayout() and "horizontalFramePosition" or "framePosition"] = {
@@ -241,6 +241,11 @@ frame:SetScript("OnDragStop", function(self)
             x = x,
             y = y,
         }
+        -- Rebase ongoing record-row growth on the user's new position.
+        render.timeRowOrigin = {height = self:GetHeight(), point = {point, UIParent, relativePoint, x, y}}
+        if type(self.SetUserPlaced) == "function" and self:IsMovable() then self:SetUserPlaced(false) end
+        ns.PositionFrame(self)
+        if ns.SaveActiveProfile then ns.SaveActiveProfile() end
     end
 end)
 frame:SetScript("OnMouseUp", function(self, button)
@@ -415,6 +420,7 @@ local function RefreshCloseButtonLabel()
     frame.gluControllerActive = IsControllerUIActive()
     local style = frame.gluControllerActive and ControllerLabelStyle() or "none"
     render.RefreshPinGlyph(closeButton.gluGamePadEnabled and style or "none")
+    if render.RefreshSkillRevealGlyph then render.RefreshSkillRevealGlyph(closeButton.gluGamePadEnabled and style or "none") end
     if style == "none" then
         closeIcon:Hide()
         closeText:SetFont(DEFAULT_FONT_PATH, ns.GetThemeFontSize("closeButton", 12), "")
@@ -474,6 +480,8 @@ if (ns.GetCurrentFlavor() ~= "retail")
                 or (style ~= "nintendo" and (button == "PAD4" or button == "PADY" or button == "PADTRIANGLE"
                     or button == "GAMEPAD_BUTTON_Y" or button == "GAMEPAD_Y")) then
                 render.TogglePin()
+            elseif button == "PAD1" then
+                if render.RevealNextSkill then render.RevealNextSkill() end
             end
         end
     end)
@@ -499,6 +507,7 @@ function ns.SetClosingClickThrough(active)
         if closingInputState then return end
         closingInputState = {}
         frame.closingInputSuppressed = true
+        render.RefreshSkillRevealGlyph()
         local function Suppress(widget)
             closingInputState[#closingInputState + 1] = {
                 widget = widget,
@@ -539,6 +548,7 @@ function ns.ApplyClickThrough(enabled)
 end
 
 function ns.PositionFrame(f)
+    if f == frame and render.dragging then return false end
     local horizontal = IsHorizontalLayout()
     local key = horizontal and "horizontalFramePosition" or "framePosition"
     local fallback = horizontal and ns.defaults.horizontalFramePosition or ns.defaults.framePosition
@@ -1927,6 +1937,7 @@ local function AbilityCellHeight(iconSize)
 end
 
 local SCROLLBAR_HEIGHT = 10
+ns.InstallSkillReveal(render, content, frame, function() return ActiveColor("abilityName") end)
 
 ns.InstallAbilityList(render, content, frame, {
     metrics = UI_METRICS,
@@ -2555,6 +2566,7 @@ function render.GetAbilityIcon(index, row, pool)
 
     btn:SetScript("OnEnter", function(self)
         if frame.closingInputSuppressed then return end
+        if render.IsSkillConcealed(self) then return end
         render.HideAbilityTooltips()
         local compare = self.previousRankSpellID and self.spellID and GameTooltip.SetSpellByID
             and ns.GetCurrentFlavor() == "forever"
@@ -3258,7 +3270,7 @@ local function RefreshAbilityEffectSchedule()
     for _, pool in ipairs(render.abilityPools) do
         for _, icon in ipairs(pool) do
             icon.sparkleDelay = 0
-            if icon:IsShown() and icon.isNewAbility == true then
+            if icon:IsShown() and icon.isNewAbility == true and not render.IsSkillConcealed(icon) then
                 icon.sparkleDelay = newAbilityCount * spacing
                 newAbilityCount = newAbilityCount + 1
             end
@@ -3304,7 +3316,7 @@ function render.UpdateAmbientSparkles()
     for _, pool in ipairs(render.abilityPools) do
         for _, icon in ipairs(pool) do
             local texture = icon.ambientSparkle
-            if enabled and icon:IsShown() and icon.effectVisible ~= false and icon.isNewAbility == true then
+            if enabled and icon:IsShown() and icon.effectVisible ~= false and icon.isNewAbility == true and not render.IsSkillConcealed(icon) then
                 if not texture.sparkleStart then
                     texture.sparkleStart = render.AbilityReadyAt(icon) + SHIMMER_DELAY + 0.25 + math.random() * 0.60
                     texture.positioned = false
@@ -3488,7 +3500,7 @@ local function UpdateSmallEffects(cycleTime, moving)
         local burst = sparkleCount > 0 and (sparkleCount - 1) * 0.22 + 0.42 or 0
         for _, pool in ipairs(render.abilityPools) do
             for _, icon in ipairs(pool) do
-                local enabled = db.highlightNewAbilities and icon:IsShown() and icon.effectVisible ~= false and icon.isNewAbility == true
+                local enabled = db.highlightNewAbilities and icon:IsShown() and icon.effectVisible ~= false and icon.isNewAbility == true and not render.IsSkillConcealed(icon)
                 local sparkleTime, sparkleCycle = AbilityShimmerTime(icon)
                 for i, texture in ipairs(icon.cornerSparkles) do
                     local settings = render.particleSettings[4]
@@ -3674,10 +3686,6 @@ function render.UpdateMilestoneAccents()
         local shown = shockwaves and t >= 0 and t < 1
         render.Shown(ring, shown == true)
         if shown then
-            if i == 1 and not render.portraitImpactPlayed then
-                render.portraitImpactPlayed = true
-                ns.PlayAnimationSound("portraitImpact")
-            end
             local size = PortraitRingSize() * (1 + 1.7 * (1 - (1 - t) ^ 3)) * render.milestonePortraitScale
             render.Size(ring, size, size)
             ring:SetAlpha(render.pulseOpacity * 0.65 * math.min(1, t / 0.08) * (1 - t) ^ 2)
@@ -4039,6 +4047,8 @@ local function StyleAbilityIcon(icon)
         end
     end
     icon.border:SetColorTexture(color[1], color[2], color[3], alpha)
+    render.StyleSkillBox(icon)
+    if render.IsSkillConcealed(icon) then icon.border:SetAlpha(0) end
 end
 
 -- Optional finishing effects share the popup clock and reuse their textures.
@@ -4760,10 +4770,14 @@ UpdateVisualEffects = function()
         render.Shown(content.playerModel, portraitVisible)
     end
     if portraitEnabled and moving and portraitStage == "waiting"
-        and entranceTimeline and effectAge >= entranceTimeline.portrait.finish + PORTRAIT_PULSE_GAP then
+        and portraitEntrance and effectAge >= portraitEntrance.finish + PORTRAIT_PULSE_GAP then
         portraitStage = "pulse"
         content.portraitPulse:Show()
         portraitPulseGroup:Play()
+        if not render.portraitImpactPlayed then
+            render.portraitImpactPlayed = true
+            ns.PlayAnimationSound("portraitImpact")
+        end
     end
     if portraitEnabled and moving and portraitStage ~= "starburst" then active = true end
     if portraitEnabled and portraitStage == "glint" and effectAge >= render.PortraitStarburstTime() then
@@ -4811,7 +4825,7 @@ UpdateVisualEffects = function()
         for _, pool in ipairs(render.abilityPools) do
             for _, icon in ipairs(pool) do
                 local phase = AbilityShimmerTime(icon) / 0.60
-                local shimmer = decorative and icon:IsShown() and icon.effectVisible ~= false and db.highlightNewAbilities and icon.isNewAbility == true and moving
+                local shimmer = decorative and icon:IsShown() and icon.effectVisible ~= false and db.highlightNewAbilities and icon.isNewAbility == true and not render.IsSkillConcealed(icon) and moving
                 render.Shown(icon.newAbilityGlow, shimmer and phase >= 0 and phase < 1 or false)
                 if shimmer and phase >= 0 and phase < 1 then
                     icon.newAbilityGlow:SetAlpha(math.sin(math.pi * phase) ^ 0.5)
@@ -4901,7 +4915,7 @@ function ns.RefreshVisualEffects()
         if db.highlightNewAbilities then
             for _, pool in ipairs(render.abilityPools) do
                 for _, icon in ipairs(pool) do
-                    if icon:IsShown() and icon.isNewAbility == true then
+                    if icon:IsShown() and icon.isNewAbility == true and not render.IsSkillConcealed(icon) then
                         EnsureParticlePool(icon.cornerSparkles, icon, render.particleSettings[4].count, nil, true)
                     end
                 end
@@ -5011,6 +5025,7 @@ local function StartVisualEffects()
 end
 
 function render.ReleasePopupData()
+    render.ResetSkillReveals()
     local wasFormPreview = ns.GetPortraitPreviewTuning() ~= nil
     render.ClearLevelTimeline()
     render.timeRowOrigin = nil
@@ -5045,6 +5060,7 @@ function render.ReleasePopupData()
 end
 
 frame:HookScript("OnHide", function()
+    if render.dragging then frame:GetScript("OnDragStop")(frame) end
     ns.StopPreviewSound()
     ResetPreviewState(false)
     ns.SetClosingClickThrough(false)
@@ -5560,6 +5576,7 @@ function render.ResizeTimeRow()
     PositionSections()
     local count = math.max(1, math.floor(content.statsContainer:GetHeight() / STAT_LINE_HEIGHT + .5))
     LayoutFrame(count)
+    if render.dragging then return end
     -- Preserve the footer's bottom while the extra line grows upward.
     local origin = render.timeRowOrigin
     local point = origin.point
@@ -5609,6 +5626,7 @@ local function RefreshPopupLayoutNow(kind)
         if content.decorationEffects then content.decorationEffects.shinesFinished = false end
         ns.WakeAbilityEffects()
     end
+    ns.RefreshPreviewSuspension()
     ns.PerfEnd(perf)
 end
 
@@ -5734,7 +5752,7 @@ end
 
 local function GetPopupPauseState()
     local optionsPaused = previewState.active and ns.IsPreviewSuspensionRequested() == true
-    return render.pinned or optionsPaused, optionsPaused
+    return render.pinned or optionsPaused or render.SkillRevealPending(), optionsPaused
 end
 
 function ns.HandleLevelUpScreenshotResult(saved, reason, failure)
@@ -5957,12 +5975,15 @@ local function ShowLevelUpImpl(currentLevel, statChanges, trainerAbilities, unle
         frame.fadeOutGroup:Stop()
     end
     RefreshCloseButtonLabel()
+    ns.ApplyFrameLock(ns.db.lockFramePosition)
+    ns.ApplyClickThrough(ns.db.clickThrough)
     -- Reset the previous popup's effect clock and portrait alpha before Show.
     local entranceDuration = entranceTimeline.finish
     StartVisualEffects()
     content:SetAlpha(1)
     frame:Show()
     portraitPreparing = false
+    render.RefreshSkillRevealGlyph()
     ns.PlayAnimationSound("fadeIn")
     -- Arm cleanup before optional effects or sound can fail.
     local duration = db.duration or 7
@@ -5993,6 +6014,10 @@ end
 
 function ns.ShowLevelUp(currentLevel, statChanges, trainerAbilities, unlearnedWeaponSkills, timePlayedThisLevel, warlockPetAbilities, isPreview, milestonePreview, previousFastest, maxLevelPreview, pacePreview, rangeStart, secondaryStats, replayRecord, portraitTest, weatherTest, cataloguePreview, guildComparison)
     ns.EnsureDatabase()
+    -- Reusing a visible frame does not fire OnHide, so explicitly finish an
+    -- interrupted drag before replacing its content and input state.
+    if render.dragging then frame:GetScript("OnDragStop")(frame)
+    else frame:StopMovingOrSizing() end
     local wasFormPreview = ns.GetPortraitPreviewTuning() ~= nil
     render.screenshotRequest = nil
     ns.SetClosingClickThrough(false)
@@ -6001,6 +6026,7 @@ function ns.ShowLevelUp(currentLevel, statChanges, trainerAbilities, unlearnedWe
     if frame.fadeOutGroup:IsPlaying() then frame.fadeOutGroup:Stop() end
     render.CancelClosing()
     content.replayRecord = replayRecord
+    render.ResetSkillReveals()
     content.guildRecordFixed = isPreview == true
     content.guildRecordComparison = guildComparison or replayRecord and replayRecord.guildComparison
         or not isPreview and ns.GetGuildLevelCelebration and ns.GetGuildLevelCelebration(currentLevel, timePlayedThisLevel) or nil

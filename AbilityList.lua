@@ -216,6 +216,7 @@ function ns.InstallAbilityList(render, content, frame, style)
         row.viewport:SetHorizontalScroll(0)
         row.viewport:SetVerticalScroll(0)
 
+        pool.revealCount = count
         if count == 0 then
             local emptyWidth = showEmptyText and (style.NewAbilityIconSize() * 3 + style.AbilityIconGap() * 2 + 16) or 120
             row.viewport.horizontalWidth = emptyWidth
@@ -260,7 +261,7 @@ function ns.InstallAbilityList(render, content, frame, style)
         local showInlineCosts = style.TrainerCostsVisible(true)
         for i, spell in ipairs(abilities) do
             local icon = render.GetAbilityIcon(i, row, pool)
-            local iconSize = spell.isNewAbility == true and newIconSize or normalIconSize
+            local iconSize = (render.SkillRevealEnabled() or spell.isNewAbility == true) and newIconSize or normalIconSize
             icon:SetSize(iconSize, iconSize)
             icon.newAbilityGlow:SetSize(iconSize * 1.85, iconSize * 1.85)
             cellWidth = math.max(cellWidth, iconSize)
@@ -394,6 +395,7 @@ function ns.InstallAbilityList(render, content, frame, style)
             icon.savedBeastTraining = spell.savedBeastTraining
             icon.beastTrainingKey = spell.beastTrainingKey
             icon.beastTrainingPetGUID = spell.beastTrainingPetGUID
+            render.AssignSkillReveal(icon, spell)
             local formattedCost = icon.formattedCost
             local texture = spell.icon
             if not texture and icon.textureSpellID == spellID then
@@ -429,7 +431,7 @@ function ns.InstallAbilityList(render, content, frame, style)
                 x = -(rowColumns * cellWidth + (rowColumns - 1) * gap) / 2
                     + cellWidth / 2 + column * (cellWidth + gap)
             end
-            local iconSize = spell.isNewAbility == true and newIconSize or normalIconSize
+            local iconSize = (render.SkillRevealEnabled() or spell.isNewAbility == true) and newIconSize or normalIconSize
             local visibleCellHeight = formattedCost and cellHeight or rowIconSize
             local iconY = startY + (visibleCellHeight - iconSize) / 2
                 - rowIndex * (cellHeight + verticalGap)
@@ -460,7 +462,7 @@ function ns.InstallAbilityList(render, content, frame, style)
         local width, height = viewport:GetWidth(), viewport:GetHeight()
         local base = style.NewAbilityIconSize()
         local function IconSize(icon, size)
-            return icon.isNewAbility == true and size or style.NormalAbilityIconSize() * size / base
+            return (render.SkillRevealEnabled() or icon.isNewAbility == true) and size or style.NormalAbilityIconSize() * size / base
         end
         local function GroupPosition(index)
             if not vertical then return index, 1 end
@@ -651,7 +653,8 @@ function ns.InstallAbilityList(render, content, frame, style)
                         icon.layoutRow = rowIndex
                         icon.skipEntrance = rowIndex >= rows
                         if (viewport.iconFitScale or 1) < 1 then
-                            local base = icon.isNewAbility == true and style.NewAbilityIconSize() or style.NormalAbilityIconSize()
+                            local base = (render.SkillRevealEnabled() or icon.isNewAbility == true)
+                                and style.NewAbilityIconSize() or style.NormalAbilityIconSize()
                             local size = base * viewport.iconFitScale
                             render.Size(icon, size, size)
                             render.Size(icon.newAbilityGlow, size * 1.85, size * 1.85)
@@ -689,5 +692,6 @@ function ns.InstallAbilityList(render, content, frame, style)
         end
         render.RefreshAbilityVisibility(content.abilityViewport)
         render.RefreshAbilityVisibility(content.petAbilityViewport)
+        render.RefreshSkillRevealGlyph()
     end
 end

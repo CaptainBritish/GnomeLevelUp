@@ -32,7 +32,7 @@ Assign("colors", "textures", {"Background hue", "Frame hue", "Portrait ring hue"
 Assign("colors", "abilities", {"Abilities header", "Ability icon border"})
 Assign("colors", "effects", {"Animated Elements", "Section divider", "Use class colors", "Class-coloured portrait background", "Show text shadows", "Timeline colour"})
 Assign("animation", "portrait", {"Portrait pulse and starburst", "Portrait motes", "Portrait and ring settle", "Portrait ring glint"})
-Assign("animation", "abilities", {"Highlight new abilities", "Emphasize stat gains"})
+Assign("animation", "abilities", {"Highlight new abilities", "Emphasize stat gains", "Click to reveal abilities", "Mouseover to reveal abilities"})
 Assign("animation", "background", {"Background motes", "Weather motes", "Background animations"})
 Assign("animation", "frame", {"Frame edge glow", "Reveal dividers"})
 Assign("mode", "stats", {"Show secondary stats", "Switch to secondary stats at", "Shorten stat totals", "Relevant stats only", "Equal-width stat text", "Abbreviate stat names"})
@@ -42,7 +42,7 @@ Assign("trainer_data", "trainer", {"Check trainer lists for catalogue changes", 
 Assign("trainer_data", "pets", {"Show Warlock pet abilities", "Filter grimoires by active pet", "Show Hunter pet abilities", "Show saved Beast Training skills", "Show pet skills"})
 Assign("trainer_data", "costs", {"Show learning costs", "Show prices in tooltips"})
 for _, spec in ipairs(ns.ABILITY_FILTERS) do Assign("trainer_data", "filters", {spec.label}) end
-Assign("sound", "level", {"Play sound on level up", "Sound", "Sound channel", "Play sound", "Level-up sound", "Sound volume", "Use Theme Sounds", "Mute Blizzard level-up sound", "Reset to Defaults"})
+Assign("sound", "level", {"Play sound on level up", "Sound", "Sound channel", "Play sound", "Level-up sound", "Sound volume", "Use Theme Sounds", "Use GLU Sounds", "Mute Blizzard level-up sound", "Reset to Defaults"})
 Assign("sound", "custom", {"Custom sound file", "Registered custom sound"})
 Assign("profile", "language", {"Language", "Changes apply after reloading the UI.", "Reload UI"})
 Assign("cache_status", "mode", {"Mode"})

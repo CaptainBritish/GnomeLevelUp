@@ -564,3 +564,28 @@ RegisterLocaleBuilder("esMX", function() return {
 } end)
 
 RegisterLocaleBuilder("esMX", function() return { ["Theme and layout"] = "Tema y distribución" } end)
+
+RegisterLocaleBuilder("esMX", function() return {
+    ["Click to reveal abilities"] = "Revelar habilidades al hacer clic",
+    ["Click to reveal this ability"] = "Haz clic para revelar esta habilidad",
+    ["Hide abilities in boxes until clicked, with a bigger reveal for new skills. Keeps the popup open until all boxes are revealed. Unavailable with click-through enabled."] = "Oculta las habilidades en cofres hasta hacer clic, con un efecto mayor para las habilidades nuevas. La ventana permanece abierta hasta revelar todos los cofres. No disponible con los clics a través de la ventana activados.",
+} end)
+
+RegisterLocaleBuilder("esMX", function() return {
+    ["Mouseover to reveal abilities"] = "Revelar habilidades al pasar el ratón",
+    ["Hide abilities in boxes and play their reveal when the mouse moves over them. Keeps the popup open until all boxes are revealed. Unavailable with click-through enabled."] = "Oculta las habilidades en cofres y reproduce su revelación al pasar el ratón por encima. La ventana permanece abierta hasta revelar todos los cofres. No disponible con los clics a través de la ventana activados.",
+} end)
+
+RegisterLocaleBuilder("esMX", function() return {
+    ["Reveal new skill sound"] = "Sonido al revelar una nueva habilidad",
+    ["Reveal new rank sound"] = "Sonido al revelar un nuevo rango",
+} end)
+
+RegisterLocaleBuilder("esMX", function() return {
+    ["Enter one or more WoW sound file IDs, separated by commas. A random sound plays each time. Enter 0 to clear the override."] = "Ingresa uno o más ID de archivos de sonido de WoW separados por comas. Se reproducirá un sonido aleatorio cada vez. Ingresa 0 para borrar la sustitución.",
+} end)
+
+RegisterLocaleBuilder("esMX", function() return {
+    ["Use GLU Sounds"] = "Usar sonidos de GLU",
+    ["Play GLU's animation sounds without changing your level-up sound."] = "Reproduce los sonidos de animación de GLU sin cambiar el sonido de subida de nivel.",
+} end)

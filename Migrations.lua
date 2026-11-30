@@ -3,6 +3,14 @@ local ADDON_NAME, ns = ...
 -- Saved-setting conversions live here; Core owns defaults and current validation.
 -- Helpers resolve shared defaults at call time, after Core has loaded.
 
+function ns.MigrateGLUSoundPreference(settings)
+    if settings.useGLUSounds == nil then settings.useGLUSounds = false end
+end
+
+function ns.NormalizeAbilityRevealSettings(settings)
+    if settings.mouseoverRevealAbilities then settings.clickToRevealAbilities = false end
+end
+
 function ns.RemoveObsoleteAnimationSounds(settings)
     for key in pairs(settings) do
         if type(key) == "string" and key:match("^animationSound_") and ns.defaults[key] == nil then settings[key] = nil end

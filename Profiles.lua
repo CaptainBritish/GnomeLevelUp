@@ -16,11 +16,13 @@ local optional = {
 }
 
 local function NormalizeSettings(settings)
+    ns.MigrateGLUSoundPreference(settings)
     ns.MigratePortraitMaskDefaults(settings)
     settings.guildTimeSyncInterval = nil
     settings.compareAccountLevelTimes = nil
     ns.MigrateTrainerPriceSettings(settings)
     ns.NormalizeAbilityFilters(settings)
+    ns.NormalizeAbilityRevealSettings(settings)
     ns.RemoveObsoleteAnimationSounds(settings)
     ns.NormalizeScreenshotSettings(settings)
     ns.NormalizeBackgroundMotes(settings)
@@ -453,13 +455,14 @@ local function ValidSettings(settings)
             for section, collapsed in pairs(value) do
                 if type(section) ~= "string" or #section > 80 or type(collapsed) ~= "boolean" then return false end
             end
+        elseif key:match("^animationSound_") then
+            if ns.NormalizeAnimationSoundIDs(value) == nil then return false end
         else
             local template = ns.defaults[key]
             if template == nil then template = optional[key] end
-            if template == nil or not ValidateLike(value, template, 0, key:match("^animationSound_") and 2147483647 or nil) then return false end
+            if template == nil or not ValidateLike(value, template, 0) then return false end
             if enums[key] and not enums[key][value] then return false end
             if (key == "framePosition" or key == "horizontalFramePosition") and (not anchors[value.point] or not anchors[value.relativePoint]) then return false end
-            if key:match("^animationSound_") and (value < 0 or value > 2147483647 or value % 1 ~= 0) then return false end
             local range = ranges[key]
             if range and (value < range[1] or value > range[2]) then return false end
             if key:match("Opacity$") and (value < 0 or value > 100) then return false end

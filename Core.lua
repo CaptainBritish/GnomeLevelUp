@@ -13,6 +13,7 @@ local defaults = {
     schemaVersion = DATABASE_SCHEMA_VERSION,
     enabled = true,
     playSound = true,
+    useGLUSounds = true,
     useThemeSounds = true,
     muteNativeDing = true,
     duration = 7,       -- seconds the cinematic stays up before auto-hiding
@@ -93,6 +94,8 @@ local defaults = {
     portraitAnimation = true,
     portraitRingSettle = true,
     dividerReveal = true,
+    clickToRevealAbilities = false,
+    mouseoverRevealAbilities = false,
     highlightNewAbilities = true,
     emphasizeStatGains = true,
     portraitSparks = true,
@@ -206,21 +209,24 @@ local defaults = {
 }
 ns.defaults = defaults
 
--- These debug file IDs override only the matching animation sound.
+-- Debug file IDs override these cue defaults; sound kits support per-effect volume.
 ns.ANIMATION_SOUND_SETTINGS = {
     { cue="portraitImpact", label="Portrait impact sound" },
-    { cue="starburst", label="Starburst sound" },
+    { cue="starburst", label="Starburst sound", soundKits={43936}, volume=.3 },
     { cue="statGlint", label="Stat glint sound", key="animationSound_statImpact" },
     { cue="idleMotes", label="Idle motes sound" },
     { cue="fireworks", label="Fireworks sound", key="animationSound_maxFireworks" },
-    { cue="fadeIn", label="Fade-in sound" },
-    { cue="fadeOut", label="Fade-out sound", key="animationSound_closing" },
+    { cue="fadeIn", label="Fade-in sound", soundKits={38326}, volume=.3 },
+    { cue="fadeOut", label="Fade-out sound", key="animationSound_closing", soundKits={39517}, volume=.3 },
+    { cue="revealNewSkill", label="Reveal new skill sound", soundKits={44321,44322,72548}, volume=.6 },
+    { cue="revealNewRank", label="Reveal new rank sound", soundKits={167127}, volume=.6 },
 }
-local animationSoundKeys = {}
+local animationSoundKeys, animationSoundDefaults = {}, {}
 for _, spec in ipairs(ns.ANIMATION_SOUND_SETTINGS) do
     spec.key = spec.key or "animationSound_" .. spec.cue
     animationSoundKeys[spec.cue] = spec.key
     defaults[spec.key] = 0
+    if spec.soundKits then animationSoundDefaults[spec.cue] = spec end
 end
 
 ns.TEXT_SIZE_SETTINGS = {
@@ -453,6 +459,18 @@ for _, option in ipairs({
     SharedToggle(key, label, RefreshAbilityOptions, nil, function() return ns.PetTrainingOptionsAvailable(class) end)
 end
 SharedToggle("showNewAbilities", "Show new abilities", RefreshAbilityOptions)
+SharedToggle("clickToRevealAbilities", "Click to reveal abilities", function(enabled)
+    if enabled then ns.db.mouseoverRevealAbilities = false end
+    RefreshAbilityOptions()
+    if ns.RefreshPreviewSuspension then ns.RefreshPreviewSuspension() end
+end, "Hide abilities in boxes until clicked, with a bigger reveal for new skills. Keeps the popup open until all boxes are revealed. Unavailable with click-through enabled.",
+    function() return ns.NewAbilitiesEnabled() and not ns.db.clickThrough end)
+SharedToggle("mouseoverRevealAbilities", "Mouseover to reveal abilities", function(enabled)
+    if enabled then ns.db.clickToRevealAbilities = false end
+    RefreshAbilityOptions()
+    if ns.RefreshPreviewSuspension then ns.RefreshPreviewSuspension() end
+end, "Hide abilities in boxes and play their reveal when the mouse moves over them. Keeps the popup open until all boxes are revealed. Unavailable with click-through enabled.",
+    function() return ns.NewAbilitiesEnabled() and not ns.db.clickThrough end)
 SharedToggle("showSavedBeastTraining", "Show saved Beast Training skills", RefreshAbilityOptions,
     "Experimental feature; may cause issues. Show unlearned skills from your current pet's saved Beast Training list. Open Beast Training to refresh it; saved availability may be out of date and newly available skills may be missing.",
     function()
@@ -507,7 +525,7 @@ SharedToggle("ignoreMouseoverDelay", "Ignore mouseover delay", function(value)
     ns.db.ignoreMouseoverDelayUserSet = true
     if value and ns.levelUpFrame and ns.levelUpFrame:IsShown() then ns.RescheduleFadeOut(0.15) end
 end)
-SharedToggle("clickThrough", "Allow click-through", function(value) ns.ApplyClickThrough(value) end)
+SharedToggle("clickThrough", "Allow click-through", function(value) ns.ApplyClickThrough(value);ns.RefreshPopupContent() end)
 SharedToggle("rightClickClose", "Right-click to close", nil, "Close the popup by right-clicking it.")
 SharedToggle("minimapTrainingCount", "Show untrained skill count", function()
     ns.RefreshMinimapTrainingCount()
@@ -531,7 +549,12 @@ end, "Replace primary stats with secondary stats during the popup.")
 SharedToggle("useThemeSounds", "Use Theme Sounds", function(value)
     if not value then ns.StopAnimationSounds() end
     if ns.levelUpFrame and ns.levelUpFrame:IsShown() then ns.RefreshVisualEffects() end
-end, "Play the theme's animation sounds without changing your level-up sound.")
+end, "Play the theme's animation sounds without changing your level-up sound.",
+    function() return ns.GetEffectiveBackgroundMode() == "CUSTOM" and ns.IsThemePackKey(ns.db.backgroundTheme) end)
+SharedToggle("useGLUSounds", "Use GLU Sounds", function(value)
+    if not value then ns.StopAnimationSounds() end
+    if ns.levelUpFrame and ns.levelUpFrame:IsShown() then ns.RefreshVisualEffects() end
+end, "Play GLU's animation sounds without changing your level-up sound.")
 SharedToggle("classColourPortraitBackground", "Class-coloured portrait background", function()
     ns.RefreshPortraitRing()
 end, "Fill the background behind the 3D player portrait with your class colour.",
@@ -657,7 +680,7 @@ ns.APPEARANCE_SETTING_KEYS = {
 -- Keep the reset paths on the same copy-and-restore implementation. The
 -- appearance subset is also reused by custom theme application.
 ns.RESETTABLE_SETTING_KEYS = {
-    "guildTimeSync", "minimapTrainingCount",
+    "guildTimeSync", "minimapTrainingCount", "clickToRevealAbilities", "mouseoverRevealAbilities",
     "themeFontSizes", "themeFontSizeOffsets", "themeFontSizeOffset", "themeFontPreferences",
     "showLevelTimeline", "showTimelineNextUnlock", "timelineSteps", "timelineSkillCount", "timelineOpacity", "timelineColour", "timelineClassColour",
     "abilityCostSize", "horizontalAbilityCostSize",
@@ -672,7 +695,7 @@ ns.RESETTABLE_SETTING_KEYS = {
     "backgroundAnimations", "portraitSparks", "backgroundEmbers", "weatherMotes", "frameEdgeGlow",
     "portraitAnimation", "highlightNewAbilities", "emphasizeStatGains",
     "portraitRingSettle", "dividerReveal",
-    "playSound", "useThemeSounds", "muteNativeDing", "soundChoice", "useThemeLevelUpSound", "levelUpSoundCustomized",
+    "playSound", "useThemeSounds", "useGLUSounds", "muteNativeDing", "soundChoice", "useThemeLevelUpSound", "levelUpSoundCustomized",
     "soundChannel", "soundVolume", "customSoundFile", "customSoundChoice",
     "enabled", "duration", "scale", "horizontalScale", "autoScanTrainers", "monitorTrainerChanges", "scanProfessionTrainers", "showWeaponSkills", "showTrainerCosts", "showTrainerCostsInTooltips", "showOnlyCurrentLevelSkills", "showOnlyNewSkills", "showWarlockPetSkills", "showHunterPetSkills", "filterWarlockPetByActivePet", "showAllWarlockGrimoires", "useHorizontalAbilityScroll", "compactMode", "horizontalMode", "showLevelTime", "ignoreMouseoverDelay", "ignoreMouseoverDelayUserSet", "clickThrough", "hideBlizzardLevelUp",
     "bgOpacity", "backgroundHueOpacity", "backgroundColor", "frameColor", "portraitRingColor", "animSpeedMultiplier", "reducedMotion", "statSlideDirection", "equalStatWidths", "abbreviateStatNames", "customFontPath", "statTextScale", "headingTextScale", "timeTextScale",
@@ -1077,11 +1100,13 @@ local function InitDB()
     defaults.controllerGlyphStyle = ns.GetDefaultControllerGlyphStyle()
     -- Load saved settings and fill in anything that is missing.
     GnomeLevelUpDB = GnomeLevelUpDB or {}
+    if next(GnomeLevelUpDB) then ns.MigrateGLUSoundPreference(GnomeLevelUpDB) end
     ns.MigratePortraitMaskDefaults(GnomeLevelUpDB)
     ns.RemoveObsoleteAnimationSounds(GnomeLevelUpDB)
     ns.MigrateLevelUpSoundPreference(GnomeLevelUpDB)
     ns.MigrateTrainerPriceSettings(GnomeLevelUpDB)
     ns.NormalizeAbilityFilters(GnomeLevelUpDB)
+    ns.NormalizeAbilityRevealSettings(GnomeLevelUpDB)
     local previous = ns.MigrateSettingsBeforeDefaults(GnomeLevelUpDB)
     MergeMissingSettings(GnomeLevelUpDB, defaults)
     ns.MigrateLegacyAppearance(GnomeLevelUpDB, previous)
@@ -2089,19 +2114,49 @@ end
 
 local animationSoundHandles = {}
 local fireworkSoundHandles = {}
-function ns.GetAnimationSoundID(cue)
-    local key = animationSoundKeys[cue]
-    local value = ns.db and ns.db[key]
-    if type(value) ~= "number" or value ~= value or value < 0 or value > 2147483647 or value % 1 ~= 0 then
-        return defaults[key] or 0
+local animationSoundLists = {}
+function ns.NormalizeAnimationSoundIDs(value)
+    if type(value) == "number" then
+        if value == value and value >= 0 and value <= 2147483647 and value % 1 == 0 then return value, {value} end
+        return
     end
-    return value
+    if type(value) ~= "string" or #value > 1024 then return end
+    local ids, text = {}, {}
+    for part in (value .. ","):gmatch("(.-),") do
+        local digits = part:match("^%s*(%d+)%s*$")
+        local id = digits and tonumber(digits)
+        if not id or id > 2147483647 then return end
+        ids[#ids + 1], text[#text + 1] = id, tostring(id)
+    end
+    if #ids == 1 then return ids[1], ids end
+    for _, id in ipairs(ids) do if id == 0 then return end end
+    return table.concat(text, ", "), ids
+end
+
+local function AnimationSounds(cue)
+    local key = animationSoundKeys[cue]
+    local source = ns.db and ns.db[key]
+    local cached = animationSoundLists[cue]
+    if not cached or cached.source ~= source then
+        local value, ids = ns.NormalizeAnimationSoundIDs(source)
+        cached = {source = source, value = value or defaults[key] or 0, ids = ids or {0}}
+        animationSoundLists[cue] = cached
+    end
+    return cached
+end
+
+function ns.GetAnimationSoundID(cue)
+    return AnimationSounds(cue).ids[1]
+end
+
+function ns.GetAnimationSoundValue(cue)
+    return AnimationSounds(cue).value
 end
 
 function ns.SetAnimationSoundID(cue, value)
     local key = animationSoundKeys[cue]
-    value = tonumber(value)
-    if defaults[key] == nil or not value or value ~= value or value < 0 or value > 2147483647 or value % 1 ~= 0 then return false end
+    value = ns.NormalizeAnimationSoundIDs(value)
+    if defaults[key] == nil or value == nil then return false end
     ns.StopAnimationSound(cue)
     ns.db[key] = value
     return true
@@ -2142,7 +2197,7 @@ local function GetThemeAnimationSound(cue)
 end
 
 function ns.GetIdleMoteSoundInterval()
-    if ns.GetAnimationSoundID("idleMotes") > 0 then return 2 end
+    if ns.db and ns.db.useGLUSounds and ns.GetAnimationSoundID("idleMotes") > 0 then return 2 end
     local sound = GetThemeAnimationSound("idleMotes")
     if sound and sound.volume ~= 0 then return sound.loopSeconds end
 end
@@ -2150,14 +2205,24 @@ end
 function ns.PlayAnimationSound(cue)
     if not ns.db or ns.db.enabled == false then return end
     if cue ~= "fadeIn" and cue ~= "fadeOut" and not ns.DecorativeAnimationsEnabled() then return end
-    local id = ns.GetAnimationSoundID(cue)
+    local id = 0
+    if ns.db.useGLUSounds then
+        local ids = AnimationSounds(cue).ids
+        id = ids[#ids > 1 and math.random(#ids) or 1]
+    end
     local channel = ns.db.soundChannel or "Master"
     local sound = id == 0 and GetThemeAnimationSound(cue)
-    if id == 0 and (not sound or sound.volume == 0) then return end
+    local builtIn = ns.db.useGLUSounds and animationSoundDefaults[cue]
+    if id == 0 and (sound and sound.volume == 0 or not sound and not builtIn) then return end
     if cue ~= "fireworks" then ns.StopAnimationSound(cue) end
     local ok, success, handle
     if id > 0 then ok, success, handle = pcall(PlaySoundFile, id, channel)
-    else ok, success, handle = pcall(PlayThemeSound, sound, channel) end
+    elseif sound then ok, success, handle = pcall(PlayThemeSound, sound, channel)
+    else
+        local kits = builtIn.soundKits
+        local kit = kits[#kits > 1 and math.random(#kits) or 1]
+        ok, success, handle = pcall(PlayThemeSound, {soundKit=kit, volume=builtIn.volume}, channel)
+    end
     if not ok or not success then return end
     if cue == "fireworks" then fireworkSoundHandles[#fireworkSoundHandles + 1] = handle
     else animationSoundHandles[cue] = handle end

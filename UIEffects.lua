@@ -429,6 +429,7 @@ function ns.CreatePopupDecorationUpdater(context)
             for _, icon in ipairs(pool) do
                 local t = (effectAge-(icon.entranceEnd or 0)+.10/speed)/(.70/speed)
                 local visible = db.highlightNewAbilities and icon:IsShown() and icon.effectVisible ~= false and icon.isNewAbility == true
+                    and not render.IsSkillConcealed(icon)
                     and not icon.skipEntrance and t>=0 and t<1
                 if visible and not icon.revealShine then
                     local clip = CreateFrame("Frame", nil, icon)
@@ -447,7 +448,8 @@ function ns.CreatePopupDecorationUpdater(context)
                         texture:SetAlpha(.95*math.sin(math.pi*t)^.5)
                     end
                 end
-                if db.highlightNewAbilities and icon:IsShown() and icon.effectVisible ~= false and icon.isNewAbility == true and not icon.skipEntrance and t<1 then pending=true end
+                if db.highlightNewAbilities and icon:IsShown() and icon.effectVisible ~= false and icon.isNewAbility == true
+                    and not render.IsSkillConcealed(icon) and not icon.skipEntrance and t<1 then pending=true end
             end
         end
 

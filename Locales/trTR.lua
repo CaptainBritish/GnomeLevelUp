@@ -741,3 +741,28 @@ RegisterLocaleBuilder("trTR", function() return {
 } end)
 
 RegisterLocaleBuilder("trTR", function() return { ["Theme and layout"] = "Tema ve yerleşim" } end)
+
+RegisterLocaleBuilder("trTR", function() return {
+    ["Click to reveal abilities"] = "Yetenekleri tıklayarak açığa çıkar",
+    ["Click to reveal this ability"] = "Bu yeteneği açığa çıkarmak için tıkla",
+    ["Hide abilities in boxes until clicked, with a bigger reveal for new skills. Keeps the popup open until all boxes are revealed. Unavailable with click-through enabled."] = "Yetenekleri tıklanana kadar sandıklarda gizler; yeni yetenekler daha gösterişli bir efektle açılır. Tüm sandıklar açılana kadar pencere açık kalır. Tıklama geçişi açıkken kullanılamaz.",
+} end)
+
+RegisterLocaleBuilder("trTR", function() return {
+    ["Mouseover to reveal abilities"] = "Üzerine gelince yetenekleri açığa çıkar",
+    ["Hide abilities in boxes and play their reveal when the mouse moves over them. Keeps the popup open until all boxes are revealed. Unavailable with click-through enabled."] = "Yetenekleri sandıklarda gizler ve fare üzerine geldiğinde açılma efektini oynatır. Tüm sandıklar açılana kadar pencere açık kalır. Tıklama geçişi açıkken kullanılamaz.",
+} end)
+
+RegisterLocaleBuilder("trTR", function() return {
+    ["Reveal new skill sound"] = "Yeni yetenek açılma sesi",
+    ["Reveal new rank sound"] = "Yeni kademe açılma sesi",
+} end)
+
+RegisterLocaleBuilder("trTR", function() return {
+    ["Enter one or more WoW sound file IDs, separated by commas. A random sound plays each time. Enter 0 to clear the override."] = "Virgülle ayrılmış bir veya daha fazla WoW ses dosyası kimliği girin. Her tetiklenmede rastgele bir ses çalınır. Geçersiz kılmayı temizlemek için 0 girin.",
+} end)
+
+RegisterLocaleBuilder("trTR", function() return {
+    ["Use GLU Sounds"] = "GLU seslerini kullan",
+    ["Play GLU's animation sounds without changing your level-up sound."] = "Seviye atlama sesinizi değiştirmeden GLU animasyon seslerini çalar.",
+} end)

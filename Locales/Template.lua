@@ -729,3 +729,28 @@ RegisterLocaleBuilder("xxXX", function() return {
 } end)
 
 RegisterLocaleBuilder("xxXX", function() return { ["Theme and layout"] = "Theme and layout" } end)
+
+RegisterLocaleBuilder("xxXX", function() return {
+    ["Click to reveal abilities"] = "Click to reveal abilities",
+    ["Click to reveal this ability"] = "Click to reveal this ability",
+    ["Hide abilities in boxes until clicked, with a bigger reveal for new skills. Keeps the popup open until all boxes are revealed. Unavailable with click-through enabled."] = "Hide abilities in boxes until clicked, with a bigger reveal for new skills. Keeps the popup open until all boxes are revealed. Unavailable with click-through enabled.",
+} end)
+
+RegisterLocaleBuilder("xxXX", function() return {
+    ["Mouseover to reveal abilities"] = "Mouseover to reveal abilities",
+    ["Hide abilities in boxes and play their reveal when the mouse moves over them. Keeps the popup open until all boxes are revealed. Unavailable with click-through enabled."] = "Hide abilities in boxes and play their reveal when the mouse moves over them. Keeps the popup open until all boxes are revealed. Unavailable with click-through enabled.",
+} end)
+
+RegisterLocaleBuilder("xxXX", function() return {
+    ["Reveal new skill sound"] = "Reveal new skill sound",
+    ["Reveal new rank sound"] = "Reveal new rank sound",
+} end)
+
+RegisterLocaleBuilder("xxXX", function() return {
+    ["Enter one or more WoW sound file IDs, separated by commas. A random sound plays each time. Enter 0 to clear the override."] = "Enter one or more WoW sound file IDs, separated by commas. A random sound plays each time. Enter 0 to clear the override.",
+} end)
+
+RegisterLocaleBuilder("xxXX", function() return {
+    ["Use GLU Sounds"] = "Use GLU Sounds",
+    ["Play GLU's animation sounds without changing your level-up sound."] = "Play GLU's animation sounds without changing your level-up sound.",
+} end)

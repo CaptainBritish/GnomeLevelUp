@@ -744,3 +744,28 @@ RegisterLocaleBuilder("ptBR", function() return {
 } end)
 
 RegisterLocaleBuilder("ptBR", function() return { ["Theme and layout"] = "Tema e disposição" } end)
+
+RegisterLocaleBuilder("ptBR", function() return {
+    ["Click to reveal abilities"] = "Clique para revelar habilidades",
+    ["Click to reveal this ability"] = "Clique para revelar esta habilidade",
+    ["Hide abilities in boxes until clicked, with a bigger reveal for new skills. Keeps the popup open until all boxes are revealed. Unavailable with click-through enabled."] = "Oculta habilidades em baús até serem clicadas, com um efeito maior para habilidades novas. Mantém a janela aberta até revelar todos os baús. Indisponível com cliques através da janela ativados.",
+} end)
+
+RegisterLocaleBuilder("ptBR", function() return {
+    ["Mouseover to reveal abilities"] = "Revelar habilidades ao passar o mouse",
+    ["Hide abilities in boxes and play their reveal when the mouse moves over them. Keeps the popup open until all boxes are revealed. Unavailable with click-through enabled."] = "Oculta habilidades em baús e inicia sua revelação ao passar o mouse. Mantém a janela aberta até revelar todos os baús. Indisponível com cliques através da janela ativados.",
+} end)
+
+RegisterLocaleBuilder("ptBR", function() return {
+    ["Reveal new skill sound"] = "Som ao revelar uma nova habilidade",
+    ["Reveal new rank sound"] = "Som ao revelar um novo grau",
+} end)
+
+RegisterLocaleBuilder("ptBR", function() return {
+    ["Enter one or more WoW sound file IDs, separated by commas. A random sound plays each time. Enter 0 to clear the override."] = "Insira um ou mais IDs de arquivos de som do WoW separados por vírgulas. Um som aleatório será reproduzido a cada vez. Insira 0 para remover a substituição.",
+} end)
+
+RegisterLocaleBuilder("ptBR", function() return {
+    ["Use GLU Sounds"] = "Usar sons do GLU",
+    ["Play GLU's animation sounds without changing your level-up sound."] = "Reproduz os sons de animação do GLU sem alterar o som de subida de nível.",
+} end)
