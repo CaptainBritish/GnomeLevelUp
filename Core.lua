@@ -2502,13 +2502,7 @@ SlashCmdList["GNOMELEVELUP"] = function(msg)
     msg = (msg or ""):lower()
     msg = msg:match("^%s*(.-)%s*$") -- trim
 
-    if msg == "debugwelcome" then
-        if not ns.IsDebugEnabled() then
-            print("|cff3fe0ffGnomeLevelUp|r: " .. ns.L("Enable debug commands") .. ": /glu debug on")
-            return
-        end
-        if ns.ShowVersionWelcome then ns.ShowVersionWelcome(true) end
-    elseif msg == "firsttime" then
+    if msg == "firsttime" then
         if ns.OpenFirstTimeSetup then ns.OpenFirstTimeSetup() end
     elseif msg == "controlleroptions" then
         if ns.ToggleControllerOptions then ns.ToggleControllerOptions(true, true) end
@@ -2753,7 +2747,6 @@ SlashCmdList["GNOMELEVELUP"] = function(msg)
         print("  /glu dumpskills    - print Skills-tab, equipped, and trainable weapon data")
         print("  /glu testtrainer   - print the current unlearned skill list")
         print("  /glu debugtime <new|slower|best|guild> - preview personal or guild time records (debug mode)")
-        print("  /glu debugwelcome - preview the GnomeLevelUp 2.0 welcome message (debug mode)")
         print("  /glu debugportrait <info|delay|fail|unmasked|cat|bear|moonkin|travel|aquatic|tree> [nightelf|skyborne|tauren] - test 3D portraits and Druid forms (debug mode)")
         print("  /glu debugstats <old> <new> | reset - exact Strength totals, randomized remaining stats (debug mode)")
         print("  /glu debugmilestone <1-1000> | reset - save a custom milestone interval (active in debug mode)")

@@ -1,4 +1,4 @@
-## Interface: 16001, 120007, 120105, 120100
+## Interface: 16001, 120007, 120105, 120100, 120107
 ## Title: GnomeLevelUp
 ## Notes: A gnometastic level-up screen showing stat gains and unlearned trainer abilities.
 ## Author: Lessá - Argent Dawn EU / Lessa Fizzlewits (WoWF EU Roleplay) Captain_British on Curse
@@ -68,7 +68,6 @@ OptionsLayout.lua
 OptionHelp.lua
 OptionGroups.lua
 ControllerOptions.lua
-VersionWelcome.lua
 OptionsTabs.lua
 Options.lua
 MinimapButton.lua

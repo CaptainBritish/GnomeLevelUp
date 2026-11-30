@@ -4,16 +4,18 @@
 
 ##### New Features
 
-* Added an optional minimap badge showing how many class skills are left to train.
+* Added an optional minimap badge showing how many class skills are left to train. (I know I said I'd stop new features but this was easy)
 
 ##### Bug Fixes and Optimization
 
-* Grouped Options into collapsible sections in both the regular and controller menus. Portrait controls share one section, and Theme and Layout are combined.
+* Grouped Options into collapsible sections in both the regular and controller menus.
 * Moved debug 3D portrait controls to the Portrait section in Appearance. They only show while a 3D portrait is active and will save per character.
 * Druids can save separate 3D portrait settings for each form when forced 2D portraits are disabled.
 * Limited incoming guild time-sharing traffic and ignored repeated packets to reduce spam and unnecessary replies.
 * Reduced repeated roster checks, time-table refreshes and record comparisons during guild sync.
-* Record announcements no longer falsely expand the level-up frame.
+* Record announcements no longer falsely expand the horizontal level-up frame.
+
+t̶̰͆h̸̝̒e̸̹̍ ̵͇̈h̷̠͋í̴̖ḑ̸̔ḑ̸̇e̷̍͜n̶̻͗ ̷̤̌g̶̫͆n̵͔̾ö̸͍́m̵̢̓e̴̯̚ ̸͈͝r̴̞̉ȩ̴͝t̴͔͝ṵ̸́ŕ̷̦n̵͚̊
 
 ## 2.0
 
