@@ -8,12 +8,11 @@
 
 ##### Customization Options
 
-* Use the D-pad to browse abilities and their tooltips, or choose a hidden ability to reveal with A/Cross.
-* Ability tooltips wait 0.8 seconds after a reveal finishes so they don't cover the animation.
 * Finished my old experiment to add sound effects. Enabled by default; this can be turned off in Sound.
 
 ##### Bug Fixes and Optimization
 
+* Controller users can now use the D-pad to browse abilities and their tooltips, or choose a hidden ability to reveal with A/Cross.
 * Updated TOC for 12.1.7
 * Fixed false stat-capture warnings when a Druid changed from Energy or Rage to Mana during a level-up.
 * Fixed record animations snapping the popup back after dragging it.
