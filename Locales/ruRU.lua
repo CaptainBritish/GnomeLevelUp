@@ -769,3 +769,5 @@ RegisterLocaleBuilder("ruRU", function() return {
     ["Use GLU Sounds"] = "Использовать звуки GLU",
     ["Play GLU's animation sounds without changing your level-up sound."] = "Воспроизводит звуки анимаций GLU, не меняя звук повышения уровня.",
 } end)
+
+RegisterLocaleBuilder("ruRU", function() return { ["Unrevealed ability"] = "Нераскрытое умение" } end)

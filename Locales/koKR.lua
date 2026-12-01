@@ -769,3 +769,5 @@ RegisterLocaleBuilder("koKR", function() return {
     ["Use GLU Sounds"] = "GLU 소리 사용",
     ["Play GLU's animation sounds without changing your level-up sound."] = "레벨 상승 소리를 변경하지 않고 GLU 애니메이션 소리를 재생합니다.",
 } end)
+
+RegisterLocaleBuilder("koKR", function() return { ["Unrevealed ability"] = "공개되지 않은 능력" } end)

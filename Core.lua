@@ -218,8 +218,8 @@ ns.ANIMATION_SOUND_SETTINGS = {
     { cue="fireworks", label="Fireworks sound", key="animationSound_maxFireworks" },
     { cue="fadeIn", label="Fade-in sound", soundKits={38326}, volume=.3 },
     { cue="fadeOut", label="Fade-out sound", key="animationSound_closing", soundKits={39517}, volume=.3 },
-    { cue="revealNewSkill", label="Reveal new skill sound", soundKits={44321,44322,72548}, volume=.6 },
-    { cue="revealNewRank", label="Reveal new rank sound", soundKits={167127}, volume=.6 },
+    { cue="revealNewSkill", label="Reveal new skill sound", soundKits={44321,44322,72548}, volume=.4 },
+    { cue="revealNewRank", label="Reveal new rank sound", soundKits={167127}, volume=.4 },
 }
 local animationSoundKeys, animationSoundDefaults = {}, {}
 for _, spec in ipairs(ns.ANIMATION_SOUND_SETTINGS) do

@@ -333,8 +333,9 @@ end
 
 function ns.HasMissingLevelUpStats(before, after, expectedGains)
     if expectedGains.health and not StatIncreased(before.health, after.health) then return true end
-    if expectedGains.mana and CanShowManaGain(after)
-        and (before.powerToken ~= "MANA" or not StatIncreased(before.power, after.power)) then return true end
+    -- A form change can replace Energy or Rage with Mana; those totals cannot be compared.
+    if expectedGains.mana and CanShowManaGain(after) and before.powerToken == "MANA"
+        and not StatIncreased(before.power, after.power) then return true end
     for _, index in ipairs(GetDisplayedStatIndexes()) do
         if expectedGains[index] and not StatIncreased(before.stats[index], after.stats[index], expectedGains[index]) then
             return true

@@ -769,3 +769,5 @@ RegisterLocaleBuilder("zhTW", function() return {
     ["Use GLU Sounds"] = "使用GLU音效",
     ["Play GLU's animation sounds without changing your level-up sound."] = "播放GLU的動畫音效，但不變更升級音效。",
 } end)
+
+RegisterLocaleBuilder("zhTW", function() return { ["Unrevealed ability"] = "未揭曉的技能" } end)

@@ -769,3 +769,5 @@ RegisterLocaleBuilder("deDE", function() return {
     ["Use GLU Sounds"] = "GLU-Sounds verwenden",
     ["Play GLU's animation sounds without changing your level-up sound."] = "Spielt die Animationssounds von GLU ab, ohne deinen Stufenaufstiegssound zu ändern.",
 } end)
+
+RegisterLocaleBuilder("deDE", function() return { ["Unrevealed ability"] = "Unaufgedeckte Fähigkeit" } end)

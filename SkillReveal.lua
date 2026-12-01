@@ -33,7 +33,12 @@ function ns.InstallSkillReveal(render, content, frame, BoxColor)
     function render.IsSkillConcealed(icon)
         return Enabled() and icon.skillRevealKey and not (content.skillRevealed and content.skillRevealed[icon.skillRevealKey])
     end
-    local controllerStyle, selectedIcon = "none", nil
+    function render.AbilityTooltipDelayed(icon)
+        return Enabled() and icon.skillTooltipReadyAt ~= nil and GetTime() < icon.skillTooltipReadyAt
+    end
+    local controllerStyle, controllerActive = "none", false
+    local selectedIcon, selectedKey, manualSelection, tooltipDirty
+    local tooltipIcon, tooltipState
     local function ScrollToSkill(icon)
         local viewport = icon.animationContainer and icon.animationContainer.viewport
         if not viewport then return end
@@ -49,24 +54,94 @@ function ns.InstallSkillReveal(render, content, frame, BoxColor)
             end
         end
     end
-    function render.RefreshSkillRevealGlyph(style)
-        controllerStyle = style or controllerStyle
-        local target = controllerStyle ~= "none" and frame:IsShown() and not frame.closingInputSuppressed
-            and Enabled() and NextSkill() or nil
-        -- Finish the current reveal before scrolling its animation out of view.
-        if target then
-            for _, pool in ipairs({content.abilityIconPool or {}, content.petAbilityIconPool or {}}) do
-                for i = 1, pool.revealCount or 0 do
-                    if pool[i].skillBox and pool[i].skillBox.animating then target = nil;break end
-                end
-                if not target then break end
+    local function FindSelected()
+        local first
+        for _, pool in ipairs({content.abilityIconPool or {}, content.petAbilityIconPool or {}}) do
+            for i = 1, pool.revealCount or 0 do
+                local icon = pool[i]
+                first = first or icon
+                if selectedKey and icon.controllerSkillKey == selectedKey then return icon end
             end
         end
-        if not target then
-            selectedIcon = nil
-            if content.skillRevealGlyph then content.skillRevealGlyph:Hide() end
-            return
+        return manualSelection and first or nil
+    end
+    local function IsRevealing()
+        for _, pool in ipairs({content.abilityIconPool or {}, content.petAbilityIconPool or {}}) do
+            for i = 1, pool.revealCount or 0 do
+                if pool[i].skillBox and pool[i].skillBox.animating then return true end
+            end
         end
+        return false
+    end
+    local function HideControllerTooltip()
+        if tooltipIcon then
+            render.HideAbilityTooltips(tooltipIcon)
+            if tooltipIcon.skillBox then render.HideAbilityTooltips(tooltipIcon.skillBox) end
+        end
+        tooltipIcon, tooltipState = nil, nil
+    end
+    local function CanNavigate()
+        return controllerActive and frame:IsShown() and not frame.closingInputSuppressed
+            and ns.NewAbilitiesEnabled() and not ns.IsControllerOptionsShown()
+    end
+    function render.RefreshSkillRevealGlyph(style, active)
+        controllerStyle = style or controllerStyle
+        if active ~= nil then controllerActive = active end
+        local target = CanNavigate() and (manualSelection and FindSelected() or Enabled() and NextSkill()) or nil
+        local busy = target ~= nil and IsRevealing()
+        if busy and target then target = selectedIcon or target end
+        local changed = selectedIcon ~= target or target and selectedKey ~= target.controllerSkillKey
+        if changed then HideControllerTooltip() end
+        selectedIcon, selectedKey = target, target and target.controllerSkillKey or nil
+        content.controllerAbilityTarget = target
+        if content.skillRevealGlyph then content.skillRevealGlyph:Hide() end
+        if content.abilityControllerFocus then content.abilityControllerFocus:Hide() end
+        if target and not busy then
+            if changed then ScrollToSkill(target) end
+            local focus = content.abilityControllerFocus
+            if not focus then
+                focus = CreateFrame("Frame", nil, target)
+                focus:EnableMouse(false)
+                local edges = {
+                    {"TOPLEFT", "TOPRIGHT", -2, 2, 2, 2}, {"BOTTOMLEFT", "BOTTOMRIGHT", -2, -2, 2, -2},
+                    {"TOPLEFT", "BOTTOMLEFT", -2, 2, -2, -2}, {"TOPRIGHT", "BOTTOMRIGHT", 2, 2, 2, -2},
+                }
+                for index, edge in ipairs(edges) do
+                    local line = focus:CreateTexture(nil, "OVERLAY")
+                    line:SetColorTexture(1, 1, 1, .95)
+                    line:SetPoint(edge[1], focus, edge[1], edge[3], edge[4])
+                    line:SetPoint(edge[2], focus, edge[2], edge[5], edge[6])
+                    if index <= 2 then line:SetHeight(2) else line:SetWidth(2) end
+                end
+                content.abilityControllerFocus = focus
+            end
+            focus:SetParent(target);focus:SetFrameLevel(target:GetFrameLevel() + 4)
+            focus:ClearAllPoints();focus:SetAllPoints(target);focus:Show()
+        end
+        if manualSelection and target and not busy and not render.AbilityTooltipDelayed(target) then
+            local hidden = render.IsSkillConcealed(target)
+            local state = target.controllerSkillKey .. (hidden and ":hidden" or ":revealed")
+            if changed or tooltipDirty or tooltipState ~= state then
+                HideControllerTooltip()
+                if hidden then
+                    GameTooltip:SetOwner(target.skillBox, "ANCHOR_TOP")
+                    GameTooltip:SetText(ns.L("Unrevealed ability"))
+                    ns.ApplyTooltipLocaleFont(GameTooltip);GameTooltip:Show()
+                else
+                    target:GetScript("OnEnter")(target)
+                end
+                tooltipIcon, tooltipState = target, state
+            end
+        else
+            HideControllerTooltip()
+        end
+        tooltipDirty = nil
+        local paused = manualSelection == true and target ~= nil
+        if render.controllerAbilityFocused ~= paused then
+            render.controllerAbilityFocused = paused
+            if frame:IsShown() and not frame.closingInputSuppressed then ns.RefreshPreviewSuspension() end
+        end
+        if not target or busy or controllerStyle == "none" or not render.IsSkillConcealed(target) then return end
         local glyph = content.skillRevealGlyph
         if not glyph then
             glyph = CreateFrame("Frame", nil, target.skillBox)
@@ -77,13 +152,9 @@ function ns.InstallSkillReveal(render, content, frame, BoxColor)
             glyph.text:SetPoint("CENTER")
             content.skillRevealGlyph = glyph
         end
-        if selectedIcon ~= target then
-            glyph:SetParent(target.skillBox)
-            glyph:SetFrameLevel(target.skillBox:GetFrameLevel() + 1)
-            glyph:ClearAllPoints();glyph:SetPoint("CENTER", target.skillBox, "CENTER")
-            ScrollToSkill(target)
-        end
-        selectedIcon = target
+        glyph:SetParent(target.skillBox)
+        glyph:SetFrameLevel(target.skillBox:GetFrameLevel() + 3)
+        glyph:ClearAllPoints();glyph:SetPoint("CENTER", target.skillBox, "CENTER")
         local size = math.max(16, math.min(28, target:GetWidth() * .6))
         glyph:SetSize(size, size)
         if glyph.style ~= controllerStyle then
@@ -95,16 +166,67 @@ function ns.InstallSkillReveal(render, content, frame, BoxColor)
         end
         glyph:Show()
     end
+    function render.MoveControllerAbility(direction)
+        if not CanNavigate() or IsRevealing() then return false end
+        local items, maxRow, maxColumn = {}, -1, -1
+        for group, pool in ipairs({content.abilityIconPool or {}, content.petAbilityIconPool or {}}) do
+            local rowOffset = group == 2 and not ns.db.horizontalMode and maxRow + 1 or 0
+            local columnOffset = group == 2 and ns.db.horizontalMode and maxColumn + 1 or 0
+            for i = 1, pool.revealCount or 0 do
+                local icon = pool[i]
+                local row, column = (icon.layoutRow or 0) + rowOffset, (icon.layoutColumn or 0) + columnOffset
+                items[#items + 1] = {icon=icon, row=row, column=column}
+                if group == 1 then maxRow, maxColumn = math.max(maxRow, row), math.max(maxColumn, column) end
+            end
+        end
+        local target = items[1]
+        if not target then return false end
+        local current
+        for _, item in ipairs(items) do if item.icon == selectedIcon then current = item;break end end
+        local best
+        if current then
+            target = current
+            local horizontal = direction == "left" or direction == "right"
+            local sign = (direction == "left" or direction == "up") and -1 or 1
+            for _, item in ipairs(items) do
+                local along = horizontal and item.column - current.column or item.row - current.row
+                local across = horizontal and item.row - current.row or item.column - current.column
+                local score = math.abs(along) * 1000 + math.abs(across)
+                if along * sign > 0 and (not best or score < best) then target, best = item, score end
+            end
+        end
+        selectedKey, manualSelection, tooltipDirty = target.icon.controllerSkillKey, true, true
+        render.RefreshSkillRevealGlyph()
+        ScrollToSkill(target.icon)
+        return true
+    end
     local function Resume()
+        tooltipDirty = true
         render.RefreshSkillRevealGlyph()
         if frame:IsShown() and ns.RefreshPreviewSuspension then ns.RefreshPreviewSuspension() end
         if frame:IsShown() and ns.RefreshLevelTimeline then ns.RefreshLevelTimeline() end
     end
     local function Finish(icon, quiet)
         local box = icon.skillBox
+        local completed = box.animating and not quiet and Enabled() and frame:IsShown() and not frame.closingInputSuppressed
         box.animating = nil;box:SetScript("OnUpdate", nil)
         box:Hide();box:SetAlpha(1)
         Restore(icon)
+        if completed then
+            local readyAt, key, generation = GetTime() + .8, icon.skillRevealKey, content.skillRevealGeneration
+            icon.skillTooltipReadyAt = readyAt
+            C_Timer.After(.8, function()
+                if content.skillRevealGeneration ~= generation or icon.skillRevealKey ~= key
+                    or icon.skillTooltipReadyAt ~= readyAt or not frame:IsShown() or frame.closingInputSuppressed
+                    or not icon:IsShown() then return end
+                if manualSelection and selectedIcon == icon then
+                    tooltipDirty = true
+                    render.RefreshSkillRevealGlyph()
+                elseif not controllerActive and icon:IsMouseOver() then
+                    icon:GetScript("OnEnter")(icon)
+                end
+            end)
+        end
         if not quiet then Resume() end
     end
     local function Reveal(icon)
@@ -113,7 +235,8 @@ function ns.InstallSkillReveal(render, content, frame, BoxColor)
             or not frame:IsShown() then return false end
         content.skillRevealed = content.skillRevealed or {}
         content.skillRevealed[icon.skillRevealKey] = true
-        render.HideAbilityTooltips()
+        icon.skillTooltipReadyAt = math.huge
+        render.HideAbilityTooltips(icon);render.HideAbilityTooltips(box)
         box.animating = true
         render.RefreshSkillRevealGlyph()
         if ns.db.reducedMotion then Finish(icon);return true end
@@ -156,8 +279,9 @@ function ns.InstallSkillReveal(render, content, frame, BoxColor)
     end
     render.RevealSkill = Reveal
     function render.RevealNextSkill()
+        if (controllerActive and not CanNavigate()) or IsRevealing() then return false end
         local icon
-        if controllerStyle ~= "none" then icon = selectedIcon else icon = NextSkill() end
+        if controllerActive then icon = selectedIcon else icon = NextSkill() end
         if icon and render.IsSkillConcealed(icon) then ScrollToSkill(icon);return Reveal(icon) end
         return false
     end
@@ -188,6 +312,7 @@ function ns.InstallSkillReveal(render, content, frame, BoxColor)
         end)
         box:SetScript("OnEnter", function(self)
             if frame.closingInputSuppressed then return end
+            if render.AbilityTooltipDelayed(icon) then return end
             if ns.db.mouseoverRevealAbilities then Reveal(icon);return end
             render.HideAbilityTooltips()
             GameTooltip:SetOwner(self, "ANCHOR_TOP");GameTooltip:SetText(ns.L("Click to reveal this ability"))
@@ -201,13 +326,16 @@ function ns.InstallSkillReveal(render, content, frame, BoxColor)
         return box
     end
     function render.AssignSkillReveal(icon, spell)
+        local key = tostring(spell.id or spell.spellID or spell.name) .. ":" .. tostring(spell.trainingRank or "")
+            .. ":" .. tostring(spell.beastTrainingPetGUID or "")
+        icon.controllerSkillKey = key
+        if selectedKey == key then tooltipDirty = true end
+        if icon.skillRevealKey ~= key then icon.skillTooltipReadyAt = nil end
         if not Enabled() then
             icon.skillRevealKey = nil
             if icon.skillBox then Finish(icon, true) end
             return
         end
-        local key = tostring(spell.id or spell.spellID or spell.name) .. ":" .. tostring(spell.trainingRank or "")
-            .. ":" .. tostring(spell.beastTrainingPetGUID or "")
         if icon.skillRevealKey ~= key and icon.skillBox then Finish(icon, true) end
         icon.skillRevealKey = key
         if render.IsSkillConcealed(icon) then
@@ -225,13 +353,19 @@ function ns.InstallSkillReveal(render, content, frame, BoxColor)
         end
     end
     function render.ResetSkillReveals()
-        selectedIcon = nil
+        content.skillRevealGeneration = (content.skillRevealGeneration or 0) + 1
+        HideControllerTooltip()
+        selectedIcon, selectedKey, manualSelection, tooltipDirty = nil, nil, nil, nil
+        content.controllerAbilityTarget, render.controllerAbilityFocused = nil, false
         if content.skillRevealGlyph then content.skillRevealGlyph:Hide() end
+        if content.abilityControllerFocus then content.abilityControllerFocus:Hide() end
         content.skillRevealed = nil
         for _, pool in ipairs({content.abilityIconPool or {}, content.petAbilityIconPool or {}}) do
             pool.revealCount = 0
             for _, icon in ipairs(pool) do
                 icon.skillRevealKey = nil
+                icon.controllerSkillKey = nil
+                icon.skillTooltipReadyAt = nil
                 if icon.skillBox then icon.skillBox.animating = nil;icon.skillBox:SetScript("OnUpdate", nil);icon.skillBox:Hide() end
                 Restore(icon)
             end

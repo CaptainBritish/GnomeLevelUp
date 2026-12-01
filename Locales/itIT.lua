@@ -769,3 +769,5 @@ RegisterLocaleBuilder("itIT", function() return {
     ["Use GLU Sounds"] = "Usa i suoni di GLU",
     ["Play GLU's animation sounds without changing your level-up sound."] = "Riproduce i suoni delle animazioni di GLU senza cambiare il suono del passaggio di livello.",
 } end)
+
+RegisterLocaleBuilder("itIT", function() return { ["Unrevealed ability"] = "Abilità non rivelata" } end)

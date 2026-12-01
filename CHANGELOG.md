@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.2
+## 2.0.2
 
 ##### New Features
 
@@ -8,10 +8,14 @@
 
 ##### Customization Options
 
-* Finished my old experiment to add sound effects. This is off by default for current users, but can be toggled on under Sounds.
+* Use the D-pad to browse abilities and their tooltips, or choose a hidden ability to reveal with A/Cross.
+* Ability tooltips wait 0.8 seconds after a reveal finishes so they don't cover the animation.
+* Finished my old experiment to add sound effects. Enabled by default; this can be turned off in Sound.
 
 ##### Bug Fixes and Optimization
 
+* Updated TOC for 12.1.7
+* Fixed false stat-capture warnings when a Druid changed from Energy or Rage to Mana during a level-up.
 * Fixed record animations snapping the popup back after dragging it.
 * Fixed replacing an active popup with Preview or Replay leaving dragging stuck until the popup closed.
 

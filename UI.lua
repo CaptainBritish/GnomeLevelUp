@@ -420,7 +420,9 @@ local function RefreshCloseButtonLabel()
     frame.gluControllerActive = IsControllerUIActive()
     local style = frame.gluControllerActive and ControllerLabelStyle() or "none"
     render.RefreshPinGlyph(closeButton.gluGamePadEnabled and style or "none")
-    if render.RefreshSkillRevealGlyph then render.RefreshSkillRevealGlyph(closeButton.gluGamePadEnabled and style or "none") end
+    if render.RefreshSkillRevealGlyph then
+        render.RefreshSkillRevealGlyph(style, closeButton.gluGamePadEnabled == true and frame.gluControllerActive)
+    end
     if style == "none" then
         closeIcon:Hide()
         closeText:SetFont(DEFAULT_FONT_PATH, ns.GetThemeFontSize("closeButton", 12), "")
@@ -482,6 +484,14 @@ if (ns.GetCurrentFlavor() ~= "retail")
                 render.TogglePin()
             elseif button == "PAD1" then
                 if render.RevealNextSkill then render.RevealNextSkill() end
+            elseif button == "PADDUP" then
+                render.MoveControllerAbility("up")
+            elseif button == "PADDDOWN" then
+                render.MoveControllerAbility("down")
+            elseif button == "PADDLEFT" then
+                render.MoveControllerAbility("left")
+            elseif button == "PADDRIGHT" then
+                render.MoveControllerAbility("right")
             end
         end
     end)
@@ -2567,6 +2577,7 @@ function render.GetAbilityIcon(index, row, pool)
     btn:SetScript("OnEnter", function(self)
         if frame.closingInputSuppressed then return end
         if render.IsSkillConcealed(self) then return end
+        if render.AbilityTooltipDelayed(self) then return end
         render.HideAbilityTooltips()
         local compare = self.previousRankSpellID and self.spellID and GameTooltip.SetSpellByID
             and ns.GetCurrentFlavor() == "forever"
@@ -5752,7 +5763,7 @@ end
 
 local function GetPopupPauseState()
     local optionsPaused = previewState.active and ns.IsPreviewSuspensionRequested() == true
-    return render.pinned or optionsPaused or render.SkillRevealPending(), optionsPaused
+    return render.pinned or optionsPaused or render.SkillRevealPending() or render.controllerAbilityFocused == true, optionsPaused
 end
 
 function ns.HandleLevelUpScreenshotResult(saved, reason, failure)

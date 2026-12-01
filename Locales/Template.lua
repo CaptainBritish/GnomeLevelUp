@@ -754,3 +754,5 @@ RegisterLocaleBuilder("xxXX", function() return {
     ["Use GLU Sounds"] = "Use GLU Sounds",
     ["Play GLU's animation sounds without changing your level-up sound."] = "Play GLU's animation sounds without changing your level-up sound.",
 } end)
+
+RegisterLocaleBuilder("xxXX", function() return { ["Unrevealed ability"] = "Unrevealed ability" } end)

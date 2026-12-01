@@ -420,7 +420,7 @@ function ns.InstallAbilityList(render, content, frame, style)
             local column = zeroIndex % columns
             local rowIndex = math.floor(zeroIndex / columns)
             if horizontalGrid then column, rowIndex = GridPosition(i, gridRows, columns) end
-            icon.layoutRow = rowIndex
+            icon.layoutRow, icon.layoutColumn = rowIndex, column
             local x = startX + column * (cellWidth + gap)
             if horizontalGrid and count <= GRID.denseThreshold then
                 local occupiedColumns = math.ceil(count / gridRows)
@@ -650,7 +650,7 @@ function ns.InstallAbilityList(render, content, frame, style)
                         local icon = pool[i]
                         local rows, columns = viewport.gridRows, viewport.gridColumns
                         local column, rowIndex = GridPosition(i, rows, columns)
-                        icon.layoutRow = rowIndex
+                        icon.layoutRow, icon.layoutColumn = rowIndex, column
                         icon.skipEntrance = rowIndex >= rows
                         if (viewport.iconFitScale or 1) < 1 then
                             local base = (render.SkillRevealEnabled() or icon.isNewAbility == true)

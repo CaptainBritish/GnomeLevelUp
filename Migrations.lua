@@ -4,7 +4,7 @@ local ADDON_NAME, ns = ...
 -- Helpers resolve shared defaults at call time, after Core has loaded.
 
 function ns.MigrateGLUSoundPreference(settings)
-    if settings.useGLUSounds == nil then settings.useGLUSounds = false end
+    if settings.useGLUSounds == nil then settings.useGLUSounds = ns.defaults.useGLUSounds end
 end
 
 function ns.NormalizeAbilityRevealSettings(settings)

@@ -766,3 +766,5 @@ RegisterLocaleBuilder("trTR", function() return {
     ["Use GLU Sounds"] = "GLU seslerini kullan",
     ["Play GLU's animation sounds without changing your level-up sound."] = "Seviye atlama sesinizi değiştirmeden GLU animasyon seslerini çalar.",
 } end)
+
+RegisterLocaleBuilder("trTR", function() return { ["Unrevealed ability"] = "Açılmamış yetenek" } end)
