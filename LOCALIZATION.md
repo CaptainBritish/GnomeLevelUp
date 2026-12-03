@@ -40,9 +40,15 @@ after every dictionary has loaded. New locale files go in `GnomeLevelUp.toc`
 between `Locals.lua` and `Locales\Init.lua`.
 English source text is the lookup key.
 
+The current dictionaries and translator template contain 680 entries, including
+the 2.0.3 effect, sound and screenshot controls and `/glu` command help.
+`Tools/verify_locale_catalogue.py` checks coverage, formatting arguments and
+command syntax across all eleven non-English locales. It runs in the default
+regression set. Automated coverage does not replace native-speaker review.
+
 To start a new translation, copy `Locales/Template.lua`: it lists every UI
 string in English with instructions at the top. It is not loaded by the addon
-and is left out of release packages. Add each new UI string to the template as
+and ships with release packages. Add each new UI string to the template as
 well as to every language file. Spanish shares a base vocabulary with
 regional overrides; esES and esMX remain independently selectable. The shared
 vocabulary is defined in `Locales/esES.lua`, so `Locales/esMX.lua` must load after it. Native-speaker

@@ -756,3 +756,78 @@ RegisterLocaleBuilder("xxXX", function() return {
 } end)
 
 RegisterLocaleBuilder("xxXX", function() return { ["Unrevealed ability"] = "Unrevealed ability" } end)
+
+RegisterLocaleBuilder("xxXX", function() return {
+    ["Effect volume"] = "Effect volume",
+    ["Reveal volume"] = "Reveal volume",
+    ["Adjust GLU's built-in effects. Custom files and theme sounds use their own volume."] = "Adjust GLU's built-in effects. Custom files and theme sounds use their own volume.",
+    ["Adjust GLU's built-in ability reveal sounds. Custom files and theme sounds use their own volume."] = "Adjust GLU's built-in ability reveal sounds. Custom files and theme sounds use their own volume.",
+} end)
+
+RegisterLocaleBuilder("xxXX", function() return {
+    ["Gentler effects"] = "Gentler effects",
+    ["Screenshot personal bests"] = "Screenshot personal bests",
+    ["Screenshot guild records"] = "Screenshot guild records",
+    ["Soften bright flashes and reduce sparkles while keeping movement and ability reveals. Your individual effect settings are preserved."] = "Soften bright flashes and reduce sparkles while keeping movement and ability reveals. Your individual effect settings are preserved.",
+    ["Capture a screenshot when you beat a personal level time or full-run record. Previews and replays are excluded."] = "Capture a screenshot when you beat a personal level time or full-run record. Previews and replays are excluded.",
+    ["Capture a screenshot when you set a guild level time or full-run record. Previews and replays are excluded."] = "Capture a screenshot when you set a guild level time or full-run record. Previews and replays are excluded.",
+} end)
+
+RegisterLocaleBuilder("xxXX", function() return {
+    ["Delete"] = "Delete",
+    ["Delete this record for all online users."] = "Delete this record for all online users.",
+    ["Direct"] = "Direct",
+    ["Experimental feature; may cause issues. Show unlearned skills from your current pet's saved Beast Training list. Open Beast Training to refresh it; saved availability may be out of date and newly available skills may be missing."] = "Experimental feature; may cause issues. Show unlearned skills from your current pet's saved Beast Training list. Open Beast Training to refresh it; saved availability may be out of date and newly available skills may be missing.",
+    ["Force 2D portraits in Druid forms"] = "Force 2D portraits in Druid forms",
+    ["Guild record"] = "Guild record",
+    ["Local"] = "Local",
+    ["New Guild Record!"] = "New Guild Record!",
+    ["Received at: %s"] = "Received at: %s",
+    ["Received from: %s"] = "Received from: %s",
+    ["Record source: %s"] = "Record source: %s",
+    ["Relayed"] = "Relayed",
+    ["Reset debug settings"] = "Reset debug settings",
+    ["Restore Debug tuning, including saved portrait adjustments, particles, sound overrides and texture adjustments. Recorded times and reports are kept. Debug mode stays enabled."] = "Restore Debug tuning, including saved portrait adjustments, particles, sound overrides and texture adjustments. Recorded times and reports are kept. Debug mode stays enabled.",
+    ["Share completed level times with guild members using GLU and show guild records in Level History."] = "Share completed level times with guild members using GLU and show guild records in Level History.",
+    ["Share level times with guild"] = "Share level times with guild",
+    ["Show saved Beast Training skills"] = "Show saved Beast Training skills",
+    ["Unknown"] = "Unknown",
+    ["Use a 2D portrait while transformed and restore the selected portrait when leaving form."] = "Use a 2D portrait while transformed and restore the selected portrait when leaving form.",
+    ["Warning: You are about to remove this record for everyone online right now. This is not reversable."] = "Warning: You are about to remove this record for everyone online right now. This is not reversable.",
+} end)
+
+RegisterLocaleBuilder("xxXX", function() return {
+    ["  /glu test [level] - preview a level-up, with milestone or max-level effects when applicable"] = "  /glu test [level] - preview a level-up, with milestone or max-level effects when applicable",
+    ["  /glu test count <1-30> - preview a chosen number of sample abilities"] = "  /glu test count <1-30> - preview a chosen number of sample abilities",
+    ["  /glu test <max level> <personal|guild|both> [level|all] - preview full-run/final-level records (debug mode)"] = "  /glu test <max level> <personal|guild|both> [level|all] - preview full-run/final-level records (debug mode)",
+    ["  /glu testlevels <from> <to> [1-30] - preview combined level gains (debug mode)"] = "  /glu testlevels <from> <to> [1-30] - preview combined level gains (debug mode)",
+    ["  /glu options       - open the settings page (also under Options > AddOns)"] = "  /glu options       - open the settings page (also under Options > AddOns)",
+    ["  /glu sound         - toggle the level-up sound"] = "  /glu sound         - toggle the level-up sound",
+    ["  /glu duration N    - set how long the screen stays up (seconds)"] = "  /glu duration N    - set how long the screen stays up (seconds)",
+    ["  /glu mode <x>      - use retail/forever training data, or auto-detect"] = "  /glu mode <x>      - use retail/forever training data, or auto-detect",
+    ["  /glu scan          - toggle auto-saving trainer data when you visit a trainer"] = "  /glu scan          - toggle auto-saving trainer data when you visit a trainer",
+    ["  /glu scanprof      - toggle including profession trainers in that scan"] = "  /glu scanprof      - toggle including profession trainers in that scan",
+    ["  /glu trainerreport - export observed trainer catalogue changes"] = "  /glu trainerreport - export observed trainer catalogue changes",
+    ["  /glu trainerreport clear - clear saved change reports"] = "  /glu trainerreport clear - clear saved change reports",
+    ["  /glu cleartraining - wipe all scanned trainer data (fixes old bad/duplicate entries)"] = "  /glu cleartraining - wipe all scanned trainer data (fixes old bad/duplicate entries)",
+    ["  /glu debug [on|off] - enable or disable debug commands (off by default)"] = "  /glu debug [on|off] - enable or disable debug commands (off by default)",
+    ["  /glu dumptraining - print cached skills and learned status"] = "  /glu dumptraining - print cached skills and learned status",
+    ["  /glu dumpskills    - print Skills-tab, equipped, and trainable weapon data"] = "  /glu dumpskills    - print Skills-tab, equipped, and trainable weapon data",
+    ["  /glu testtrainer   - print the current unlearned skill list"] = "  /glu testtrainer   - print the current unlearned skill list",
+    ["  /glu debugtime <new|slower|best|guild> - preview personal or guild time records (debug mode)"] = "  /glu debugtime <new|slower|best|guild> - preview personal or guild time records (debug mode)",
+    ["  /glu debugportrait <info|delay|fail|unmasked|cat|bear|moonkin|travel|aquatic|tree> [nightelf|skyborne|tauren] - test 3D portraits and Druid forms (debug mode)"] = "  /glu debugportrait <info|delay|fail|unmasked|cat|bear|moonkin|travel|aquatic|tree> [nightelf|skyborne|tauren] - test 3D portraits and Druid forms (debug mode)",
+    ["  /glu debugstats <old> <new> | reset - exact Strength totals, randomized remaining stats (debug mode)"] = "  /glu debugstats <old> <new> | reset - exact Strength totals, randomized remaining stats (debug mode)",
+    ["  /glu debugmilestone <1-1000> | reset - save a custom milestone interval (active in debug mode)"] = "  /glu debugmilestone <1-1000> | reset - save a custom milestone interval (active in debug mode)",
+    ["  /glu debugweather <0-4> <0-1> - preview rain (1), snow (2), sandstorm (3), or no effect (0 and 4) in debug mode"] = "  /glu debugweather <0-4> <0-1> - preview rain (1), snow (2), sandstorm (3), or no effect (0 and 4) in debug mode",
+    ["  /glu resettimers - clear this character's recorded level timers and best times"] = "  /glu resettimers - clear this character's recorded level timers and best times",
+    ["  /glu memory        - print current addon memory usage"] = "  /glu memory        - print current addon memory usage",
+    ["  /glu debugreport   - open a copyable report of recent addon errors"] = "  /glu debugreport   - open a copyable report of recent addon errors",
+    ["  /glu perf reset    - clear performance counters"] = "  /glu perf reset    - clear performance counters",
+    ["  /glu combat        - toggle waiting for combat to end before showing"] = "  /glu combat        - toggle waiting for combat to end before showing",
+    ["Duration set to %ds."] = "Duration set to %ds.",
+    ["Current duration is %ds. Use /glu duration <seconds>."] = "Current duration is %ds. Use /glu duration <seconds>.",
+    ["Mode set to %s (currently resolves to \"%s\")."] = "Mode set to %s (currently resolves to \"%s\").",
+    ["Current mode is \"%s\" (resolves to \"%s\"). Use /glu mode <retail|forever|auto>."] = "Current mode is \"%s\" (resolves to \"%s\"). Use /glu mode <retail|forever|auto>.",
+    ["Cleared all scanned trainer data. Visit a trainer again to re-scan it."] = "Cleared all scanned trainer data. Visit a trainer again to re-scan it.",
+    ["Commands:"] = "Commands:",
+} end)

@@ -587,12 +587,8 @@ local function BuildOptions()
     end
 
     local function AddAvailabilityRefresh(checkButton, label, isAvailable)
-        local section = currentSection
         refreshers[#refreshers + 1] = function()
             local available = isAvailable() and not (checkButton.gluClassicFlair and ns.db.reducedMotion)
-            local visible = not (section and section.collapsed)
-            checkButton:SetShown(visible)
-            label:SetShown(visible)
             if checkButton.SetEnabled then checkButton:SetEnabled(available) end
             label:SetTextColor(available and 1 or 0.45, available and 1 or 0.45, available and 1 or 0.45)
         end
@@ -1172,8 +1168,8 @@ local function BuildOptions()
                 ns.RefreshVisualEffects()
             end }
     end
-    local classic = EffectToggle("Classic Mode", "reducedMotion")
-    local classicCheck = AddCheckbox(classic[1], classic[2], classic[3])
+    local classicCheck, _, gentleCheck, gentleLabel = AddSettingCheckboxPair("reducedMotion", "gentleEffects")
+    AddAvailabilityRefresh(gentleCheck, gentleLabel, ns.OPTION_SETTINGS.gentleEffects.isAvailable)
     classicCheck.gluOptionsCell.bottomGap = 12
 
     AddCheckboxPair(EffectToggle("Milestone Animations", "milestoneAnimations"),
@@ -1218,6 +1214,7 @@ local function BuildOptions()
     AddSectionHeader("Mode", "mode")
 
     AddSettingCheckboxPair("screenshotMilestones", "screenshotEveryLevel")
+    AddSettingCheckboxPair("screenshotPersonalBests", "screenshotGuildRecords")
 
     local shortStatsCheck, _, relevantStatsCheck = AddSettingCheckboxPair("shortenRetailStatTotals", "relevantRetailStatsOnly")
     shortStatsCheck.gluOptionsCell.isVisible = function() return ns.GetCurrentFlavor() == "retail" end
@@ -1548,6 +1545,7 @@ local function BuildOptions()
     y = y - 34
 
     AddSectionHeader("Sound", "sound")
+    local soundRefreshStart = #refreshers + 1
 
     local playCheck, playLabel, muteCheck, muteLabel = AddCheckboxPair({
         "Play sound on level up",
@@ -1635,11 +1633,48 @@ local function BuildOptions()
             local enabled = ns.CanAdjustSoundVolume()
             slider:SetValue(tonumber(ns.db.soundVolume) or 1)
             slider:SetEnabled(enabled)
+            slider:SetAlpha(enabled and 1 or .45)
             label:SetTextColor(enabled and 1 or 0.45, enabled and 1 or 0.45, enabled and 1 or 0.45)
+            value:SetTextColor(enabled and 1 or .45, enabled and 1 or .45, enabled and 1 or .45)
             value:SetText(enabled and string.format("%d%%", math.floor((ns.db.soundVolume or 1) * 100 + 0.5))
                 or ns.L("Uses game volume"))
         end
         y = y - 32
+    end
+
+    do
+        local rowY = y
+        for column, spec in ipairs(ns.ANIMATION_VOLUME_SETTINGS) do
+            local left, controlX = LEFT + (column - 1) * 270, CONTROL_X + (column - 1) * 270
+            local label = AddLabel(spec.label, rowY - 5, left)
+            local slider = CreateFrame("Slider", nil, body, "OptionsSliderTemplate")
+            slider:SetPoint("TOPLEFT", body, "TOPLEFT", controlX, rowY - 2)
+            slider:SetSize(180, 18)
+            slider:SetMinMaxValues(0, 1);slider:SetValueStep(.05);slider:SetObeyStepOnDrag(true)
+            slider:SetValue(ns.GetAnimationSoundVolume(spec.cue))
+            TrackElement(slider, controlX, rowY - 2)
+            local value = body:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+            value:SetPoint("LEFT", slider, "RIGHT", 10, 0)
+            slider:SetScript("OnValueChanged", function(_, v)
+                ns.SetAnimationSoundVolume(spec.cue, v)
+                value:SetText(string.format("%d%%", math.floor(ns.GetAnimationSoundVolume(spec.cue) * 100 + .5)))
+            end)
+            slider:SetScript("OnMouseUp", function()
+                if ns.CanAdjustAnimationSoundVolume() then ns.PlayAnimationSound(spec.cue) end
+            end)
+            LayoutCell("slider", rowY, left, label, slider, {label, slider, value}, nil,
+                {value=value, isVisible=spec.isVisible})
+            refreshers[#refreshers + 1] = function()
+                local enabled = ns.CanAdjustAnimationSoundVolume()
+                slider:SetValue(ns.GetAnimationSoundVolume(spec.cue));slider:SetEnabled(enabled)
+                slider:SetAlpha(enabled and 1 or .45)
+                label:SetTextColor(enabled and 1 or .45, enabled and 1 or .45, enabled and 1 or .45)
+                value:SetTextColor(enabled and 1 or .45, enabled and 1 or .45, enabled and 1 or .45)
+                value:SetText(enabled and string.format("%d%%", math.floor(ns.GetAnimationSoundVolume(spec.cue) * 100 + .5))
+                    or ns.L("Uses game volume"))
+            end
+        end
+        y = rowY - 32
     end
 
     do
@@ -1739,6 +1774,13 @@ local function BuildOptions()
     do
         AddButton("Reset to Defaults", 150, LEFT, y, function() ns.ResetOptionsToDefaults() end)
         y = y - 40
+    end
+
+    local soundRefreshEnd = #refreshers
+    function ns.RefreshSoundOptions()
+        if not ns.db then return end
+        -- Sound switches only change availability; layout owns visibility.
+        for index = soundRefreshStart, soundRefreshEnd do refreshers[index]() end
     end
 
     do
@@ -2007,6 +2049,7 @@ end
 
 -- Refreshes caused by other settings changes should not create the controls.
 ns.RefreshOptionsPanel = function() end
+ns.RefreshSoundOptions = function() end
 function ns.IsPreviewSuspensionRequested()
     return ns.db and ns.db.suspendPreview ~= false
         and ((panel and (panel.IsVisible and panel:IsVisible() or not panel.IsVisible and panel:IsShown())) or (ns.IsControllerOptionsShown and ns.IsControllerOptionsShown()))

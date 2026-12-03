@@ -16,7 +16,8 @@ headless checks cannot confirm native rendering, sound or controller input.
 | Last real level-up snapshot and replay | `LevelReplay.lua` |
 | Stats, resource filtering and number formatting | `Stats.lua` |
 | Popup lifecycle, animation clock and frame layout | `UI.lua` |
-| Ability reveal boxes, their animations and controller ability focus | `SkillReveal.lua` |
+| Ability reveal boxes and their animations | `SkillReveal.lua` |
+| Controller ability selection and delayed tooltips | `AbilityNavigation.lua` |
 | Text measurement, section anchors and effect updates | `UIStatText.lua`, `UIPopupLayout.lua`, `UIEffects.lua`, `UIRender.lua` |
 | Theme definitions, texture compatibility and textured frames | `ThemeList.lua`, `TextureCompat.lua`, `ThemeRenderer.lua` |
 | Mouse Options, tabs and responsive controls | `Options.lua`, `OptionsTabs.lua`, `OptionsLayout.lua` |

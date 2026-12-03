@@ -28,9 +28,12 @@ function ns.InstallAbilityList(render, content, frame, style)
         if maximum <= 0 then return end
         local slider = viewport.scrollController or viewport.slider
         local value = slider:GetValue() + steps * (viewport.scrollStep or 40)
+        local revision = slider.abilityScrollRevision
         slider:SetValue(math.max(0, math.min(maximum, value)))
         -- Apply the native offset even if SetValue did not emit OnValueChanged.
-        slider:GetScript("OnValueChanged")(slider, slider:GetValue())
+        if slider.abilityScrollRevision == revision then
+            slider:GetScript("OnValueChanged")(slider, slider:GetValue())
+        end
     end
 
     function render.CreateAbilityViewport()
@@ -64,6 +67,7 @@ function ns.InstallAbilityList(render, content, frame, style)
             -- Native range changes can emit temporary values while a list is
             -- rebuilt. Only settled input updates the position we restore later.
             if viewport.restoringScroll then return end
+            self.abilityScrollRevision = (self.abilityScrollRevision or 0) + 1
             viewport.requestedScroll = value or 0
             if viewport.verticalLayout then
                 if viewport.sharedScroll then
@@ -692,6 +696,7 @@ function ns.InstallAbilityList(render, content, frame, style)
         end
         render.RefreshAbilityVisibility(content.abilityViewport)
         render.RefreshAbilityVisibility(content.petAbilityViewport)
+        render.InvalidateAbilityNavigation()
         render.RefreshSkillRevealGlyph()
     end
 end

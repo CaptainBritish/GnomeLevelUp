@@ -771,3 +771,55 @@ RegisterLocaleBuilder("koKR", function() return {
 } end)
 
 RegisterLocaleBuilder("koKR", function() return { ["Unrevealed ability"] = "공개되지 않은 능력" } end)
+
+RegisterLocaleBuilder("koKR", function() return {
+    ["Effect volume"] = "효과 음량",
+    ["Reveal volume"] = "공개 음량",
+    ["Adjust GLU's built-in effects. Custom files and theme sounds use their own volume."] = "GLU 기본 효과의 음량을 조절합니다. 사용자 지정 파일과 테마 사운드는 자체 음량을 사용합니다.",
+    ["Adjust GLU's built-in ability reveal sounds. Custom files and theme sounds use their own volume."] = "GLU 기본 능력 공개 사운드의 음량을 조절합니다. 사용자 지정 파일과 테마 사운드는 자체 음량을 사용합니다.",
+} end)
+
+RegisterLocaleBuilder("koKR", function() return {
+    ["Gentler effects"] = "부드러운 효과",
+    ["Screenshot personal bests"] = "개인 기록 스크린샷",
+    ["Screenshot guild records"] = "길드 기록 스크린샷",
+    ["Soften bright flashes and reduce sparkles while keeping movement and ability reveals. Your individual effect settings are preserved."] = "움직임과 능력 공개는 유지하면서 밝은 섬광과 반짝임을 줄입니다. 개별 효과 설정은 보존됩니다.",
+    ["Capture a screenshot when you beat a personal level time or full-run record. Previews and replays are excluded."] = "레벨 또는 전체 육성 시간의 개인 최고 기록을 경신하면 스크린샷을 촬영합니다. 미리보기와 다시보기는 제외됩니다.",
+    ["Capture a screenshot when you set a guild level time or full-run record. Previews and replays are excluded."] = "레벨 또는 전체 육성 시간의 길드 기록을 세우면 스크린샷을 촬영합니다. 미리보기와 다시보기는 제외됩니다.",
+} end)
+
+RegisterLocaleBuilder("koKR", function() return {
+    ["  /glu test [level] - preview a level-up, with milestone or max-level effects when applicable"] = "  /glu test [level] - 레벨 상승을 미리 봅니다. 해당되는 경우 이정표 또는 최고 레벨 효과를 표시합니다",
+    ["  /glu test count <1-30> - preview a chosen number of sample abilities"] = "  /glu test count <1-30> - 선택한 수의 예시 능력을 미리 봅니다",
+    ["  /glu test <max level> <personal|guild|both> [level|all] - preview full-run/final-level records (debug mode)"] = "  /glu test <max level> <personal|guild|both> [level|all] - 전체 육성 및 마지막 레벨 기록을 미리 봅니다 (디버그 모드)",
+    ["  /glu testlevels <from> <to> [1-30] - preview combined level gains (debug mode)"] = "  /glu testlevels <from> <to> [1-30] - 한 번에 얻은 여러 레벨을 미리 봅니다 (디버그 모드)",
+    ["  /glu options       - open the settings page (also under Options > AddOns)"] = "  /glu options       - 설정 창을 엽니다 (설정 > AddOns에서도 이용 가능)",
+    ["  /glu sound         - toggle the level-up sound"] = "  /glu sound         - 레벨 상승 소리를 켜거나 끕니다",
+    ["  /glu duration N    - set how long the screen stays up (seconds)"] = "  /glu duration N    - 창 표시 시간을 초 단위로 설정합니다",
+    ["  /glu mode <x>      - use retail/forever training data, or auto-detect"] = "  /glu mode <x>      - Retail/Forever 훈련 데이터를 사용하거나 자동으로 감지합니다",
+    ["  /glu scan          - toggle auto-saving trainer data when you visit a trainer"] = "  /glu scan          - 상급자를 방문할 때 데이터 자동 저장을 켜거나 끕니다",
+    ["  /glu scanprof      - toggle including profession trainers in that scan"] = "  /glu scanprof      - 해당 수집에 전문 기술 상급자를 포함하거나 제외합니다",
+    ["  /glu trainerreport - export observed trainer catalogue changes"] = "  /glu trainerreport - 관찰된 상급자 목록 변경 사항을 내보냅니다",
+    ["  /glu trainerreport clear - clear saved change reports"] = "  /glu trainerreport clear - 저장된 변경 보고서를 지웁니다",
+    ["  /glu cleartraining - wipe all scanned trainer data (fixes old bad/duplicate entries)"] = "  /glu cleartraining - 잘못되거나 중복된 항목을 포함하여 수집한 상급자 데이터를 모두 지웁니다",
+    ["  /glu debug [on|off] - enable or disable debug commands (off by default)"] = "  /glu debug [on|off] - 디버그 명령을 켜거나 끕니다 (기본값: 꺼짐)",
+    ["  /glu dumptraining - print cached skills and learned status"] = "  /glu dumptraining - 저장된 능력과 습득 상태를 출력합니다",
+    ["  /glu dumpskills    - print Skills-tab, equipped, and trainable weapon data"] = "  /glu dumpskills    - 기술 탭, 장착 무기 및 배울 수 있는 무기 데이터를 출력합니다",
+    ["  /glu testtrainer   - print the current unlearned skill list"] = "  /glu testtrainer   - 현재 배우지 않은 능력 목록을 출력합니다",
+    ["  /glu debugtime <new|slower|best|guild> - preview personal or guild time records (debug mode)"] = "  /glu debugtime <new|slower|best|guild> - 개인 또는 길드 시간 기록을 미리 봅니다 (디버그 모드)",
+    ["  /glu debugportrait <info|delay|fail|unmasked|cat|bear|moonkin|travel|aquatic|tree> [nightelf|skyborne|tauren] - test 3D portraits and Druid forms (debug mode)"] = "  /glu debugportrait <info|delay|fail|unmasked|cat|bear|moonkin|travel|aquatic|tree> [nightelf|skyborne|tauren] - 3D 초상화와 드루이드 변신을 시험합니다 (디버그 모드)",
+    ["  /glu debugstats <old> <new> | reset - exact Strength totals, randomized remaining stats (debug mode)"] = "  /glu debugstats <old> <new> | reset - 정확한 힘 수치와 무작위 나머지 능력치를 표시합니다 (디버그 모드)",
+    ["  /glu debugmilestone <1-1000> | reset - save a custom milestone interval (active in debug mode)"] = "  /glu debugmilestone <1-1000> | reset - 디버그 모드에서 적용할 사용자 지정 이정표 간격을 저장합니다",
+    ["  /glu debugweather <0-4> <0-1> - preview rain (1), snow (2), sandstorm (3), or no effect (0 and 4) in debug mode"] = "  /glu debugweather <0-4> <0-1> - 디버그 모드에서 비(1), 눈(2), 모래폭풍(3) 또는 효과 없음(0, 4)을 미리 봅니다",
+    ["  /glu resettimers - clear this character's recorded level timers and best times"] = "  /glu resettimers - 이 캐릭터의 저장된 레벨 시간과 개인 기록을 지웁니다",
+    ["  /glu memory        - print current addon memory usage"] = "  /glu memory        - 현재 애드온 메모리 사용량을 출력합니다",
+    ["  /glu debugreport   - open a copyable report of recent addon errors"] = "  /glu debugreport   - 최근 애드온 오류의 복사 가능한 보고서를 엽니다",
+    ["  /glu perf reset    - clear performance counters"] = "  /glu perf reset    - 성능 카운터를 초기화합니다",
+    ["  /glu combat        - toggle waiting for combat to end before showing"] = "  /glu combat        - 표시 전에 전투 종료를 기다리는 기능을 켜거나 끕니다",
+    ["Duration set to %ds."] = "표시 시간이 %ds로 설정되었습니다.",
+    ["Current duration is %ds. Use /glu duration <seconds>."] = "현재 표시 시간은 %ds입니다. /glu duration <seconds> 명령을 사용하세요.",
+    ["Mode set to %s (currently resolves to \"%s\")."] = "모드가 %s로 설정되었습니다 (현재 감지: \"%s\").",
+    ["Current mode is \"%s\" (resolves to \"%s\"). Use /glu mode <retail|forever|auto>."] = "현재 모드는 \"%s\"입니다 (감지: \"%s\"). /glu mode <retail|forever|auto> 명령을 사용하세요.",
+    ["Cleared all scanned trainer data. Visit a trainer again to re-scan it."] = "수집한 상급자 데이터를 모두 지웠습니다. 상급자를 다시 방문하여 수집하세요.",
+    ["Commands:"] = "명령:",
+} end)

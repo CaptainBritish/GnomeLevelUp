@@ -15,8 +15,9 @@ local settings = {
     "maxLevelCelebration", "hideBlizzardLevelUp", "showSecondaryStats", "relevantRetailStatsOnly",
     "equalStatWidths", "abbreviateStatNames", "shortenRetailStatTotals", "showOnlyNewSkills",
     "showOnlyCurrentLevelSkills", "showTrainerCosts", "showWeaponSkills", "showWarlockPetSkills",
-    "screenshotEveryLevel", "screenshotMilestones", "milestoneInterval", "soundChannel",
-    "soundVolume", "playSound", "muteNativeDing", "useThemeSounds", "debugEnabled",
+    "screenshotEveryLevel", "screenshotMilestones", "screenshotPersonalBests", "screenshotGuildRecords", "gentleEffects", "milestoneInterval", "soundChannel",
+    "soundVolume", "effectSoundVolume", "revealSoundVolume", "playSound", "muteNativeDing",
+    "useThemeSounds", "useGLUSounds", "clickToRevealAbilities", "mouseoverRevealAbilities", "debugEnabled",
 }
 local portraitSettings = {
     "portraitModelRotation", "portraitModelX", "portraitModelY", "portraitModelZ",

@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.0.3
+
+##### Customization Options
+
+* Added volume controls for GLU's built-in effects and ability reveals.
+* Added Gentler Effects toggle to soften flashes and sparkles.
+* Added separate options to screenshot new personal bests and guild records.
+
+##### Bug Fixes and Optimization
+
+* Reduced repeated controller updates and reused ability navigation data between D-pad presses.
+* Simplified ability tooltips and reveal code with a single tooltip timer.
+* Reduced repeated scrolling updates, Options refreshes and work during ability reveals.
+* Tidied sound playback and removed unused reveal data.
+* Updated translations and the translator template.
+* Fixed a stat calling issue caused by 12.1.7
+
 ## 2.0.2
 
 ##### New Features

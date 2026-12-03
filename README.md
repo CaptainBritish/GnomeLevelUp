@@ -1,6 +1,6 @@
 # GnomeLevelUp
 
-**Version 2.0.2 · WoW Forever and Retail**
+**Version 2.0.3 · WoW Forever and Retail**
 
 A CRPG-inspired level-up screen showing stat gains, available abilities and
 level times, with customizable themes, sounds and controller support.
@@ -25,7 +25,8 @@ level-up with a right-click, and previews a level-up with a middle-click.
   Druids use 2D portraits while transformed by default; this can be switched off.
 - **Effects and sound:** weather effects, milestone and max-level celebrations,
   optional screenshots and custom sounds. Classic Mode keeps simple transitions
-  and turns off decorative effects.
+  and turns off decorative effects. Gentler effects softens flashes and sparkles;
+  record screenshot options can capture new personal bests or guild records.
 - **Level records:** personal bests across your characters and guild records in
   their own class-coloured column. Previews and replays do not change your times.
 - **Profiles and languages:** saved profiles with import/export, optional

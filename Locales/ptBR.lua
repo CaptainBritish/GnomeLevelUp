@@ -771,3 +771,55 @@ RegisterLocaleBuilder("ptBR", function() return {
 } end)
 
 RegisterLocaleBuilder("ptBR", function() return { ["Unrevealed ability"] = "Habilidade não revelada" } end)
+
+RegisterLocaleBuilder("ptBR", function() return {
+    ["Effect volume"] = "Volume dos efeitos",
+    ["Reveal volume"] = "Volume das revelações",
+    ["Adjust GLU's built-in effects. Custom files and theme sounds use their own volume."] = "Ajusta o volume dos efeitos integrados do GLU. Arquivos personalizados e sons dos temas usam seu próprio volume.",
+    ["Adjust GLU's built-in ability reveal sounds. Custom files and theme sounds use their own volume."] = "Ajusta o volume dos sons integrados de revelação de habilidades do GLU. Arquivos personalizados e sons dos temas usam seu próprio volume.",
+} end)
+
+RegisterLocaleBuilder("ptBR", function() return {
+    ["Gentler effects"] = "Efeitos mais suaves",
+    ["Screenshot personal bests"] = "Capturar recordes pessoais",
+    ["Screenshot guild records"] = "Capturar recordes da guilda",
+    ["Soften bright flashes and reduce sparkles while keeping movement and ability reveals. Your individual effect settings are preserved."] = "Suaviza clarões e reduz brilhos, mantendo os movimentos e a revelação de habilidades. Suas configurações individuais de efeitos são preservadas.",
+    ["Capture a screenshot when you beat a personal level time or full-run record. Previews and replays are excluded."] = "Faz uma captura de tela ao superar um recorde pessoal de nível ou de percurso completo. Prévias e repetições são excluídas.",
+    ["Capture a screenshot when you set a guild level time or full-run record. Previews and replays are excluded."] = "Faz uma captura de tela ao estabelecer um recorde da guilda de nível ou de percurso completo. Prévias e repetições são excluídas.",
+} end)
+
+RegisterLocaleBuilder("ptBR", function() return {
+    ["  /glu test [level] - preview a level-up, with milestone or max-level effects when applicable"] = "  /glu test [level] - prévia de uma subida de nível, com efeitos de marco ou nível máximo quando apropriado",
+    ["  /glu test count <1-30> - preview a chosen number of sample abilities"] = "  /glu test count <1-30> - prévia de uma quantidade escolhida de habilidades de exemplo",
+    ["  /glu test <max level> <personal|guild|both> [level|all] - preview full-run/final-level records (debug mode)"] = "  /glu test <max level> <personal|guild|both> [level|all] - prévia dos recordes do percurso completo e do último nível (modo de depuração)",
+    ["  /glu testlevels <from> <to> [1-30] - preview combined level gains (debug mode)"] = "  /glu testlevels <from> <to> [1-30] - prévia de vários níveis ganhos juntos (modo de depuração)",
+    ["  /glu options       - open the settings page (also under Options > AddOns)"] = "  /glu options       - abrir as configurações (também em Opções > AddOns)",
+    ["  /glu sound         - toggle the level-up sound"] = "  /glu sound         - ativar ou desativar o som de subida de nível",
+    ["  /glu duration N    - set how long the screen stays up (seconds)"] = "  /glu duration N    - definir por quantos segundos a janela fica na tela",
+    ["  /glu mode <x>      - use retail/forever training data, or auto-detect"] = "  /glu mode <x>      - usar dados de instrutores do Retail/Forever ou a detecção automática",
+    ["  /glu scan          - toggle auto-saving trainer data when you visit a trainer"] = "  /glu scan          - ativar ou desativar o salvamento automático de dados ao visitar instrutores",
+    ["  /glu scanprof      - toggle including profession trainers in that scan"] = "  /glu scanprof      - incluir ou excluir instrutores de profissão dessa coleta",
+    ["  /glu trainerreport - export observed trainer catalogue changes"] = "  /glu trainerreport - exportar as mudanças observadas no catálogo de instrutores",
+    ["  /glu trainerreport clear - clear saved change reports"] = "  /glu trainerreport clear - apagar os relatórios de mudanças salvos",
+    ["  /glu cleartraining - wipe all scanned trainer data (fixes old bad/duplicate entries)"] = "  /glu cleartraining - apagar todos os dados coletados dos instrutores, incluindo entradas incorretas ou duplicadas",
+    ["  /glu debug [on|off] - enable or disable debug commands (off by default)"] = "  /glu debug [on|off] - ativar ou desativar comandos de depuração (desativados por padrão)",
+    ["  /glu dumptraining - print cached skills and learned status"] = "  /glu dumptraining - mostrar as habilidades em cache e seu estado de aprendizado",
+    ["  /glu dumpskills    - print Skills-tab, equipped, and trainable weapon data"] = "  /glu dumpskills    - mostrar dados da aba Perícias, das armas equipadas e das armas que podem ser aprendidas",
+    ["  /glu testtrainer   - print the current unlearned skill list"] = "  /glu testtrainer   - mostrar a lista atual de habilidades não aprendidas",
+    ["  /glu debugtime <new|slower|best|guild> - preview personal or guild time records (debug mode)"] = "  /glu debugtime <new|slower|best|guild> - prévia dos recordes de tempo pessoais ou da guilda (modo de depuração)",
+    ["  /glu debugportrait <info|delay|fail|unmasked|cat|bear|moonkin|travel|aquatic|tree> [nightelf|skyborne|tauren] - test 3D portraits and Druid forms (debug mode)"] = "  /glu debugportrait <info|delay|fail|unmasked|cat|bear|moonkin|travel|aquatic|tree> [nightelf|skyborne|tauren] - testar retratos 3D e formas de druida (modo de depuração)",
+    ["  /glu debugstats <old> <new> | reset - exact Strength totals, randomized remaining stats (debug mode)"] = "  /glu debugstats <old> <new> | reset - mostrar totais exatos de Força e outras estatísticas aleatórias (modo de depuração)",
+    ["  /glu debugmilestone <1-1000> | reset - save a custom milestone interval (active in debug mode)"] = "  /glu debugmilestone <1-1000> | reset - salvar um intervalo personalizado de marcos, ativo no modo de depuração",
+    ["  /glu debugweather <0-4> <0-1> - preview rain (1), snow (2), sandstorm (3), or no effect (0 and 4) in debug mode"] = "  /glu debugweather <0-4> <0-1> - prévia de chuva (1), neve (2), tempestade de areia (3) ou nenhum efeito (0 e 4) no modo de depuração",
+    ["  /glu resettimers - clear this character's recorded level timers and best times"] = "  /glu resettimers - apagar os tempos por nível e recordes pessoais deste personagem",
+    ["  /glu memory        - print current addon memory usage"] = "  /glu memory        - mostrar o uso atual de memória do addon",
+    ["  /glu debugreport   - open a copyable report of recent addon errors"] = "  /glu debugreport   - abrir um relatório copiável dos erros recentes do addon",
+    ["  /glu perf reset    - clear performance counters"] = "  /glu perf reset    - zerar os contadores de desempenho",
+    ["  /glu combat        - toggle waiting for combat to end before showing"] = "  /glu combat        - ativar ou desativar a espera pelo fim do combate antes de mostrar a janela",
+    ["Duration set to %ds."] = "Duração definida para %ds.",
+    ["Current duration is %ds. Use /glu duration <seconds>."] = "Duração atual: %ds. Use /glu duration <seconds>.",
+    ["Mode set to %s (currently resolves to \"%s\")."] = "Modo definido para %s (detectado atualmente: \"%s\").",
+    ["Current mode is \"%s\" (resolves to \"%s\"). Use /glu mode <retail|forever|auto>."] = "Modo atual: \"%s\" (detectado: \"%s\"). Use /glu mode <retail|forever|auto>.",
+    ["Cleared all scanned trainer data. Visit a trainer again to re-scan it."] = "Todos os dados coletados dos instrutores foram apagados. Visite um instrutor para coletá-los novamente.",
+    ["Commands:"] = "Comandos:",
+} end)

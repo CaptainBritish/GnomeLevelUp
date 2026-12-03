@@ -353,7 +353,7 @@ local ranges = {
     portraitModelY = { -5, 5 }, portraitModelZ = { -5, 5 }, portraitModelScale = { 25, 300 },
     portraitModelMaskSize = { 25, 300 },
     portraitModelViewportSize = { 25, 300 },
-    scale = { 0.5, 2 }, horizontalScale = { 0.5, 2 }, duration = { 1, 60 }, soundVolume = { 0, 1 }, bgOpacity = { 0, 1 }, backgroundHueOpacity = { 0, 1 },
+    scale = { 0.5, 2 }, horizontalScale = { 0.5, 2 }, duration = { 1, 60 }, soundVolume = { 0, 1 }, effectSoundVolume = { 0, 1 }, revealSoundVolume = { 0, 1 }, bgOpacity = { 0, 1 }, backgroundHueOpacity = { 0, 1 },
     abilityCostSize = { 8, 20 }, horizontalAbilityCostSize = { 8, 20 },
     statTextScale = { .5, 2 }, headingTextScale = { .5, 2 }, timeTextScale = { .5, 2 },
     animSpeedMultiplier = { 0.25, 3 }, playerPortraitScale = { 0.1, 5 },

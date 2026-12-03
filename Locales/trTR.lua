@@ -768,3 +768,55 @@ RegisterLocaleBuilder("trTR", function() return {
 } end)
 
 RegisterLocaleBuilder("trTR", function() return { ["Unrevealed ability"] = "Açılmamış yetenek" } end)
+
+RegisterLocaleBuilder("trTR", function() return {
+    ["Effect volume"] = "Efekt ses düzeyi",
+    ["Reveal volume"] = "Açılma ses düzeyi",
+    ["Adjust GLU's built-in effects. Custom files and theme sounds use their own volume."] = "GLU'nun yerleşik efektlerinin ses düzeyini ayarlar. Özel dosyalar ve tema sesleri kendi ses düzeylerini kullanır.",
+    ["Adjust GLU's built-in ability reveal sounds. Custom files and theme sounds use their own volume."] = "GLU'nun yerleşik yetenek açılma seslerinin düzeyini ayarlar. Özel dosyalar ve tema sesleri kendi ses düzeylerini kullanır.",
+} end)
+
+RegisterLocaleBuilder("trTR", function() return {
+    ["Gentler effects"] = "Daha yumuşak efektler",
+    ["Screenshot personal bests"] = "Kişisel rekorların ekran görüntüsünü al",
+    ["Screenshot guild records"] = "Lonca rekorlarının ekran görüntüsünü al",
+    ["Soften bright flashes and reduce sparkles while keeping movement and ability reveals. Your individual effect settings are preserved."] = "Hareketi ve yetenek açılmalarını korurken parlak ışıkları yumuşatır ve parıltıları azaltır. Ayrı efekt ayarlarınız korunur.",
+    ["Capture a screenshot when you beat a personal level time or full-run record. Previews and replays are excluded."] = "Bir seviye veya tüm ilerleyiş için kişisel zaman rekorunuzu kırdığınızda ekran görüntüsü alır. Önizlemeler ve tekrarlar hariçtir.",
+    ["Capture a screenshot when you set a guild level time or full-run record. Previews and replays are excluded."] = "Bir seviye veya tüm ilerleyiş için lonca zaman rekoru kırdığınızda ekran görüntüsü alır. Önizlemeler ve tekrarlar hariçtir.",
+} end)
+
+RegisterLocaleBuilder("trTR", function() return {
+    ["  /glu test [level] - preview a level-up, with milestone or max-level effects when applicable"] = "  /glu test [level] - uygun olduğunda dönüm noktası veya en yüksek seviye efektleriyle seviye atlamayı önizle",
+    ["  /glu test count <1-30> - preview a chosen number of sample abilities"] = "  /glu test count <1-30> - seçilen sayıda örnek yeteneği önizle",
+    ["  /glu test <max level> <personal|guild|both> [level|all] - preview full-run/final-level records (debug mode)"] = "  /glu test <max level> <personal|guild|both> [level|all] - tüm ilerleyiş ve son seviye rekorlarını önizle (hata ayıklama modu)",
+    ["  /glu testlevels <from> <to> [1-30] - preview combined level gains (debug mode)"] = "  /glu testlevels <from> <to> [1-30] - birlikte kazanılan birden fazla seviyeyi önizle (hata ayıklama modu)",
+    ["  /glu options       - open the settings page (also under Options > AddOns)"] = "  /glu options       - ayarlar sayfasını aç (Seçenekler > AddOns altında da bulunur)",
+    ["  /glu sound         - toggle the level-up sound"] = "  /glu sound         - seviye atlama sesini aç veya kapat",
+    ["  /glu duration N    - set how long the screen stays up (seconds)"] = "  /glu duration N    - pencerenin kaç saniye gösterileceğini ayarla",
+    ["  /glu mode <x>      - use retail/forever training data, or auto-detect"] = "  /glu mode <x>      - Retail/Forever eğitmen verilerini veya otomatik algılamayı kullan",
+    ["  /glu scan          - toggle auto-saving trainer data when you visit a trainer"] = "  /glu scan          - eğitmen ziyaretlerinde verileri otomatik kaydetmeyi aç veya kapat",
+    ["  /glu scanprof      - toggle including profession trainers in that scan"] = "  /glu scanprof      - bu taramaya meslek eğitmenlerini dahil et veya hariç tut",
+    ["  /glu trainerreport - export observed trainer catalogue changes"] = "  /glu trainerreport - gözlemlenen eğitmen kataloğu değişikliklerini dışa aktar",
+    ["  /glu trainerreport clear - clear saved change reports"] = "  /glu trainerreport clear - kaydedilmiş değişiklik raporlarını temizle",
+    ["  /glu cleartraining - wipe all scanned trainer data (fixes old bad/duplicate entries)"] = "  /glu cleartraining - yanlış veya yinelenen kayıtlar dahil taranmış tüm eğitmen verilerini sil",
+    ["  /glu debug [on|off] - enable or disable debug commands (off by default)"] = "  /glu debug [on|off] - hata ayıklama komutlarını aç veya kapat (varsayılan olarak kapalıdır)",
+    ["  /glu dumptraining - print cached skills and learned status"] = "  /glu dumptraining - önbellekteki yetenekleri ve öğrenilme durumlarını yazdır",
+    ["  /glu dumpskills    - print Skills-tab, equipped, and trainable weapon data"] = "  /glu dumpskills    - Beceriler sekmesi, kuşanılan ve öğrenilebilir silah verilerini yazdır",
+    ["  /glu testtrainer   - print the current unlearned skill list"] = "  /glu testtrainer   - mevcut öğrenilmemiş yetenek listesini yazdır",
+    ["  /glu debugtime <new|slower|best|guild> - preview personal or guild time records (debug mode)"] = "  /glu debugtime <new|slower|best|guild> - kişisel veya lonca süre rekorlarını önizle (hata ayıklama modu)",
+    ["  /glu debugportrait <info|delay|fail|unmasked|cat|bear|moonkin|travel|aquatic|tree> [nightelf|skyborne|tauren] - test 3D portraits and Druid forms (debug mode)"] = "  /glu debugportrait <info|delay|fail|unmasked|cat|bear|moonkin|travel|aquatic|tree> [nightelf|skyborne|tauren] - 3B portreleri ve Druid biçimlerini test et (hata ayıklama modu)",
+    ["  /glu debugstats <old> <new> | reset - exact Strength totals, randomized remaining stats (debug mode)"] = "  /glu debugstats <old> <new> | reset - kesin Güç toplamlarını ve rastgele diğer istatistikleri göster (hata ayıklama modu)",
+    ["  /glu debugmilestone <1-1000> | reset - save a custom milestone interval (active in debug mode)"] = "  /glu debugmilestone <1-1000> | reset - hata ayıklama modunda etkin olan özel dönüm noktası aralığını kaydet",
+    ["  /glu debugweather <0-4> <0-1> - preview rain (1), snow (2), sandstorm (3), or no effect (0 and 4) in debug mode"] = "  /glu debugweather <0-4> <0-1> - hata ayıklama modunda yağmur (1), kar (2), kum fırtınası (3) veya efektsiz görünümü (0 ve 4) önizle",
+    ["  /glu resettimers - clear this character's recorded level timers and best times"] = "  /glu resettimers - bu karakterin kaydedilmiş seviye sürelerini ve kişisel rekorlarını temizle",
+    ["  /glu memory        - print current addon memory usage"] = "  /glu memory        - eklentinin mevcut bellek kullanımını yazdır",
+    ["  /glu debugreport   - open a copyable report of recent addon errors"] = "  /glu debugreport   - son eklenti hatalarının kopyalanabilir raporunu aç",
+    ["  /glu perf reset    - clear performance counters"] = "  /glu perf reset    - performans sayaçlarını sıfırla",
+    ["  /glu combat        - toggle waiting for combat to end before showing"] = "  /glu combat        - göstermeden önce savaşın bitmesini beklemeyi aç veya kapat",
+    ["Duration set to %ds."] = "Süre %ds olarak ayarlandı.",
+    ["Current duration is %ds. Use /glu duration <seconds>."] = "Mevcut süre %ds. /glu duration <seconds> komutunu kullanın.",
+    ["Mode set to %s (currently resolves to \"%s\")."] = "Mod %s olarak ayarlandı (şu anda algılanan: \"%s\").",
+    ["Current mode is \"%s\" (resolves to \"%s\"). Use /glu mode <retail|forever|auto>."] = "Mevcut mod \"%s\" (algılanan: \"%s\"). /glu mode <retail|forever|auto> komutunu kullanın.",
+    ["Cleared all scanned trainer data. Visit a trainer again to re-scan it."] = "Taranmış tüm eğitmen verileri temizlendi. Yeniden taramak için bir eğitmeni ziyaret edin.",
+    ["Commands:"] = "Komutlar:",
+} end)

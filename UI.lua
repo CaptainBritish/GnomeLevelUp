@@ -283,10 +283,14 @@ do
     local glyphText = button:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     glyphText:SetPoint("CENTER", glyph, "CENTER")
     glyphText:Hide()
-    local glyphStyle
+    local glyphStyle, glyphFontSize
     local fallbackGlyphs = { xbox = "Y", playstation = "△", nintendo = "X" }
     function render.RefreshPinGlyph(style)
-        glyphText:SetFont(DEFAULT_FONT_PATH, ns.GetThemeFontSize("pinGlyph", 12), "")
+        local size = ns.GetThemeFontSize("pinGlyph", 12)
+        if glyphFontSize ~= size then
+            glyphFontSize = size
+            glyphText:SetFont(DEFAULT_FONT_PATH, size, "")
+        end
         if glyphStyle == style then return end
         glyphStyle = style
         local hint = fallbackGlyphs[style]
@@ -416,6 +420,7 @@ local function ControllerLabelStyle()
     return "xbox"
 end
 
+local closeLabelStyle, closeLabelFontSize
 local function RefreshCloseButtonLabel()
     frame.gluControllerActive = IsControllerUIActive()
     local style = frame.gluControllerActive and ControllerLabelStyle() or "none"
@@ -423,9 +428,12 @@ local function RefreshCloseButtonLabel()
     if render.RefreshSkillRevealGlyph then
         render.RefreshSkillRevealGlyph(style, closeButton.gluGamePadEnabled == true and frame.gluControllerActive)
     end
+    local size = ns.GetThemeFontSize("closeButton", 12)
+    if closeLabelStyle == style and closeLabelFontSize == size then return end
+    closeLabelStyle, closeLabelFontSize = style, size
     if style == "none" then
         closeIcon:Hide()
-        closeText:SetFont(DEFAULT_FONT_PATH, ns.GetThemeFontSize("closeButton", 12), "")
+        closeText:SetFont(DEFAULT_FONT_PATH, size, "")
         closeText:SetText("X")
         closeText:Show()
         return
@@ -440,7 +448,7 @@ local function RefreshCloseButtonLabel()
         -- The text fallback keeps controller mode usable on clients that have
         -- the gamepad API but do not expose the new atlas regions to addons.
         closeIcon:Hide()
-        closeText:SetFont(DEFAULT_FONT_PATH, ns.GetThemeFontSize("closeButton", 12), "")
+        closeText:SetFont(DEFAULT_FONT_PATH, size, "")
         closeText:SetText(style == "nintendo" and "A" or "B")
         closeText:Show()
     end
@@ -2577,7 +2585,7 @@ function render.GetAbilityIcon(index, row, pool)
     btn:SetScript("OnEnter", function(self)
         if frame.closingInputSuppressed then return end
         if render.IsSkillConcealed(self) then return end
-        if render.AbilityTooltipDelayed(self) then return end
+        if render.AbilityTooltipDelayed(self) then render.WaitForAbilityTooltip(self);return end
         render.HideAbilityTooltips()
         local compare = self.previousRankSpellID and self.spellID and GameTooltip.SetSpellByID
             and ns.GetCurrentFlavor() == "forever"
@@ -2605,8 +2613,12 @@ function render.GetAbilityIcon(index, row, pool)
         GameTooltip:Show()
         if compare then render.ShowPreviousRank(self) end
     end)
-    btn:SetScript("OnLeave", render.HideAbilityTooltips)
-    btn:HookScript("OnHide", render.HideAbilityTooltips)
+    local function LeaveAbility(self)
+        render.CancelAbilityTooltip(self)
+        render.HideAbilityTooltips(self)
+    end
+    btn:SetScript("OnLeave", LeaveAbility)
+    btn:HookScript("OnHide", LeaveAbility)
     btn:Hide()
 
     pool[index] = btn
@@ -2762,7 +2774,7 @@ ns.InstallPopupStatMetrics(render, content, GetStatLine, MeasureStatText, GainCo
 
 local function StatGainColor(flash, data)
     local color = data and data.new < data.old and {1, .2, .2} or ColorOf("statNew")
-    flash = flash or 0
+    flash = (flash or 0) * ns.GetEffectIntensity()
     -- Blend a white highlight over the normal gain colour, independent of tint.
     return color[1] + (1 - color[1]) * flash, color[2] + (1 - color[2]) * flash, color[3] + (1 - color[3]) * flash
 end
@@ -3218,17 +3230,19 @@ function render.RefreshParticleSettings()
         if maxLevel and i == 3 then
             settings.count = math.min(spec.maxCount, math.ceil(count * 3))
         end
+        if db.gentleEffects then settings.count = math.ceil(settings.count / 2) end
+        settings.opacity = settings.opacity * ns.GetEffectIntensity()
     end
     -- The foreground ember pool keeps the user's opacity; only depth motes brighten.
     render.backgroundMoteOpacity = math.min(1, render.particleSettings[3].opacity * (maxLevel and 1.8 or 1))
     render.starburstOpacity = ns.GetParticleValue(ns.EFFECT_OPACITY_SETTINGS[1], "opacity") / 100 * render.milestoneScale * render.milestonePortraitScale
-    render.starburstOpacity = math.min(1, render.starburstOpacity)
+    render.starburstOpacity = math.min(1, render.starburstOpacity) * ns.GetEffectIntensity()
     render.pulseOpacity = ns.GetParticleValue(ns.EFFECT_OPACITY_SETTINGS[2], "opacity") / 100 * render.milestoneScale * render.milestonePortraitScale
-    render.pulseOpacity = math.min(1, render.pulseOpacity)
+    render.pulseOpacity = math.min(1, render.pulseOpacity) * ns.GetEffectIntensity()
     render.edgeOpacity = ns.GetParticleValue(ns.EFFECT_OPACITY_SETTINGS[3], "opacity") / 100 * render.milestoneScale
-    render.edgeOpacity = math.min(1, render.edgeOpacity)
+    render.edgeOpacity = math.min(1, render.edgeOpacity) * ns.GetEffectIntensity()
     render.fireworkSize = ns.GetParticleValue(ns.FIREWORK_SETTINGS, "size") / 100
-    render.fireworkOpacity = ns.GetParticleValue(ns.FIREWORK_SETTINGS, "opacity") / 100
+    render.fireworkOpacity = ns.GetParticleValue(ns.FIREWORK_SETTINGS, "opacity") / 100 * ns.GetEffectIntensity()
 end
 
 local function PositionContainedMote(texture, radius, distance, eased, width, height, centerX, centerY)
@@ -3716,7 +3730,7 @@ function render.UpdateMilestoneAccents()
             render.Size(clip, band, height)
             clip:ClearAllPoints()
             clip:SetPoint("CENTER", content.levelText, "CENTER", x, 0)
-            clip:SetAlpha((i == 2 and 0.85 or 0.70) * math.sin(math.pi * gleam))
+            clip:SetAlpha((i == 2 and 0.85 or 0.70) * math.sin(math.pi * gleam) * ns.GetEffectIntensity())
         end
     end
     active = true -- The recurring text gleam keeps this visible-only driver awake.
@@ -3738,7 +3752,7 @@ function render.UpdateMilestoneAccents()
                 local direction = i <= 3 and -1 or 1
                 render.ParticlePoint(texture, trail.divider, "CENTER", direction * half * position, 0)
                 render.ParticleSize(texture, 22 - tail * 4, 10 - tail * 2)
-                texture:SetAlpha((0.9 - tail * 0.22) * math.sin(math.pi * position))
+                texture:SetAlpha((0.9 - tail * 0.22) * math.sin(math.pi * position) * ns.GetEffectIntensity())
             end
         end
         if enabled and t < 1.12 then active = true end
@@ -3879,7 +3893,7 @@ function render.UpdatePortraitRingSparks(pool, age)
             local scale = contentScale * head.surgeSize
             render.ParticleSize(texture, (16 + 20 * pulse) * scale, 6 * scale)
             texture:SetRotation(angle + branch * .5)
-            texture:SetAlpha(pulse)
+            texture:SetAlpha(pulse * ns.GetEffectIntensity())
         end
     end
     return true
@@ -4002,7 +4016,7 @@ function render.UpdateMaxCelebration()
             local distance = radius * .45 + texture.maxDistance * (2 * t - t * t)
             render.ParticlePoint(texture, content.portraitAnchor, "CENTER", math.cos(angle) * distance, math.sin(angle) * distance)
             local size = (7 + i % 4) * (1 - .5 * t)
-            render.ParticleSize(texture, size, size);texture:SetAlpha(math.sin(math.pi * t) * .9)
+            render.ParticleSize(texture, size, size);texture:SetAlpha(math.sin(math.pi * t) * .9 * ns.GetEffectIntensity())
             active = true
         end
     end
@@ -4084,6 +4098,7 @@ function render.HideDecorationEffects()
 end
 
 function render.TintDecorationImpact(white)
+    white = white * ns.GetEffectIntensity()
     local effects = content.decorationEffects
     if not effects then return end
     local color = ActiveColor("animatedElements")
@@ -4632,6 +4647,7 @@ function ns.RefreshGuildRecordCelebration()
     content.totalRecordComparison = total
     content.finalRecordComparison = final
     ns.RefreshLevelPaceDisplay()
+    render.QueueLevelUpScreenshot(.15)
 end
 
 function ns.ClearLevelPaceComparison()
@@ -4695,7 +4711,7 @@ function render.UpdateMaxBackgroundTint(force)
     if force or render.maxBackgroundFlash ~= strength then
         local _, class = UnitClass("player")
         bg.ShowModernBackgroundFlash(ns.CLASS_COLORS[class] or WHITE_COLOR, db.backgroundColor or BLACK_COLOR,
-            strength, bg.appliedOpacity or db.bgOpacity or .8, .6, not IsHorizontalLayout())
+            strength * ns.GetEffectIntensity(), bg.appliedOpacity or db.bgOpacity or .8, .6, not IsHorizontalLayout())
         render.maxBackgroundTinted, render.maxBackgroundFlash = true, strength
     end
     return true
@@ -4839,7 +4855,7 @@ UpdateVisualEffects = function()
                 local shimmer = decorative and icon:IsShown() and icon.effectVisible ~= false and db.highlightNewAbilities and icon.isNewAbility == true and not render.IsSkillConcealed(icon) and moving
                 render.Shown(icon.newAbilityGlow, shimmer and phase >= 0 and phase < 1 or false)
                 if shimmer and phase >= 0 and phase < 1 then
-                    icon.newAbilityGlow:SetAlpha(math.sin(math.pi * phase) ^ 0.5)
+                    icon.newAbilityGlow:SetAlpha(math.sin(math.pi * phase) ^ 0.5 * ns.GetEffectIntensity())
                 end
                 if shimmer then
                     render.glowActive = true
@@ -5777,15 +5793,41 @@ function ns.HandleLevelUpScreenshotResult(saved, reason, failure)
 end
 
 function render.ShouldCaptureLevelUp()
+    local personal, guild = render.ScreenshotRecordTypes()
     return ns.db.screenshotEveryLevel == true or (ns.db.screenshotMilestones == true
         and ns.IsMilestoneLevel(content.currentReachedLevel, content.levelRangeStart))
+        or ns.db.screenshotPersonalBests == true and personal
+        or ns.db.screenshotGuildRecords == true and guild
+end
+
+function render.ScreenshotRecordTypes()
+    local total = content.isMaxLevel and content.totalRecordComparison
+    local final = content.isMaxLevel and content.finalRecordComparison
+    local seconds, previous = tonumber(content.currentLevelPlayedTime), tonumber(content.previousFastestLevelTime)
+    local personal = not content.levelRangeStart and seconds and previous and seconds >= 1 and previous >= 1 and seconds < previous
+    return personal or total and total.personal == true or final and final.personal == true or false,
+        not content.levelRangeStart and content.guildRecordComparison ~= nil
+            or total and total.guild == true or final and final.guild == true or false
 end
 
 function render.QueueLevelUpScreenshot(delay)
-    if previewState.active or not render.ShouldCaptureLevelUp() then return end
+    if previewState.active or render.screenshotCaptured or not render.ShouldCaptureLevelUp() then return end
+    local record = content.levelTimeRecord
+    if record and record:IsShown() then
+        for index, claim in ipairs(record.claims or {}) do
+            if claim.guild and ns.db.screenshotGuildRecords or not claim.guild and ns.db.screenshotPersonalBests then
+                local start = math.max(entranceTimeline and entranceTimeline.levelTime and entranceTimeline.levelTime.finish or 0,
+                    record.startAge or 0)
+                delay = math.max(delay, start + (.98 + (index - 1) * UI_METRICS.recordLabelCycle) / Speed() - effectAge)
+                break
+            end
+        end
+    end
+    local personal, guild = render.ScreenshotRecordTypes()
     local request = {
         source = "level_up", level = content.currentReachedLevel, fromLevel = content.levelRangeStart,
         milestone = content.isMilestone, maximum = content.isMaxLevel, delay = delay,
+        personalRecord = personal, guildRecord = guild,
     }
     render.screenshotRequest = request
     -- A capture must still run if the visual driver stops after the entrance.
@@ -5796,6 +5838,7 @@ function render.QueueLevelUpScreenshot(delay)
             or not frame:IsShown() or (frame.IsVisible and not frame:IsVisible()) then return end
 
         render.screenshotSavePending = request
+        render.screenshotCaptured = true
         local ok, accepted = xpcall(function() return Screenshot() end, ns.CaptureErrorTrace)
         if not ok or accepted == false then
             ns.HandleLevelUpScreenshotResult(false, ok and "capture_rejected" or "capture_api_failed",
@@ -5914,6 +5957,7 @@ function ns.RefreshMaxLevelPlayedTime()
     content.recordStartAge = effectAge
     render.UpdateLevelTime()
     ns.RefreshPopupLayout()
+    render.QueueLevelUpScreenshot(.15)
 end
 
 local function ShowLevelUpImpl(currentLevel, statChanges, trainerAbilities, unlearnedWeaponSkills, timePlayedThisLevel, warlockPetAbilities, milestone, previousFastest, secondaryStats, cataloguePreview)
@@ -6031,6 +6075,7 @@ function ns.ShowLevelUp(currentLevel, statChanges, trainerAbilities, unlearnedWe
     else frame:StopMovingOrSizing() end
     local wasFormPreview = ns.GetPortraitPreviewTuning() ~= nil
     render.screenshotRequest = nil
+    render.screenshotCaptured = false
     ns.SetClosingClickThrough(false)
     hideToken = hideToken + 1
     render.CancelHideTimer()

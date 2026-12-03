@@ -256,7 +256,7 @@ function ns.InstallPopupWeather(render, content, background, particles, insetFor
                 lightning:SetPoint("BOTTOMRIGHT", background, "BOTTOMRIGHT", -margin, margin)
             end
         end
-        render.Alpha(lightning, .34 * math.min(1, elapsed / .04) * (1 - elapsed / .42) ^ 1.5)
+        render.Alpha(lightning, .34 * math.min(1, elapsed / .04) * (1 - elapsed / .42) ^ 1.5 * ns.GetEffectIntensity())
         render.Shown(lightning, true)
     end
 
@@ -372,7 +372,7 @@ function ns.CreatePopupDecorationUpdater(context)
                     texture:SetRotation(maxLevel and flaring and (flare-.22)*.6 or 0)
                     local alpha = flaring and spark^.45*flicker*(milestone and 1 or .9)
                         or onPath and math.sin(math.pi*t)^.5 or .35
-                    texture:SetAlpha(alpha*(.75^(i-1)))
+                    texture:SetAlpha(alpha*(.75^(i-1))*ns.GetEffectIntensity())
                     local white = flaring and milestone and .8 or .45
                     texture:SetVertexColor(white+(1-white)*color[1],white+(1-white)*color[2],white+(1-white)*color[3])
                 end
@@ -416,7 +416,7 @@ function ns.CreatePopupDecorationUpdater(context)
                 texture:Show();render.ParticleSize(texture,width*1.8,18)
                 render.ParticlePoint(texture,clip,"CENTER",(-.8+1.6*shimmerTime)*width,(-.8+1.6*shimmerTime)*height)
                 texture:SetVertexColor(.6+.4*color[1],.6+.4*color[2],.6+.4*color[3])
-                texture:SetAlpha(.85*math.sin(math.pi*shimmerTime)^.5)
+                texture:SetAlpha(.85*math.sin(math.pi*shimmerTime)^.5*ns.GetEffectIntensity())
                 active = true
             end
         end
@@ -445,7 +445,7 @@ function ns.CreatePopupDecorationUpdater(context)
                         local texture,w,h = icon.revealShine.texture,icon:GetWidth(),icon:GetHeight()
                         texture:Show();render.ParticleSize(texture,w*1.8,16)
                         render.ParticlePoint(texture,icon,"CENTER",(-.8+1.6*t)*w,(-.8+1.6*t)*h)
-                        texture:SetAlpha(.95*math.sin(math.pi*t)^.5)
+                        texture:SetAlpha(.95*math.sin(math.pi*t)^.5*ns.GetEffectIntensity())
                     end
                 end
                 if db.highlightNewAbilities and icon:IsShown() and icon.effectVisible ~= false and icon.isNewAbility == true
@@ -480,7 +480,7 @@ function ns.CreatePopupDecorationUpdater(context)
                     local t,angle = age/(.65/speed),(i-1)*math.pi*2/3
                     local distance=6+28*(1-(1-t)^2)
                     render.ParticlePoint(texture,row.gainCounter,"RIGHT",math.cos(angle)*distance,math.sin(angle)*distance)
-                    render.ParticleSize(texture,15-i*2,15-i*2);texture:SetAlpha(math.sin(math.pi*t)^.5*(1-.45*t))
+                    render.ParticleSize(texture,15-i*2,15-i*2);texture:SetAlpha(math.sin(math.pi*t)^.5*(1-.45*t)*ns.GetEffectIntensity())
                 end
             end end
             if enabled and row:IsShown() and row.countFinishAt and age<.65/speed then pending=true end

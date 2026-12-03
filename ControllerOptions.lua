@@ -495,6 +495,8 @@ local function BuildEntries(key)
     elseif key == "mode" then
         local options = {
             Toggle("Screenshot milestones", "screenshotMilestones"),
+            Toggle(nil, "screenshotPersonalBests"),
+            Toggle(nil, "screenshotGuildRecords"),
             Toggle("Screenshot every level", "screenshotEveryLevel"),
             { label = "Enable addon", get = function() return ns.db.enabled ~= false and "On" or "Off" end,
                 activate = function() ns.SetAddonEnabled(not (ns.db.enabled ~= false)) end },
@@ -584,12 +586,29 @@ local function BuildEntries(key)
         }
         table.insert(options, 3, Toggle(nil, "useThemeSounds"))
         table.insert(options, 4, Toggle(nil, "useGLUSounds"))
+        for index, spec in ipairs(ns.ANIMATION_VOLUME_SETTINGS) do
+            if not spec.isVisible or spec.isVisible() then
+                table.insert(options, 7 + index, {
+                    label = spec.label, isAvailable = ns.CanAdjustAnimationSoundVolume,
+                    get = function()
+                        return ns.CanAdjustAnimationSoundVolume() and string.format("%.0f%%", ns.GetAnimationSoundVolume(spec.cue) * 100)
+                            or ns.L("Uses game volume")
+                    end,
+                    activate = function(direction)
+                        if not ns.CanAdjustAnimationSoundVolume() then return end
+                        ns.SetAnimationSoundVolume(spec.cue, ns.GetAnimationSoundVolume(spec.cue) + direction * .05)
+                        ns.PlayAnimationSound(spec.cue)
+                    end,
+                })
+            end
+        end
         return options
     elseif key == "animation" then
         local classic = Toggle("Classic Mode", "reducedMotion")
         classic.bottomGap = 12
         local entries = {
             classic,
+            Toggle(nil, "gentleEffects"),
             Toggle("Milestone Animations", "milestoneAnimations", function() ns.RefreshVisualEffects() end),
             Toggle("Max Level Celebration", "maxLevelCelebration", function() ns.RefreshMaxLevelCelebration() end),
             Toggle("Portrait pulse and starburst", "portraitAnimation", function() ns.RefreshVisualEffects() end),

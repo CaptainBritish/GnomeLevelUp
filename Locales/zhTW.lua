@@ -771,3 +771,55 @@ RegisterLocaleBuilder("zhTW", function() return {
 } end)
 
 RegisterLocaleBuilder("zhTW", function() return { ["Unrevealed ability"] = "未揭曉的技能" } end)
+
+RegisterLocaleBuilder("zhTW", function() return {
+    ["Effect volume"] = "特效音量",
+    ["Reveal volume"] = "揭曉音量",
+    ["Adjust GLU's built-in effects. Custom files and theme sounds use their own volume."] = "調整GLU內建特效的音量。自訂檔案和主題音效使用各自的音量。",
+    ["Adjust GLU's built-in ability reveal sounds. Custom files and theme sounds use their own volume."] = "調整GLU內建技能揭曉音效的音量。自訂檔案和主題音效使用各自的音量。",
+} end)
+
+RegisterLocaleBuilder("zhTW", function() return {
+    ["Gentler effects"] = "柔和特效",
+    ["Screenshot personal bests"] = "截圖個人最佳紀錄",
+    ["Screenshot guild records"] = "截圖公會紀錄",
+    ["Soften bright flashes and reduce sparkles while keeping movement and ability reveals. Your individual effect settings are preserved."] = "減弱強光閃爍並減少火花，保留移動動畫和技能揭曉效果。各項特效設定將保持不變。",
+    ["Capture a screenshot when you beat a personal level time or full-run record. Previews and replays are excluded."] = "打破個人升級用時或全程用時紀錄時截圖。不包括預覽和重播。",
+    ["Capture a screenshot when you set a guild level time or full-run record. Previews and replays are excluded."] = "創造公會升級用時或全程用時紀錄時截圖。不包括預覽和重播。",
+} end)
+
+RegisterLocaleBuilder("zhTW", function() return {
+    ["  /glu test [level] - preview a level-up, with milestone or max-level effects when applicable"] = "  /glu test [level] - 預覽升級介面，適用時顯示里程碑或滿級特效",
+    ["  /glu test count <1-30> - preview a chosen number of sample abilities"] = "  /glu test count <1-30> - 預覽指定數量的範例技能",
+    ["  /glu test <max level> <personal|guild|both> [level|all] - preview full-run/final-level records (debug mode)"] = "  /glu test <max level> <personal|guild|both> [level|all] - 預覽全程及最後一級紀錄（偵錯模式）",
+    ["  /glu testlevels <from> <to> [1-30] - preview combined level gains (debug mode)"] = "  /glu testlevels <from> <to> [1-30] - 預覽一次獲得多級的介面（偵錯模式）",
+    ["  /glu options       - open the settings page (also under Options > AddOns)"] = "  /glu options       - 開啟設定頁面（亦可透過選項 > AddOns 開啟）",
+    ["  /glu sound         - toggle the level-up sound"] = "  /glu sound         - 切換升級音效開關",
+    ["  /glu duration N    - set how long the screen stays up (seconds)"] = "  /glu duration N    - 設定介面顯示時間，單位為秒",
+    ["  /glu mode <x>      - use retail/forever training data, or auto-detect"] = "  /glu mode <x>      - 使用Retail/Forever訓練資料或自動偵測",
+    ["  /glu scan          - toggle auto-saving trainer data when you visit a trainer"] = "  /glu scan          - 切換拜訪訓練師時自動儲存資料的開關",
+    ["  /glu scanprof      - toggle including profession trainers in that scan"] = "  /glu scanprof      - 切換是否在此次收集中包含專業訓練師",
+    ["  /glu trainerreport - export observed trainer catalogue changes"] = "  /glu trainerreport - 匯出觀察到的訓練師目錄變化",
+    ["  /glu trainerreport clear - clear saved change reports"] = "  /glu trainerreport clear - 清除已儲存的變化報告",
+    ["  /glu cleartraining - wipe all scanned trainer data (fixes old bad/duplicate entries)"] = "  /glu cleartraining - 清除全部已收集的訓練師資料，包括錯誤或重複項目",
+    ["  /glu debug [on|off] - enable or disable debug commands (off by default)"] = "  /glu debug [on|off] - 啟用或停用偵錯指令（預設停用）",
+    ["  /glu dumptraining - print cached skills and learned status"] = "  /glu dumptraining - 輸出快取技能及其學習狀態",
+    ["  /glu dumpskills    - print Skills-tab, equipped, and trainable weapon data"] = "  /glu dumpskills    - 輸出技能頁、已裝備武器和可學習武器資料",
+    ["  /glu testtrainer   - print the current unlearned skill list"] = "  /glu testtrainer   - 輸出目前未學技能清單",
+    ["  /glu debugtime <new|slower|best|guild> - preview personal or guild time records (debug mode)"] = "  /glu debugtime <new|slower|best|guild> - 預覽個人或公會時間紀錄（偵錯模式）",
+    ["  /glu debugportrait <info|delay|fail|unmasked|cat|bear|moonkin|travel|aquatic|tree> [nightelf|skyborne|tauren] - test 3D portraits and Druid forms (debug mode)"] = "  /glu debugportrait <info|delay|fail|unmasked|cat|bear|moonkin|travel|aquatic|tree> [nightelf|skyborne|tauren] - 測試3D頭像和德魯伊形態（偵錯模式）",
+    ["  /glu debugstats <old> <new> | reset - exact Strength totals, randomized remaining stats (debug mode)"] = "  /glu debugstats <old> <new> | reset - 顯示精確力量數值和隨機其餘屬性（偵錯模式）",
+    ["  /glu debugmilestone <1-1000> | reset - save a custom milestone interval (active in debug mode)"] = "  /glu debugmilestone <1-1000> | reset - 儲存自訂里程碑間隔，在偵錯模式下生效",
+    ["  /glu debugweather <0-4> <0-1> - preview rain (1), snow (2), sandstorm (3), or no effect (0 and 4) in debug mode"] = "  /glu debugweather <0-4> <0-1> - 在偵錯模式下預覽雨（1）、雪（2）、沙塵暴（3）或無效果（0和4）",
+    ["  /glu resettimers - clear this character's recorded level timers and best times"] = "  /glu resettimers - 清除該角色已儲存的升級用時和個人最佳紀錄",
+    ["  /glu memory        - print current addon memory usage"] = "  /glu memory        - 輸出插件目前記憶體用量",
+    ["  /glu debugreport   - open a copyable report of recent addon errors"] = "  /glu debugreport   - 開啟可複製的近期插件錯誤報告",
+    ["  /glu perf reset    - clear performance counters"] = "  /glu perf reset    - 重設效能計數器",
+    ["  /glu combat        - toggle waiting for combat to end before showing"] = "  /glu combat        - 切換是否等待戰鬥結束後再顯示介面",
+    ["Duration set to %ds."] = "顯示時間已設為%ds。",
+    ["Current duration is %ds. Use /glu duration <seconds>."] = "目前顯示時間為%ds。請使用 /glu duration <seconds>。",
+    ["Mode set to %s (currently resolves to \"%s\")."] = "模式已設為%s（目前識別為「%s」）。",
+    ["Current mode is \"%s\" (resolves to \"%s\"). Use /glu mode <retail|forever|auto>."] = "目前模式為「%s」（識別為「%s」）。請使用 /glu mode <retail|forever|auto>。",
+    ["Cleared all scanned trainer data. Visit a trainer again to re-scan it."] = "已清除全部收集的訓練師資料。請再次拜訪訓練師以重新收集。",
+    ["Commands:"] = "指令：",
+} end)

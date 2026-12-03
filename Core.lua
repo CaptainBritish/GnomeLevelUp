@@ -28,6 +28,8 @@ local defaults = {
     levelUpSoundCustomized = false,
     soundChannel = "Master",  -- "Master" | "SFX" | "Music" | "Ambience" | "Dialog"
     soundVolume = 1.0,         -- per-addon volume override where the client API supports it
+    effectSoundVolume = .3,
+    revealSoundVolume = .4,
     customSoundFile = nil,    -- e.g. "Interface\\AddOns\\GnomeLevelUp\\Sounds\\MyJingle.ogg"
     customSoundChoice = nil,
     forceFlavor = "auto", -- "auto" | "retail" | "forever"
@@ -83,12 +85,15 @@ local defaults = {
     portraitRingColor = { 1.00, 1.00, 1.00 },
     animSpeedMultiplier = 1.0,  -- higher = faster animations
     reducedMotion = false,       -- Classic Mode: suppress decorative flair, retain structural transitions
+    gentleEffects = false,
     backgroundAnimations = true,
     milestoneAnimations = true,
     milestoneInterval = 10,
     maxLevelCelebration = true,
     screenshotMilestones = false,
     screenshotEveryLevel = false,
+    screenshotPersonalBests = false,
+    screenshotGuildRecords = false,
     portraitRingGlint = true,
 
     portraitAnimation = true,
@@ -212,14 +217,14 @@ ns.defaults = defaults
 -- Debug file IDs override these cue defaults; sound kits support per-effect volume.
 ns.ANIMATION_SOUND_SETTINGS = {
     { cue="portraitImpact", label="Portrait impact sound" },
-    { cue="starburst", label="Starburst sound", soundKits={43936}, volume=.3 },
+    { cue="starburst", label="Starburst sound", soundKits={43936} },
     { cue="statGlint", label="Stat glint sound", key="animationSound_statImpact" },
     { cue="idleMotes", label="Idle motes sound" },
     { cue="fireworks", label="Fireworks sound", key="animationSound_maxFireworks" },
-    { cue="fadeIn", label="Fade-in sound", soundKits={38326}, volume=.3 },
-    { cue="fadeOut", label="Fade-out sound", key="animationSound_closing", soundKits={39517}, volume=.3 },
-    { cue="revealNewSkill", label="Reveal new skill sound", soundKits={44321,44322,72548}, volume=.4 },
-    { cue="revealNewRank", label="Reveal new rank sound", soundKits={167127}, volume=.4 },
+    { cue="fadeIn", label="Fade-in sound", soundKits={38326} },
+    { cue="fadeOut", label="Fade-out sound", key="animationSound_closing", soundKits={39517} },
+    { cue="revealNewSkill", label="Reveal new skill sound", soundKits={44321,44322,72548} },
+    { cue="revealNewRank", label="Reveal new rank sound", soundKits={167127} },
 }
 local animationSoundKeys, animationSoundDefaults = {}, {}
 for _, spec in ipairs(ns.ANIMATION_SOUND_SETTINGS) do
@@ -494,6 +499,10 @@ SharedToggle("screenshotEveryLevel", "Screenshot every level", function(enabled)
     if enabled then ns.db.screenshotMilestones = false end
     if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
 end)
+SharedToggle("screenshotPersonalBests", "Screenshot personal bests", nil,
+    "Capture a screenshot when you beat a personal level time or full-run record. Previews and replays are excluded.")
+SharedToggle("screenshotGuildRecords", "Screenshot guild records", nil,
+    "Capture a screenshot when you set a guild level time or full-run record. Previews and replays are excluded.")
 local function RefreshBackgroundMotes()
     ns.RefreshVisualEffects()
     if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
@@ -513,6 +522,12 @@ SharedToggle("compactMode", "Compact Layout", function() ns.RefreshPopupLayout()
     "Use a smaller vertical popup with less empty space.", function() return not ns.db.horizontalMode end)
 SharedToggle("reducedMotion", "Classic Mode", function() ns.RefreshVisualEffects() end,
     "No decorative animations, similar to earlier GLU releases.")
+SharedToggle("gentleEffects", "Gentler effects", function() ns.RefreshVisualEffects() end,
+    "Soften bright flashes and reduce sparkles while keeping movement and ability reveals. Your individual effect settings are preserved.",
+    function() return not ns.db.reducedMotion end)
+function ns.GetEffectIntensity()
+    return ns.db and ns.db.gentleEffects == true and .35 or 1
+end
 SharedToggle("showLevelTime", "Show time played this level", function(value)
     if value then ns.RequestLevelPlayedTime() end
     ns.RefreshLevelPaceDisplay()
@@ -549,11 +564,13 @@ end, "Replace primary stats with secondary stats during the popup.")
 SharedToggle("useThemeSounds", "Use Theme Sounds", function(value)
     if not value then ns.StopAnimationSounds() end
     if ns.levelUpFrame and ns.levelUpFrame:IsShown() then ns.RefreshVisualEffects() end
+    if ns.RefreshSoundOptions then ns.RefreshSoundOptions() end
 end, "Play the theme's animation sounds without changing your level-up sound.",
     function() return ns.GetEffectiveBackgroundMode() == "CUSTOM" and ns.IsThemePackKey(ns.db.backgroundTheme) end)
 SharedToggle("useGLUSounds", "Use GLU Sounds", function(value)
     if not value then ns.StopAnimationSounds() end
     if ns.levelUpFrame and ns.levelUpFrame:IsShown() then ns.RefreshVisualEffects() end
+    if ns.RefreshSoundOptions then ns.RefreshSoundOptions() end
 end, "Play GLU's animation sounds without changing your level-up sound.")
 SharedToggle("classColourPortraitBackground", "Class-coloured portrait background", function()
     ns.RefreshPortraitRing()
@@ -691,12 +708,12 @@ ns.RESETTABLE_SETTING_KEYS = {
     "portraitModelRotation", "portraitModelX", "portraitModelY", "portraitModelZ", "portraitModelScale", "portraitModelMaskSize", "portraitModelViewportSize", "portraitMaskDefaultsVersion", "druidForms2D",
     "starburstOpacity", "portraitPulseOpacity", "frameEdgeGlowOpacity", "fireworkSize", "fireworkOpacity", "frameInset",
     "particlePortraitCount", "particlePortraitSize", "particlePortraitOpacity", "particleStarburstCount", "particleStarburstSize", "particleStarburstOpacity", "particleEmberCount", "particleEmberSize", "particleEmberOpacity", "particleSparkleCount", "particleSparkleSize", "particleSparkleOpacity",
-    "milestoneAnimations", "milestoneInterval", "screenshotMilestones", "screenshotEveryLevel",
+    "milestoneAnimations", "milestoneInterval", "screenshotMilestones", "screenshotEveryLevel", "screenshotPersonalBests", "screenshotGuildRecords", "gentleEffects",
     "backgroundAnimations", "portraitSparks", "backgroundEmbers", "weatherMotes", "frameEdgeGlow",
     "portraitAnimation", "highlightNewAbilities", "emphasizeStatGains",
     "portraitRingSettle", "dividerReveal",
     "playSound", "useThemeSounds", "useGLUSounds", "muteNativeDing", "soundChoice", "useThemeLevelUpSound", "levelUpSoundCustomized",
-    "soundChannel", "soundVolume", "customSoundFile", "customSoundChoice",
+    "soundChannel", "soundVolume", "effectSoundVolume", "revealSoundVolume", "customSoundFile", "customSoundChoice",
     "enabled", "duration", "scale", "horizontalScale", "autoScanTrainers", "monitorTrainerChanges", "scanProfessionTrainers", "showWeaponSkills", "showTrainerCosts", "showTrainerCostsInTooltips", "showOnlyCurrentLevelSkills", "showOnlyNewSkills", "showWarlockPetSkills", "showHunterPetSkills", "filterWarlockPetByActivePet", "showAllWarlockGrimoires", "useHorizontalAbilityScroll", "compactMode", "horizontalMode", "showLevelTime", "ignoreMouseoverDelay", "ignoreMouseoverDelayUserSet", "clickThrough", "hideBlizzardLevelUp",
     "bgOpacity", "backgroundHueOpacity", "backgroundColor", "frameColor", "portraitRingColor", "animSpeedMultiplier", "reducedMotion", "statSlideDirection", "equalStatWidths", "abbreviateStatNames", "customFontPath", "statTextScale", "headingTextScale", "timeTextScale",
     "showNewAbilities", "showSavedBeastTraining", "showLatestTrainingRanks", "waitForCombatEnd", "forceFlavor", "frameStrata", "printInstructions",
@@ -1410,14 +1427,18 @@ local function GetThemeSound(cue)
     if sound and (sound.soundKit or SharedSound(sound.media)) then return sound end
 end
 
-local function PlayThemeSound(sound, channel)
-    if sound.volume == 0 then return false end
-    if not sound.soundKit then return PlaySoundFile(SharedSound(sound.media), channel) end
+local function PlaySoundReference(reference, channel, volume, soundKit)
+    if volume == 0 then return false end
+    if not soundKit then return PlaySoundFile(reference, channel) end
     if C_Sound and C_Sound.PlaySound then
-        local ok, success, handle = pcall(C_Sound.PlaySound, sound.soundKit, channel, false, false, nil, sound.volume)
+        local ok, success, handle = pcall(C_Sound.PlaySound, reference, channel, false, false, nil, volume)
         if ok and success ~= nil then return success, handle end
     end
-    if type(PlaySound) == "function" then return PlaySound(sound.soundKit, channel, false) end
+    if type(PlaySound) == "function" then return PlaySound(reference, channel, false) end
+end
+
+local function PlayThemeSound(sound, channel)
+    return PlaySoundReference(sound.soundKit or SharedSound(sound.media), channel, sound.volume, sound.soundKit ~= nil)
 end
 
 function ns.GetLevelUpSoundChoice()
@@ -2014,12 +2035,15 @@ local function SoundVolume()
 end
 
 function ns.CanAdjustSoundVolume()
-    if ns.UsesNativeLevelUpSound() or ns.GetCurrentFlavor() ~= "retail"
+    if ns.UsesNativeLevelUpSound()
         or not C_Sound or type(C_Sound.PlaySound) ~= "function" then return false end
     if ns.db.customSoundFile and ns.db.customSoundFile ~= "" then return false end
     local selected = ns.GetLevelUpSoundChoice()
     for _, choice in ipairs(ns.SOUND_CHOICES) do
-        if choice.value == selected then return choice.id ~= nil end
+        if choice.value == selected then
+            return choice.id ~= nil and not choice.fileID
+                and not (choice.retailFileID and ns.GetCurrentFlavor() == "retail")
+        end
     end
     return false
 end
@@ -2027,25 +2051,12 @@ end
 function ns.SoundSelectionChanged()
     ns.StopPreviewSound()
     ns.ApplyAddonState(false)
-    ns.RefreshOptionsPanel()
+    if ns.RefreshSoundOptions then ns.RefreshSoundOptions() end
 end
 
 local function SoundFileID(choice)
     if choice.retailFileID and ns.GetCurrentFlavor() == "retail" then return choice.retailFileID end
     return choice.fileID
-end
-
-local function PlaySoundKitWithVolume(soundKitID, channel)
-    local volume = SoundVolume()
-    -- volumeOverride was added to C_Sound.PlaySound after the older client
-    -- API. Probe it safely and fall back to the legacy function when absent.
-    if ns.CanAdjustSoundVolume() then
-        local ok, success, handle = pcall(C_Sound.PlaySound, soundKitID, channel, false, false, nil, volume)
-        if ok and success ~= nil then return success, handle end
-    end
-    if type(PlaySound) == "function" then
-        return PlaySound(soundKitID, channel)
-    end
 end
 
 local previewSoundHandle, nativePreviewSoundHandle
@@ -2059,7 +2070,7 @@ end
 
 local function PlayNativePreviewSound()
     ns.SetGnomeLevelUpSoundMuted(false)
-    local success, handle = PlaySoundFile(ns.GetNativeLevelUpSoundFileID(), "SFX")
+    local success, handle = PlaySoundReference(ns.GetNativeLevelUpSoundFileID(), "SFX")
     if success then nativePreviewSoundHandle = handle end
 end
 
@@ -2084,10 +2095,10 @@ function ns.PlayLevelUpSound(force, isLevelUpPreview)
         local sharedName = SharedSoundName(wanted)
         local sharedReference = sharedName and SharedSound(sharedName)
         if sharedReference then
-            local ok, success, handle = pcall(PlaySoundFile, sharedReference, channel)
+            local ok, success, handle = pcall(PlaySoundReference, sharedReference, channel)
             if ok and success then return success, handle end
         elseif db.customSoundFile and db.customSoundFile ~= "" then
-            local ok, success, handle = pcall(PlaySoundFile, db.customSoundFile, channel)
+            local ok, success, handle = pcall(PlaySoundReference, db.customSoundFile, channel)
             if ok and success then return success, handle end
         end
 
@@ -2095,16 +2106,20 @@ function ns.PlayLevelUpSound(force, isLevelUpPreview)
             if choice.value == wanted then
                 local ok, success, handle
                 local fileID = SoundFileID(choice)
-                if fileID then ok, success, handle = pcall(PlaySoundFile, fileID, channel)
-                elseif choice.id then ok, success, handle = pcall(PlaySoundKitWithVolume, choice.id, channel)
-                elseif choice.path then ok, success, handle = pcall(PlaySoundFile, choice.path, channel) end
+                if fileID then ok, success, handle = pcall(PlaySoundReference, fileID, channel)
+                elseif choice.id then
+                    ok, success, handle = pcall(PlaySoundReference, choice.id, channel,
+                        ns.CanAdjustSoundVolume() and SoundVolume() or nil, true)
+                elseif choice.path then ok, success, handle = pcall(PlaySoundReference, choice.path, channel) end
                 if ok and success then return success, handle end
             end
         end
         local defaultChoice = ns.SOUND_CHOICES[1]
         local defaultFileID = SoundFileID(defaultChoice)
-        if defaultFileID then return PlaySoundFile(defaultFileID, channel)
-        elseif defaultChoice.id then return PlaySoundKitWithVolume(defaultChoice.id, channel) end
+        if defaultFileID then return PlaySoundReference(defaultFileID, channel)
+        elseif defaultChoice.id then
+            return PlaySoundReference(defaultChoice.id, channel, ns.CanAdjustSoundVolume() and SoundVolume() or nil, true)
+        end
     end
 
     local success, handle = PlaySelectedSound()
@@ -2196,6 +2211,27 @@ local function GetThemeAnimationSound(cue)
     if ns.db and ns.db.useThemeSounds ~= false then return GetThemeSound(cue) end
 end
 
+ns.ANIMATION_VOLUME_SETTINGS = {
+    {label="Effect volume", cue="starburst"},
+    {label="Reveal volume", cue="revealNewSkill", isVisible=function()
+        return ns.db and (ns.db.clickToRevealAbilities == true or ns.db.mouseoverRevealAbilities == true)
+    end},
+}
+local function AnimationVolumeKey(cue)
+    return (cue == "revealNewSkill" or cue == "revealNewRank") and "revealSoundVolume" or "effectSoundVolume"
+end
+function ns.GetAnimationSoundVolume(cue)
+    local key = AnimationVolumeKey(cue)
+    return math.max(0, math.min(1, tonumber(ns.db and ns.db[key]) or defaults[key]))
+end
+function ns.CanAdjustAnimationSoundVolume()
+    return ns.db and ns.db.useGLUSounds == true and C_Sound ~= nil and type(C_Sound.PlaySound) == "function"
+end
+function ns.SetAnimationSoundVolume(cue, value)
+    local key = AnimationVolumeKey(cue)
+    ns.db[key] = math.max(0, math.min(1, tonumber(value) or defaults[key]))
+end
+
 function ns.GetIdleMoteSoundInterval()
     if ns.db and ns.db.useGLUSounds and ns.GetAnimationSoundID("idleMotes") > 0 then return 2 end
     local sound = GetThemeAnimationSound("idleMotes")
@@ -2216,12 +2252,12 @@ function ns.PlayAnimationSound(cue)
     if id == 0 and (sound and sound.volume == 0 or not sound and not builtIn) then return end
     if cue ~= "fireworks" then ns.StopAnimationSound(cue) end
     local ok, success, handle
-    if id > 0 then ok, success, handle = pcall(PlaySoundFile, id, channel)
+    if id > 0 then ok, success, handle = pcall(PlaySoundReference, id, channel)
     elseif sound then ok, success, handle = pcall(PlayThemeSound, sound, channel)
     else
         local kits = builtIn.soundKits
         local kit = kits[#kits > 1 and math.random(#kits) or 1]
-        ok, success, handle = pcall(PlayThemeSound, {soundKit=kit, volume=builtIn.volume}, channel)
+        ok, success, handle = pcall(PlaySoundReference, kit, channel, ns.GetAnimationSoundVolume(cue), true)
     end
     if not ok or not success then return end
     if cue == "fireworks" then fireworkSoundHandles[#fireworkSoundHandles + 1] = handle
@@ -2709,9 +2745,9 @@ SlashCmdList["GNOMELEVELUP"] = function(msg)
         local n = tonumber(msg:match("(%d+)"))
         if n then
             ns.db.duration = math.max(1, math.min(60, n))
-            print("|cff3fe0ffGnomeLevelUp|r: duration set to " .. ns.db.duration .. "s")
+            print("|cff3fe0ffGnomeLevelUp|r: " .. ns.L("Duration set to %ds.", ns.db.duration))
         else
-            print("|cff3fe0ffGnomeLevelUp|r: current duration is " .. (ns.db.duration or 7) .. "s. Use /glu duration <seconds>")
+            print("|cff3fe0ffGnomeLevelUp|r: " .. ns.L("Current duration is %ds. Use /glu duration <seconds>.", ns.db.duration or 7))
         end
     elseif msg:match("^flavor") or msg:match("^mode") then
         local choice = msg:match("%s+(%a+)")
@@ -2719,11 +2755,10 @@ SlashCmdList["GNOMELEVELUP"] = function(msg)
             ns.db.forceFlavor = choice
             if ns.InvalidateTrainerIndex then ns.InvalidateTrainerIndex() end
             ns.ApplyAddonState(false)
-            print("|cff3fe0ffGnomeLevelUp|r: mode set to " .. choice
-                .. " (currently resolves to \"" .. ns.GetCurrentFlavor() .. "\")")
+            print("|cff3fe0ffGnomeLevelUp|r: " .. ns.L("Mode set to %s (currently resolves to \"%s\").", choice, ns.GetCurrentFlavor()))
         else
-            print("|cff3fe0ffGnomeLevelUp|r: currently \"" .. (ns.db.forceFlavor or "auto")
-                .. "\" (resolves to \"" .. ns.GetCurrentFlavor() .. "\"). Use /glu mode <retail|forever|auto>")
+            print("|cff3fe0ffGnomeLevelUp|r: " .. ns.L("Current mode is \"%s\" (resolves to \"%s\"). Use /glu mode <retail|forever|auto>.",
+                ns.db.forceFlavor or "auto", ns.GetCurrentFlavor()))
         end
     elseif msg == "scan" then
         ns.db.autoScanTrainers = not ns.db.autoScanTrainers
@@ -2740,7 +2775,7 @@ SlashCmdList["GNOMELEVELUP"] = function(msg)
     elseif msg == "cleartraining" then
         if ns.ClearScannedTrainerData then
             ns.ClearScannedTrainerData()
-            print("|cff3fe0ffGnomeLevelUp|r: cleared all scanned trainer data. Visit a trainer again to re-scan it.")
+            print("|cff3fe0ffGnomeLevelUp|r: " .. ns.L("Cleared all scanned trainer data. Visit a trainer again to re-scan it."))
         end
     elseif msg:match("^bgtest") then
         local fileName = msg:match("^bgtest%s+(.+)$")
@@ -2793,35 +2828,35 @@ SlashCmdList["GNOMELEVELUP"] = function(msg)
             ns.ToggleOptions()
         end
     else
-        print("|cff3fe0ffGnomeLevelUp|r commands:")
-        print("  /glu test [level] - preview a level-up, with milestone or max-level effects when applicable")
-        print("  /glu test count <1-30> - preview a chosen number of sample abilities")
-        print("  /glu test <max level> <personal|guild|both> [level|all] - preview full-run/final-level records (debug mode)")
-        print("  /glu testlevels <from> <to> [1-30] - preview combined level gains (debug mode)")
-        print("  /glu options       - open the settings page (also under Options > AddOns)")
-        print("  /glu sound         - toggle the level-up sound")
-        print("  /glu duration N    - set how long the screen stays up (seconds)")
-        print("  /glu mode <x>      - use retail/forever training data, or auto-detect")
-        print("  /glu scan          - toggle auto-saving trainer data when you visit a trainer")
-        print("  /glu scanprof      - toggle including profession trainers in that scan")
-        print("  /glu trainerreport - export observed trainer catalogue changes")
-        print("  /glu trainerreport clear - clear saved change reports")
-        print("  /glu cleartraining - wipe all scanned trainer data (fixes old bad/duplicate entries)")
-        print("  /glu debug [on|off] - enable or disable debug commands (off by default)")
-        print("  /glu dumptraining - print cached skills and learned status")
-        print("  /glu dumpskills    - print Skills-tab, equipped, and trainable weapon data")
-        print("  /glu testtrainer   - print the current unlearned skill list")
-        print("  /glu debugtime <new|slower|best|guild> - preview personal or guild time records (debug mode)")
-        print("  /glu debugportrait <info|delay|fail|unmasked|cat|bear|moonkin|travel|aquatic|tree> [nightelf|skyborne|tauren] - test 3D portraits and Druid forms (debug mode)")
-        print("  /glu debugstats <old> <new> | reset - exact Strength totals, randomized remaining stats (debug mode)")
-        print("  /glu debugmilestone <1-1000> | reset - save a custom milestone interval (active in debug mode)")
-        print("  /glu debugweather <0-4> <0-1> - preview rain (1), snow (2), sandstorm (3), or no effect (0 and 4) in debug mode")
-        print("  /glu resettimers - clear this character's recorded level timers and best times")
-        print("  /glu memory        - print current addon memory usage")
-        print("  /glu debugreport   - open a copyable report of recent addon errors")
+        print("|cff3fe0ffGnomeLevelUp|r: " .. ns.L("Commands:"))
+        print(ns.L("  /glu test [level] - preview a level-up, with milestone or max-level effects when applicable"))
+        print(ns.L("  /glu test count <1-30> - preview a chosen number of sample abilities"))
+        print(ns.L("  /glu test <max level> <personal|guild|both> [level|all] - preview full-run/final-level records (debug mode)"))
+        print(ns.L("  /glu testlevels <from> <to> [1-30] - preview combined level gains (debug mode)"))
+        print(ns.L("  /glu options       - open the settings page (also under Options > AddOns)"))
+        print(ns.L("  /glu sound         - toggle the level-up sound"))
+        print(ns.L("  /glu duration N    - set how long the screen stays up (seconds)"))
+        print(ns.L("  /glu mode <x>      - use retail/forever training data, or auto-detect"))
+        print(ns.L("  /glu scan          - toggle auto-saving trainer data when you visit a trainer"))
+        print(ns.L("  /glu scanprof      - toggle including profession trainers in that scan"))
+        print(ns.L("  /glu trainerreport - export observed trainer catalogue changes"))
+        print(ns.L("  /glu trainerreport clear - clear saved change reports"))
+        print(ns.L("  /glu cleartraining - wipe all scanned trainer data (fixes old bad/duplicate entries)"))
+        print(ns.L("  /glu debug [on|off] - enable or disable debug commands (off by default)"))
+        print(ns.L("  /glu dumptraining - print cached skills and learned status"))
+        print(ns.L("  /glu dumpskills    - print Skills-tab, equipped, and trainable weapon data"))
+        print(ns.L("  /glu testtrainer   - print the current unlearned skill list"))
+        print(ns.L("  /glu debugtime <new|slower|best|guild> - preview personal or guild time records (debug mode)"))
+        print(ns.L("  /glu debugportrait <info|delay|fail|unmasked|cat|bear|moonkin|travel|aquatic|tree> [nightelf|skyborne|tauren] - test 3D portraits and Druid forms (debug mode)"))
+        print(ns.L("  /glu debugstats <old> <new> | reset - exact Strength totals, randomized remaining stats (debug mode)"))
+        print(ns.L("  /glu debugmilestone <1-1000> | reset - save a custom milestone interval (active in debug mode)"))
+        print(ns.L("  /glu debugweather <0-4> <0-1> - preview rain (1), snow (2), sandstorm (3), or no effect (0 and 4) in debug mode"))
+        print(ns.L("  /glu resettimers - clear this character's recorded level timers and best times"))
+        print(ns.L("  /glu memory        - print current addon memory usage"))
+        print(ns.L("  /glu debugreport   - open a copyable report of recent addon errors"))
         print(ns.L("  /glu perf on|off   - start or stop performance profiling (off after reload)"))
         print(ns.L("  /glu perf          - print recorded performance diagnostics"))
-        print("  /glu perf reset    - clear performance counters")
-        print("  /glu combat        - toggle waiting for combat to end before showing")
+        print(ns.L("  /glu perf reset    - clear performance counters"))
+        print(ns.L("  /glu combat        - toggle waiting for combat to end before showing"))
     end
 end
