@@ -823,3 +823,59 @@ RegisterLocaleBuilder("koKR", function() return {
     ["Cleared all scanned trainer data. Visit a trainer again to re-scan it."] = "수집한 상급자 데이터를 모두 지웠습니다. 상급자를 다시 방문하여 수집하세요.",
     ["Commands:"] = "명령:",
 } end)
+
+RegisterLocaleBuilder("koKR", function() return {
+    ["Select Custom Sound in the Sound selection drop-down list to access these options."] = "이 옵션을 사용하려면 소리 선택 드롭다운 목록에서 사용자 지정 소리를 선택하세요.",
+} end)
+
+RegisterLocaleBuilder("koKR", function() return {
+    ["Adjust GLU's built-in effects. The slider previews a GLU sound. Custom files and theme sounds use their own volume."] = "GLU 기본 효과의 음량을 조절합니다. 사용자 지정 파일과 테마 사운드는 자체 음량을 사용합니다. 슬라이더는 GLU 소리를 미리 재생합니다.",
+    ["Adjust GLU's built-in ability reveal sounds. The slider previews a GLU sound. Custom files and theme sounds use their own volume."] = "GLU 기본 능력 공개 사운드의 음량을 조절합니다. 사용자 지정 파일과 테마 사운드는 자체 음량을 사용합니다. 슬라이더는 GLU 소리를 미리 재생합니다.",
+} end)
+
+RegisterLocaleBuilder("koKR", function() return {
+    ["Enable \"%s\" to use this option."] = "이 옵션을 사용하려면 \"%s\"을(를) 켜세요.",
+    ["Disable \"%s\" to use this option."] = "이 옵션을 사용하려면 \"%s\"을(를) 끄세요.",
+    ["This option is only available to Hunters."] = "이 옵션은 사냥꾼만 사용할 수 있습니다.",
+    ["This option is only available to Warlocks."] = "이 옵션은 흑마법사만 사용할 수 있습니다.",
+    ["This option is only available to Druids."] = "이 옵션은 드루이드만 사용할 수 있습니다.",
+    ["Trainer options are only available in WoW: Forever."] = "훈련사 옵션은 WoW: Forever에서만 사용할 수 있습니다.",
+    ["Select a textured theme to use this option."] = "이 옵션을 사용하려면 텍스처 테마를 선택하세요.",
+    ["Select a custom theme pack to use its sounds."] = "테마의 소리를 사용하려면 사용자 지정 테마 팩을 선택하세요.",
+    ["Select a portrait ring to change its hue."] = "색조를 변경하려면 초상화 테두리를 선택하세요.",
+    ["Select \"No portrait ring\" to change the portrait border colour."] = "초상화 외곽선 색상을 변경하려면 \"초상화 테두리 없음\"을 선택하세요.",
+    ["This client does not provide weather information."] = "이 클라이언트는 날씨 정보를 제공하지 않습니다.",
+    ["Bundled trainer data is already available. Enable debug mode to capture trainer data."] = "훈련사 데이터가 이미 포함되어 있습니다. 훈련사 데이터를 수집하려면 디버그 모드를 켜세요.",
+    ["Choose a replacement level-up sound to use this option."] = "이 옵션을 사용하려면 기본 레벨 상승 소리 대신 다른 소리를 선택하세요.",
+    ["This client does not support separate sound volume controls."] = "이 클라이언트는 소리별 음량 조절을 지원하지 않습니다.",
+    ["The selected sound uses game or theme volume and cannot be adjusted here."] = "선택한 소리는 게임 또는 테마의 음량을 사용하므로 여기서 조절할 수 없습니다.",
+    ["Select a profile other than Default to rename or delete it."] = "이름을 바꾸거나 삭제하려면 기본 프로필이 아닌 다른 프로필을 선택하세요.",
+    ["Select a character with recorded level times first."] = "먼저 레벨 소요 시간이 기록된 캐릭터를 선택하세요.",
+    ["Select Player 3D portrait to use this option."] = "이 옵션을 사용하려면 플레이어 3D 초상화를 선택하세요.",
+} end)
+
+RegisterLocaleBuilder("koKR", function() return {
+    ["Enabling this turns off \"%s\"."] = "이 옵션을 켜면 \"%s\"이(가) 꺼집니다.",
+    ["Enabling this turns off \"%s\" and \"%s\"."] = "이 옵션을 켜면 \"%s\" 및 \"%s\"이(가) 꺼집니다.",
+} end)
+
+RegisterLocaleBuilder("koKR", function() return {
+    ["Ability filter"] = "능력 필터",
+    ["No filter"] = "필터 없음",
+    ["This level only"] = "현재 레벨만",
+    ["Latest rank only"] = "최고 등급만",
+    ["Choose one filter for the abilities shown in the popup."] = "팝업에 표시할 능력의 필터를 선택하세요.",
+    ["Show all available abilities without a level or rank filter."] = "레벨 또는 등급 필터 없이 사용 가능한 모든 능력을 표시합니다.",
+    ["Temporarily disabled by \"%s\". Your saved setting returns when it is turned off."] = "\"%s\"에 의해 일시적으로 비활성화되었습니다. 해당 옵션을 끄면 저장된 설정이 복원됩니다.",
+    ["Using a 2D portrait while in Druid form. Your 3D portrait selection and adjustments are kept."] = "드루이드 변신 중에는 2D 초상화를 사용합니다. 3D 초상화 선택 및 조정값은 유지됩니다.",
+    ["%s (temporarily overridden)"] = "%s (일시적으로 재정의됨)",
+} end)
+
+RegisterLocaleBuilder("koKR", function() return {
+    ["Adjust supported GLU and theme effects. Previews use the active sound source; audio files use game volume."] = "지원되는 GLU 및 테마 효과의 음량을 조절합니다. 미리 듣기는 현재 소리를 사용하며, 오디오 파일은 게임 음량을 사용합니다.",
+    ["Adjust supported GLU and theme ability reveal sounds. Previews use the active sound source; audio files use game volume."] = "지원되는 GLU 및 테마 능력 공개 소리의 음량을 조절합니다. 미리 듣기는 현재 소리를 사용하며, 오디오 파일은 게임 음량을 사용합니다.",
+    ["The selected sounds are audio files and use the game's volume settings."] = "선택한 소리는 오디오 파일이므로 게임 음량 설정을 사용합니다.",
+    ["Enable \"Use GLU Sounds\" or \"Use Theme Sounds\" to use this option."] = "이 옵션을 사용하려면 \"GLU 소리 사용\" 또는 \"테마 소리 사용\"을 켜세요.",
+    ["No sounds are enabled for this group."] = "이 그룹에 활성화된 소리가 없습니다.",
+    ["Only some selected sounds support volume adjustment. Audio files keep using game volume."] = "선택한 소리 중 일부만 음량 조절을 지원합니다. 오디오 파일은 계속 게임 음량을 사용합니다.",
+} end)

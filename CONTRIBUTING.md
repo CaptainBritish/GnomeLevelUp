@@ -8,7 +8,7 @@ headless checks cannot confirm native rendering, sound or controller input.
 
 | Area | Files |
 | --- | --- |
-| Defaults, shared settings/display rules and commands | `Core.lua` |
+| Defaults, shared settings/display rules and commands | `Core.lua`, `OptionRules.lua` |
 | Saved-setting conversions and retired appearance repairs | `Migrations.lua` |
 | Profiles and sharing window | `Profiles.lua`, `ProfileTransfer.lua` |
 | Live level events, /played cache and pending popups | `LevelUp.lua` |
@@ -46,7 +46,8 @@ translate API names, commands, IDs or asset paths. See [LOCALIZATION.md](LOCALIZ
 ## State boundaries
 
 - `Core.lua` owns defaults, shared setting setters and client/display policies.
-  Shared mouse and controller settings use `OPTION_SETTINGS`; `Profiles.lua` applies
+  Shared mouse and controller settings use `OPTION_SETTINGS`; `OptionRules.lua`
+  owns their availability and override explanations. `Profiles.lua` applies
   validated snapshots without replacing the live `ns.db` table.
 - `LevelHistory.lua` owns saved level intervals, best times and account history.
   `LevelUp.lua` owns the live stat baseline, pending level-up batch and /played

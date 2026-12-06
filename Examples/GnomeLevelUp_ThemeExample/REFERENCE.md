@@ -100,9 +100,12 @@ Add any other cues to that table if your theme needs them. Set
 |`fireworks`|Once per background burst and once when the max-level edge fireworks begin.|
 |`fadeIn`|At the start of the opening transition.|
 |`fadeOut`|At the start of the closing transition.|
+|`revealNewSkill`|When a new ability is revealed.|
+|`revealNewRank`|When a rank upgrade is revealed.|
 
 Omit a cue to leave it unset. `volume = 0` mutes a cue. WoW sound kits support a
-per-cue `volume` from 0 to 1 on clients that expose the override. For `.ogg` or
+per-cue `volume` from 0 to 1 on clients that expose the override. GLU's volume
+sliders scale these values, keeping the theme's relative mix. For `.ogg` or
 `.mp3` assets, set the desired loudness when exporting the audio file. Classic
 Mode keeps the level-up and fade cues and skips decorative animation cues.
 

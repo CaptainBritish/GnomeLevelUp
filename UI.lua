@@ -5827,7 +5827,7 @@ function render.QueueLevelUpScreenshot(delay)
     local request = {
         source = "level_up", level = content.currentReachedLevel, fromLevel = content.levelRangeStart,
         milestone = content.isMilestone, maximum = content.isMaxLevel, delay = delay,
-        personalRecord = personal, guildRecord = guild,
+        personalRecord = personal, guildRecord = guild, captureAt = GetTime() + delay,
     }
     render.screenshotRequest = request
     -- A capture must still run if the visual driver stops after the entrance.
@@ -5859,6 +5859,12 @@ end
 
 local function TryFadeOut(token)
     if token ~= hideToken or not frame:IsShown() or GetPopupPauseState() then return end
+    local capture = render.screenshotRequest
+    if capture and render.ShouldCaptureLevelUp() then
+        -- Both timers can be overdue on a slow frame; let the queued capture run first.
+        render.ArmHideTimer(math.max(.05, capture.captureAt - GetTime() + .05), token, function() TryFadeOut(token) end)
+        return
+    end
     if not (ns.db and ns.db.ignoreMouseoverDelay == true) and IsHovered() then
         render.ArmHideTimer(0.15, token, function() TryFadeOut(token) end)
         return

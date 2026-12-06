@@ -517,6 +517,7 @@ end
 
 local SOUND_CUES = {
     levelUp = true, portraitImpact = true, starburst = true, idleMotes = true,
+    revealNewSkill = true, revealNewRank = true,
     statGlint = true, fireworks = true, fadeIn = true, fadeOut = true,
 }
 
@@ -526,7 +527,7 @@ local function ReadPackSounds(sounds)
     local result = {}
     for cue, sound in pairs(sounds) do
         local field = "sounds." .. tostring(cue)
-        if not SOUND_CUES[cue] then return InvalidField(field, "unknown cue; use levelUp, portraitImpact, starburst, statGlint, idleMotes, fireworks, fadeIn or fadeOut") end
+        if not SOUND_CUES[cue] then return InvalidField(field, "unknown cue; use levelUp, portraitImpact, starburst, statGlint, idleMotes, fireworks, fadeIn, fadeOut, revealNewSkill or revealNewRank") end
         if type(sound) ~= "table" then return InvalidField(field, "expected a sound cue table") end
         local media, kit, volume, loop = sound.media, sound.soundKit, sound.volume, sound.loopSeconds
         if media ~= nil then

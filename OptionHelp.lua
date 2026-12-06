@@ -15,6 +15,7 @@ ns.OPTION_DESCRIPTIONS = {
     ["Theme"] = "Choose the popup background and frame style.",
     ["Portrait"] = "Choose the artwork shown in the portrait ring.",
     ["Show pet skills"] = "Show Hunter pet skills and Warlock pet training.",
+    ["Ability filter"] = "Choose one filter for the abilities shown in the popup.",
     ["Ignore mouseover delay"] = "Allow the popup to close while the pointer is over it.",
     ["Use class colors"] = "Use your class colour for popup accents and text.",
     ["Controller glyphs"] = "Choose the controller button symbols shown in hints.",
@@ -59,8 +60,8 @@ ns.OPTION_DESCRIPTIONS = {
     ["Sound"] = "Choose a level-up sound; Default keeps Blizzard audio unchanged.",
     ["Sound channel"] = "Choose which game audio channel plays GLU sounds.",
     ["Sound volume"] = "Adjust GLU sound volume where the client supports it.",
-    ["Effect volume"] = "Adjust GLU's built-in effects. Custom files and theme sounds use their own volume.",
-    ["Reveal volume"] = "Adjust GLU's built-in ability reveal sounds. Custom files and theme sounds use their own volume.",
+    ["Effect volume"] = "Adjust supported GLU and theme effects. Previews use the active sound source; audio files use game volume.",
+    ["Reveal volume"] = "Adjust supported GLU and theme ability reveal sounds. Previews use the active sound source; audio files use game volume.",
     ["Play sound"] = "Preview the selected sound.",
     ["Milestone interval"] = "Choose how often milestone animations and screenshots trigger. Max-level animations use their own toggle.",
     ["Slide direction"] = "Choose the direction stat rows slide in from.",
@@ -188,11 +189,14 @@ function ns.GetOptionTooltipAnchor(owner)
     return x * ownerScale > UIParent:GetWidth() * screenScale / 2 and "ANCHOR_LEFT" or "ANCHOR_RIGHT"
 end
 
+local activeTooltip
+
 local function ClampOptionTooltip(tooltip)
     if not tooltip.SetClampedToScreen then return end
     if not tooltip.gluHelpClampHook and tooltip.HookScript then
         tooltip.gluHelpClampHook = true
         tooltip:HookScript("OnHide", function(self)
+            activeTooltip = nil
             if self.gluHelpClampWas ~= nil then
                 local previous = self.gluHelpClampWas
                 self.gluHelpClampWas = nil
@@ -206,19 +210,86 @@ local function ClampOptionTooltip(tooltip)
     tooltip:SetClampedToScreen(true)
 end
 
-function ns.ShowOptionTooltip(owner, label, description)
+function ns.GetOptionKey(label)
+    if ns.OPTION_RULES[label] then return label end
+    local _, canonical = ns.GetOptionDescription(label)
+    return ns.OPTION_CONTROL_KEYS[canonical or label]
+end
+
+function ns.GetOptionExclusivityNote(label)
+    local key = ns.GetOptionKey(label)
+    local setting = ns.OPTION_SETTINGS[key]
+    local group = setting and setting.exclusiveWith
+    if not group then return end
+    for _, other in ipairs(group) do
+        if other ~= key then return ns.L('Enabling this turns off "%s".', ns.L(ns.OPTION_SETTINGS[other].label)) end
+    end
+end
+
+function ns.GetOptionDisabledReason(label)
+    return ns.GetOptionRuleReason(ns.GetOptionKey(label))
+end
+
+function ns.GetOptionOverrideNote(label)
+    return ns.GetOptionRuleOverride(ns.GetOptionKey(label))
+end
+
+function ns.ShowOptionTooltip(owner, label, description, unavailable)
+    local originalDescription = description
     local shared, key = ns.GetOptionDescription(label)
     description = description or shared
+    local cell = owner.gluOptionsCell or owner.gluHelpCell
+    local optionKey = owner.gluHelpEntry and owner.gluHelpEntry.optionKey or cell and cell.optionKey or ns.GetOptionKey(key or label)
+    local rule = ns.OPTION_RULES[optionKey]
+    if rule and rule.replaceHelpWhenUnavailable and not rule.isAvailable() then description = ns.GetOptionRuleReason(optionKey) end
     if not description or not GameTooltip then return end
     GameTooltip:SetOwner(owner, ns.GetOptionTooltipAnchor(owner))
     ClampOptionTooltip(GameTooltip)
     GameTooltip:SetText(ns.L(label))
     GameTooltip:AddLine(ns.L(description), 1, 1, 1, true)
-    if (key or label) == "Portrait" and description == shared then
+    if optionKey == "portraitMode" and description == shared then
         GameTooltip:AddLine(ns.L(ns.PORTRAIT_MEMORY_WARNING), 1, .2, .2, true)
     end
+    local extra = rule and rule.extraHelp and rule.extraHelp()
+    if extra then GameTooltip:AddLine(extra, 1, .82, .3, true) end
+    if key == "Ability filter" then
+        local selectedHelp = "Show all available abilities without a level or rank filter."
+        for _, filter in ipairs(ns.ABILITY_FILTERS) do
+            if filter.key == ns.GetAbilityFilter() then selectedHelp = ns.GetOptionDescription(filter.label); break end
+        end
+        GameTooltip:AddLine(ns.L(selectedHelp), 1, 1, 1, true)
+    end
+    local exclusivity = ns.GetOptionExclusivityNote(key or label)
+    if exclusivity then GameTooltip:AddLine(exclusivity, 1, .82, .3, true) end
+    if unavailable == nil then
+        unavailable = cell and cell.isAvailable and not cell.isAvailable() or false
+    end
+    local override = description == shared and ns.GetOptionRuleOverride(optionKey)
+    local reason = override or (unavailable and ns.GetOptionRuleReason(optionKey))
+    if reason and reason ~= ns.L(description) then GameTooltip:AddLine(reason, 1, .82, .3, true) end
     ns.ApplyTooltipLocaleFont(GameTooltip)
     GameTooltip:Show()
+    activeTooltip = {owner = owner, label = label, description = originalDescription}
+end
+
+function ns.HideOptionTooltip(owner)
+    if not activeTooltip or activeTooltip.owner ~= owner then return end
+    if GameTooltip.IsOwned and not GameTooltip:IsOwned(owner) then activeTooltip = nil; return end
+    GameTooltip:Hide()
+end
+
+function ns.RefreshOptionTooltip()
+    local active = activeTooltip
+    if not active or not GameTooltip:IsShown() then return end
+    local owner = active.owner
+    if GameTooltip.IsOwned and not GameTooltip:IsOwned(owner) then activeTooltip = nil; return end
+    if not owner:IsShown() or (owner.IsVisible and not owner:IsVisible()) then ns.HideOptionTooltip(owner); return end
+    local entry = owner.gluHelpEntry
+    if entry then
+        ns.ShowOptionTooltip(owner, entry.label, entry.description, entry.isAvailable and not entry.isAvailable() or false)
+    else
+        ns.ShowOptionTooltip(owner, active.label, active.description)
+    end
 end
 
 function ns.BindOptionTooltip(widget, label, isLabel)
@@ -235,12 +306,13 @@ function ns.BindOptionTooltip(widget, label, isLabel)
             widget.gluTooltipFrame = owner
         end
     end
+    if owner.SetMotionScriptsWhileDisabled then owner:SetMotionScriptsWhileDisabled(true) end
     owner.gluHelpLabel = label
     if not owner.gluHelpBound then
         owner.gluHelpBound = true
         owner:HookScript("OnEnter", function(self) ns.ShowOptionTooltip(self, self.gluHelpLabel) end)
-        owner:HookScript("OnLeave", function() GameTooltip:Hide() end)
-        owner:HookScript("OnHide", function() GameTooltip:Hide() end)
+        owner:HookScript("OnLeave", function(self) ns.HideOptionTooltip(self) end)
+        owner:HookScript("OnHide", function(self) ns.HideOptionTooltip(self) end)
     end
     return owner
 end

@@ -18,6 +18,7 @@ local rowOffset = 0
 local VISIBLE_ROWS = 12
 local ROW_HEIGHT = 42
 local controllerLayoutRunning = false
+local controllerHelpActive = false
 local savedPreviewStrata
 
 local TAB_DEFS = {
@@ -306,7 +307,9 @@ local function ChoiceLabel(value, choices)
 end
 
 local function CycleChoice(label, get, set, choices, after, available)
-    return {
+    local optionKey = ns.GetOptionKey(label)
+    available = ns.GetOptionAvailability(optionKey) or available
+    return { optionKey = optionKey,
         label = label,
         isAvailable = available,
         get = function() return ChoiceLabel(get(), type(choices) == "function" and choices() or choices) end,
@@ -327,36 +330,22 @@ end
 
 local function Toggle(label, key, after)
     local setting = ns.OPTION_SETTINGS[key]
+    local available = ns.GetOptionAvailability(key)
     if setting then
-        return { label = label or setting.label, isAvailable = setting.isAvailable,
+        return { optionKey = key, label = label or setting.label, isAvailable = available,
             get = function() return setting.get() and "On" or "Off" end,
             activate = function()
-                if not setting.isAvailable or setting.isAvailable() then setting.set(not setting.get()) end
+                if not available or available() then setting.set(not setting.get()) end
             end }
     end
-    local function available()
-        if (key == "useHorizontalAbilityScroll" or key == "highlightNewAbilities"
-            or key == "showHunterPetSkills" or key == "showWarlockPetSkills"
-            or key == "filterWarlockPetByActivePet") and not ns.NewAbilitiesEnabled() then return false end
-        if ns.db.reducedMotion and ns.CLASSIC_FLAIR_SETTINGS[key] then return false end
-        if key == "muteNativeDing" or key == "playSound" then return not ns.UsesNativeLevelUpSound() end
-        if key == "showWeaponSkills" then return ns.WeaponTrainingAvailable() end
-        if key == "compactMode" then return not ns.db.horizontalMode end
-        if key == "frameEdgeGlow" then return ns.GetEffectiveBackgroundMode() ~= "MODERN" end
-        return key ~= "autoScanTrainers" or ns.CanCaptureTrainerData()
-    end
     return {
-        label = label,
-        isAvailable = available,
-        get = function()
-            if key == "compactMode" and ns.db.horizontalMode then return "On" end
-            return available() and ns.db[key] == true and "On" or "Off"
-        end,
+        optionKey = key, label = label, isAvailable = available,
+        get = function() return ns.db[key] == true and "On" or "Off" end,
         activate = function()
-            if not available() then return end
+            if available and not available() then return end
             ns.db[key] = not (ns.db[key] == true)
             if after then after(ns.db[key]) end
-            if key == "showTrainerCosts" or key == "showWeaponSkills" or key == "useHorizontalAbilityScroll" then
+            if key == "showWeaponSkills" or key == "useHorizontalAbilityScroll" then
                 ns.RefreshPopupLayout()
             end
         end,
@@ -365,13 +354,9 @@ end
 
 local function NumericOption(key)
     local setting = ns.OPTION_SETTINGS[key]
-    return { label = setting.label, isAvailable = setting.isAvailable,
+    return { optionKey = key, label = setting.label, isAvailable = setting.isAvailable,
         get = function() return setting.format(setting.get()) end,
         activate = function(direction) ns.AdjustNumericOption(key, direction) end }
-end
-
-local function TexturedAppearanceAvailable()
-    return ns.GetEffectiveBackgroundMode() ~= "MODERN"
 end
 
 local function BuildEntries(key)
@@ -434,9 +419,9 @@ local function BuildEntries(key)
                     ns.ApplyPortraitRingChoice(v)
                 end, ns.PORTRAIT_RING_CHOICES),
             CycleChoice("Background", function() return ns.db.backgroundChoice or "NONE" end,
-                function(v) ns.ApplyBackgroundChoice(v) end, ns.BACKGROUND_TEXTURE_CHOICES or {}, nil, TexturedAppearanceAvailable),
+                function(v) ns.ApplyBackgroundChoice(v) end, ns.BACKGROUND_TEXTURE_CHOICES or {}),
             CycleChoice("Frame", function() return ns.db.frameChoice or "BLACK_METAL" end,
-                function(v) ns.ApplyFrameChoice(v) end, ns.FRAME_CHOICES or {}, nil, TexturedAppearanceAvailable),
+                function(v) ns.ApplyFrameChoice(v) end, ns.FRAME_CHOICES or {}),
             CycleChoice("Background Fill Mode", function()
                     local style = ns.db.backgroundStyle
                     if style == "fill" or style == "tile" or style == "stretch" then return style end
@@ -447,7 +432,7 @@ local function BuildEntries(key)
                     ns.db.backgroundFillMode = v == "tile" and "tile" or "scale"
                     ns.ApplyBackgroundAppearance()
                     ns.RefreshOptionsPanel()
-                end, ns.BACKGROUND_FILL_CHOICES or {}, nil, TexturedAppearanceAvailable),
+                end, ns.BACKGROUND_FILL_CHOICES or {}),
             { label = "Background opacity", get = function() return string.format("%.0f%%", (tonumber(ns.db.bgOpacity) or 0.7) * 100) end,
                 activate = function(direction)
                     ns.db.bgOpacity = math.max(0, math.min(1, (tonumber(ns.db.bgOpacity) or 0.7) + direction * 0.05))
@@ -557,11 +542,8 @@ local function BuildEntries(key)
                 Toggle(nil, "showSavedBeastTraining"),
             }
         end
-        for _, filter in ipairs(ns.ABILITY_FILTERS) do
-            if not retail or not filter.trainerOnly then
-                options[#options + 1] = Toggle(nil, filter.key)
-            end
-        end
+        options[#options + 1] = CycleChoice("Ability filter", ns.GetAbilityFilter, ns.SetAbilityFilter,
+            ns.GetAbilityFilterChoices, nil, ns.NewAbilitiesEnabled)
         return options
     elseif key == "sound" then
         local options = {
@@ -574,10 +556,10 @@ local function BuildEntries(key)
                 end, ns.GetSoundChoices),
             CycleChoice("Sound channel", function() return ns.db.soundChannel or "Master" end,
                 function(v) ns.db.soundChannel = v end, ns.SOUND_CHANNELS or {}),
-            { label = "Sound volume", isAvailable = ns.CanAdjustSoundVolume,
-                get = function() return ns.CanAdjustSoundVolume() and string.format("%.0f%%", (tonumber(ns.db.soundVolume) or 1) * 100) or ns.L("Uses game volume") end,
+            { label = "Sound volume", optionKey = "soundVolume", isAvailable = ns.GetOptionAvailability("soundVolume"),
+                get = function() return ns.IsOptionAvailable("soundVolume") and string.format("%.0f%%", (tonumber(ns.db.soundVolume) or 1) * 100) or ns.L("Uses game volume") end,
                 activate = function(direction)
-                    if not ns.CanAdjustSoundVolume() then return end
+                    if not ns.IsOptionAvailable("soundVolume") then return end
                     ns.db.soundVolume = math.max(0, math.min(1, (tonumber(ns.db.soundVolume) or 1) + direction * 0.05))
                     ns.PlayLevelUpSound(true)
                 end },
@@ -589,15 +571,14 @@ local function BuildEntries(key)
         for index, spec in ipairs(ns.ANIMATION_VOLUME_SETTINGS) do
             if not spec.isVisible or spec.isVisible() then
                 table.insert(options, 7 + index, {
-                    label = spec.label, isAvailable = ns.CanAdjustAnimationSoundVolume,
+                    label = spec.label, optionKey = spec.key, isAvailable = ns.GetOptionAvailability(spec.key),
                     get = function()
-                        return ns.CanAdjustAnimationSoundVolume() and string.format("%.0f%%", ns.GetAnimationSoundVolume(spec.cue) * 100)
-                            or ns.L("Uses game volume")
+                        return ns.GetAnimationSoundVolumeLabel(spec.cue)
                     end,
                     activate = function(direction)
-                        if not ns.CanAdjustAnimationSoundVolume() then return end
+                        if not ns.IsOptionAvailable(spec.key) then return end
                         ns.SetAnimationSoundVolume(spec.cue, ns.GetAnimationSoundVolume(spec.cue) + direction * .05)
-                        ns.PlayAnimationSound(spec.cue)
+                        ns.PreviewAnimationSoundVolume(spec.cue)
                     end,
                 })
             end
@@ -674,6 +655,10 @@ local function EntriesFor(key)
     local entries = ns.GroupControllerOptions(key, BuildEntries(key))
     for _, entry in ipairs(entries) do
         entry.description = entry.isOptionGroup and ns.OPTION_GROUP_HELP or ns.GetOptionDescription(entry.label)
+        if not entry.isOptionGroup then
+            entry.optionKey = entry.optionKey or ns.GetOptionKey(entry.label)
+            entry.isAvailable = ns.GetOptionAvailability(entry.optionKey) or entry.isAvailable
+        end
     end
     return entries
 end
@@ -691,6 +676,7 @@ function ns.IsControllerOptionsShown()
 end
 
 Close = function()
+    controllerHelpActive = false
     ClearBindings()
     SetControllerPreviewStrata(false)
     if window then window:StopMovingOrSizing(); window:Hide() end
@@ -925,9 +911,28 @@ local function RefreshRowHighlight(row, entryIndex, entry)
 end
 
 
+local function ShowControllerHelp()
+    if not window or not window:IsShown() then return end
+    local owner
+    for _, row in ipairs(rows) do
+        if row:IsShown() then
+            if row.hovered then owner = row; break end
+            if controllerHelpActive and row.entryIndex == selected then owner = row end
+        end
+    end
+    if owner then
+        local entry = owner.gluHelpEntry
+        ns.ShowOptionTooltip(owner, entry.label, entry.description, entry.isAvailable and not entry.isAvailable() or false)
+    end
+end
+
 local function Render()
     if not window or controllerLayoutRunning then return end
     controllerLayoutRunning = true
+    local hoveredRow
+    if not controllerHelpActive then
+        for _, row in ipairs(rows) do if row.hovered then hoveredRow = row; break end end
+    end
     PlaceControllerBelowPreview()
     if refreshCloseButton then refreshCloseButton() end
     RefreshPortraitPreview()
@@ -968,6 +973,10 @@ local function Render()
                 row.text:SetText(ns.L(entry.label))
                 local value, fontLocale
                 if entry.get then value, fontLocale = entry.get() end
+                local override, savedOn = ns.GetOptionOverrideNote(entry.label)
+                if override and not entry.isOptionGroup then
+                    value = ns.L("%s (temporarily overridden)", savedOn and ns.L("On") or ns.L(tostring(value or "")))
+                end
                 row.value.gluTextLocale = fontLocale
                 row.value:SetText(ns.L(tostring(value or "")))
                 local height = math.max(entry.isOptionGroup and 28 or ROW_HEIGHT,
@@ -982,7 +991,7 @@ local function Render()
                 row.value:ClearAllPoints()
                 row.value:SetPoint("TOPRIGHT", row, "TOPRIGHT", -4, -6)
                 row.value:SetJustifyH("RIGHT")
-                row.entryIndex = entryIndex
+                row.entryIndex, row.gluHelpEntry = entryIndex, entry
                 RefreshRowHighlight(row, entryIndex, entry)
                 row:Show()
                 if entryIndex == selected then selectedVisible = true end
@@ -1017,9 +1026,12 @@ local function Render()
     SkinControllerWindow()
     ns.RefreshControllerOptionsWatermark()
     controllerLayoutRunning = false
+    if hoveredRow and hoveredRow:IsShown() and (not hoveredRow.IsMouseOver or hoveredRow:IsMouseOver()) then hoveredRow.hovered = true end
+    ShowControllerHelp()
 end
 
 local function Move(direction)
+    controllerHelpActive = true
     local count = #window.entries + (setupMode and 1 or 0)
     selected = ((selected - 1 + direction) % count) + 1
     Render()
@@ -1035,6 +1047,7 @@ local function Scroll(delta)
 end
 
 local function ChangeTab(direction)
+    controllerHelpActive = true
     if setupMode then return end
     tabIndex = ((tabIndex - 1 + direction) % #TAB_DEFS) + 1
     selected = 1
@@ -1050,6 +1063,7 @@ local function FinishSetup()
 end
 
 local function Activate()
+    controllerHelpActive = true
     if setupMode and selected == #window.entries + 1 then
         FinishSetup()
         return
@@ -1060,6 +1074,7 @@ local function Activate()
 end
 
 local function Adjust(direction)
+    controllerHelpActive = true
     local entry = window.entries[selected]
     if entry and entry.activate then entry.activate(direction) end
     Render()
@@ -1202,20 +1217,22 @@ local function Build()
         row.background = row:CreateTexture(nil, "BACKGROUND")
         row.background:SetAllPoints()
         row:SetScript("OnEnter", function(self)
+            controllerHelpActive = false
             self.hovered = true
             local entry = window.entries and window.entries[self.entryIndex]
             if entry then
                 RefreshRowHighlight(self, self.entryIndex, entry)
-                ns.ShowOptionTooltip(self, entry.label, entry.description)
+                self.gluHelpEntry = entry
+                ns.ShowOptionTooltip(self, entry.label, entry.description, entry.isAvailable and not entry.isAvailable() or false)
             end
         end)
         row:SetScript("OnLeave", function(self)
             self.hovered = false
-            GameTooltip:Hide()
+            ns.HideOptionTooltip(self)
             local entry = window.entries and window.entries[self.entryIndex]
             if entry then RefreshRowHighlight(self, self.entryIndex, entry) end
         end)
-        row:SetScript("OnHide", function(self) self.hovered = false; GameTooltip:Hide() end)
+        row:SetScript("OnHide", function(self) self.hovered = false; ns.HideOptionTooltip(self) end)
         row:EnableMouseWheel(true)
         row:SetScript("OnMouseWheel", function(_, delta) Scroll(delta) end)
         row:SetScript("OnClick", function(_, button)
@@ -1375,6 +1392,7 @@ function ns.ToggleControllerOptions(force, allowKeyboard, firstTime)
     Render()
     WireRightClickClose(window)
     window:Show()
+    ShowControllerHelp()
     return true
 end
 

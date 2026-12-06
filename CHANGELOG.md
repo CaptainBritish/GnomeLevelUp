@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.4
+
+##### Bug Fixes and Optimization
+
+* Added explanations to the tooltips of all exclusive and greyed out controls.
+* Record screenshots now finish before the popup is allowed to fade
+* Custom Sound paths being edited are now preserved when other sound options change.
+* Option help now updates when settings change and explains temporary overrides.
+* Unified default and controller option behavior and removed leftover filter controls.
+
 ## 2.0.3
 
 ##### Customization Options

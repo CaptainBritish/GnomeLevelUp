@@ -40,8 +40,8 @@ after every dictionary has loaded. New locale files go in `GnomeLevelUp.toc`
 between `Locals.lua` and `Locales\Init.lua`.
 English source text is the lookup key.
 
-The current dictionaries and translator template contain 680 entries, including
-the 2.0.3 effect, sound and screenshot controls and `/glu` command help.
+The current dictionaries and translator template contain 718 entries, including
+effect, sound and screenshot controls, option help and override explanations and `/glu` command help.
 `Tools/verify_locale_catalogue.py` checks coverage, formatting arguments and
 command syntax across all eleven non-English locales. It runs in the default
 regression set. Automated coverage does not replace native-speaker review.

@@ -823,3 +823,59 @@ RegisterLocaleBuilder("ruRU", function() return {
     ["Cleared all scanned trainer data. Visit a trainer again to re-scan it."] = "Все собранные данные учителей удалены. Посетите учителя для повторного сбора.",
     ["Commands:"] = "Команды:",
 } end)
+
+RegisterLocaleBuilder("ruRU", function() return {
+    ["Select Custom Sound in the Sound selection drop-down list to access these options."] = "Выберите «Свой звук» в раскрывающемся списке выбора звука, чтобы получить доступ к этим настройкам.",
+} end)
+
+RegisterLocaleBuilder("ruRU", function() return {
+    ["Adjust GLU's built-in effects. The slider previews a GLU sound. Custom files and theme sounds use their own volume."] = "Настройка громкости встроенных эффектов GLU. Пользовательские файлы и звуки тем используют собственную громкость. Ползунок воспроизводит звук GLU для проверки громкости.",
+    ["Adjust GLU's built-in ability reveal sounds. The slider previews a GLU sound. Custom files and theme sounds use their own volume."] = "Настройка громкости встроенных звуков раскрытия способностей GLU. Пользовательские файлы и звуки тем используют собственную громкость. Ползунок воспроизводит звук GLU для проверки громкости.",
+} end)
+
+RegisterLocaleBuilder("ruRU", function() return {
+    ["Enable \"%s\" to use this option."] = "Включите «%s», чтобы использовать эту настройку.",
+    ["Disable \"%s\" to use this option."] = "Отключите «%s», чтобы использовать эту настройку.",
+    ["This option is only available to Hunters."] = "Эта настройка доступна только охотникам.",
+    ["This option is only available to Warlocks."] = "Эта настройка доступна только чернокнижникам.",
+    ["This option is only available to Druids."] = "Эта настройка доступна только друидам.",
+    ["Trainer options are only available in WoW: Forever."] = "Настройки учителей доступны только в WoW: Forever.",
+    ["Select a textured theme to use this option."] = "Выберите тему с текстурами, чтобы использовать эту настройку.",
+    ["Select a custom theme pack to use its sounds."] = "Выберите пользовательский набор темы, чтобы использовать его звуки.",
+    ["Select a portrait ring to change its hue."] = "Выберите кольцо портрета, чтобы изменить его оттенок.",
+    ["Select \"No portrait ring\" to change the portrait border colour."] = "Выберите «Без кольца портрета», чтобы изменить цвет рамки портрета.",
+    ["This client does not provide weather information."] = "Этот клиент не предоставляет сведения о погоде.",
+    ["Bundled trainer data is already available. Enable debug mode to capture trainer data."] = "Данные учителей уже включены в аддон. Включите режим отладки для сбора данных учителей.",
+    ["Choose a replacement level-up sound to use this option."] = "Выберите другой звук повышения уровня, чтобы использовать эту настройку.",
+    ["This client does not support separate sound volume controls."] = "Этот клиент не поддерживает отдельную регулировку громкости звуков.",
+    ["The selected sound uses game or theme volume and cannot be adjusted here."] = "Выбранный звук использует громкость игры или темы; здесь её изменить нельзя.",
+    ["Select a profile other than Default to rename or delete it."] = "Выберите профиль, отличный от стандартного, чтобы переименовать или удалить его.",
+    ["Select a character with recorded level times first."] = "Сначала выберите персонажа с сохранённым временем прохождения уровней.",
+    ["Select Player 3D portrait to use this option."] = "Выберите 3D-портрет игрока, чтобы использовать эту настройку.",
+} end)
+
+RegisterLocaleBuilder("ruRU", function() return {
+    ["Enabling this turns off \"%s\"."] = "При включении этой настройки отключается «%s».",
+    ["Enabling this turns off \"%s\" and \"%s\"."] = "При включении этой настройки отключаются «%s» и «%s».",
+} end)
+
+RegisterLocaleBuilder("ruRU", function() return {
+    ["Ability filter"] = "Фильтр способностей",
+    ["No filter"] = "Без фильтра",
+    ["This level only"] = "Только этот уровень",
+    ["Latest rank only"] = "Только высший ранг",
+    ["Choose one filter for the abilities shown in the popup."] = "Выберите фильтр способностей, отображаемых в окне.",
+    ["Show all available abilities without a level or rank filter."] = "Показывать все доступные способности без фильтра по уровню или рангу.",
+    ["Temporarily disabled by \"%s\". Your saved setting returns when it is turned off."] = "Временно отключено настройкой «%s». Сохранённая настройка восстановится после её отключения.",
+    ["Using a 2D portrait while in Druid form. Your 3D portrait selection and adjustments are kept."] = "В облике друида используется 2D-портрет. Выбор 3D-портрета и его настройки сохраняются.",
+    ["%s (temporarily overridden)"] = "%s (временно переопределено)",
+} end)
+
+RegisterLocaleBuilder("ruRU", function() return {
+    ["Adjust supported GLU and theme effects. Previews use the active sound source; audio files use game volume."] = "Настройка поддерживаемых эффектов GLU и темы. Прослушивание использует активный источник звука; аудиофайлы используют громкость игры.",
+    ["Adjust supported GLU and theme ability reveal sounds. Previews use the active sound source; audio files use game volume."] = "Настройка поддерживаемых звуков раскрытия способностей GLU и темы. Прослушивание использует активный источник звука; аудиофайлы используют громкость игры.",
+    ["The selected sounds are audio files and use the game's volume settings."] = "Выбранные звуки являются аудиофайлами и используют настройки громкости игры.",
+    ["Enable \"Use GLU Sounds\" or \"Use Theme Sounds\" to use this option."] = "Включите «Использовать звуки GLU» или «Использовать звуки темы», чтобы использовать эту настройку.",
+    ["No sounds are enabled for this group."] = "Для этой группы звуки не включены.",
+    ["Only some selected sounds support volume adjustment. Audio files keep using game volume."] = "Громкость можно изменить только для части выбранных звуков. Аудиофайлы по-прежнему используют громкость игры.",
+} end)

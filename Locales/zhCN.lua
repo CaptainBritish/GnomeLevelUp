@@ -823,3 +823,59 @@ RegisterLocaleBuilder("zhCN", function() return {
     ["Cleared all scanned trainer data. Visit a trainer again to re-scan it."] = "已清除全部收集的训练师数据。请再次访问训练师以重新收集。",
     ["Commands:"] = "命令：",
 } end)
+
+RegisterLocaleBuilder("zhCN", function() return {
+    ["Select Custom Sound in the Sound selection drop-down list to access these options."] = "在音效选择下拉列表中选择“自定义音效”，即可使用这些选项。",
+} end)
+
+RegisterLocaleBuilder("zhCN", function() return {
+    ["Adjust GLU's built-in effects. The slider previews a GLU sound. Custom files and theme sounds use their own volume."] = "调整GLU内置特效的音量。自定义文件和主题音效使用各自的音量。 滑块会播放GLU音效以预览音量。",
+    ["Adjust GLU's built-in ability reveal sounds. The slider previews a GLU sound. Custom files and theme sounds use their own volume."] = "调整GLU内置技能揭晓音效的音量。自定义文件和主题音效使用各自的音量。 滑块会播放GLU音效以预览音量。",
+} end)
+
+RegisterLocaleBuilder("zhCN", function() return {
+    ["Enable \"%s\" to use this option."] = "启用“%s”后即可使用此选项。",
+    ["Disable \"%s\" to use this option."] = "禁用“%s”后即可使用此选项。",
+    ["This option is only available to Hunters."] = "此选项仅限猎人使用。",
+    ["This option is only available to Warlocks."] = "此选项仅限术士使用。",
+    ["This option is only available to Druids."] = "此选项仅限德鲁伊使用。",
+    ["Trainer options are only available in WoW: Forever."] = "训练师选项仅在 WoW: Forever 中可用。",
+    ["Select a textured theme to use this option."] = "选择带纹理的主题后即可使用此选项。",
+    ["Select a custom theme pack to use its sounds."] = "选择自定义主题包后即可使用其音效。",
+    ["Select a portrait ring to change its hue."] = "选择头像环后即可更改其色调。",
+    ["Select \"No portrait ring\" to change the portrait border colour."] = "选择“无头像环”后即可更改头像边框颜色。",
+    ["This client does not provide weather information."] = "此客户端不提供天气信息。",
+    ["Bundled trainer data is already available. Enable debug mode to capture trainer data."] = "插件已内置训练师数据。启用调试模式后即可采集训练师数据。",
+    ["Choose a replacement level-up sound to use this option."] = "选择替代升级音效后即可使用此选项。",
+    ["This client does not support separate sound volume controls."] = "此客户端不支持单独控制音效音量。",
+    ["The selected sound uses game or theme volume and cannot be adjusted here."] = "所选音效使用游戏或主题音量，无法在此处调整。",
+    ["Select a profile other than Default to rename or delete it."] = "选择默认以外的配置后即可重命名或删除。",
+    ["Select a character with recorded level times first."] = "请先选择有升级用时记录的角色。",
+    ["Select Player 3D portrait to use this option."] = "选择玩家3D头像后即可使用此选项。",
+} end)
+
+RegisterLocaleBuilder("zhCN", function() return {
+    ["Enabling this turns off \"%s\"."] = "启用此选项会关闭“%s”。",
+    ["Enabling this turns off \"%s\" and \"%s\"."] = "启用此选项会关闭“%s”和“%s”。",
+} end)
+
+RegisterLocaleBuilder("zhCN", function() return {
+    ["Ability filter"] = "技能筛选",
+    ["No filter"] = "不筛选",
+    ["This level only"] = "仅此等级",
+    ["Latest rank only"] = "仅最高等级",
+    ["Choose one filter for the abilities shown in the popup."] = "为弹窗中显示的技能选择一种筛选方式。",
+    ["Show all available abilities without a level or rank filter."] = "显示所有可用技能，不按等级或技能等级筛选。",
+    ["Temporarily disabled by \"%s\". Your saved setting returns when it is turned off."] = "被“%s”暂时禁用。关闭该选项后将恢复您保存的设置。",
+    ["Using a 2D portrait while in Druid form. Your 3D portrait selection and adjustments are kept."] = "德鲁伊变形期间使用2D头像。您选择的3D头像及其调整会保留。",
+    ["%s (temporarily overridden)"] = "%s（暂时被覆盖）",
+} end)
+
+RegisterLocaleBuilder("zhCN", function() return {
+    ["Adjust supported GLU and theme effects. Previews use the active sound source; audio files use game volume."] = "调整支持音量控制的GLU和主题效果。试听使用当前音源；音频文件使用游戏音量。",
+    ["Adjust supported GLU and theme ability reveal sounds. Previews use the active sound source; audio files use game volume."] = "调整支持音量控制的GLU和主题技能揭示音效。试听使用当前音源；音频文件使用游戏音量。",
+    ["The selected sounds are audio files and use the game's volume settings."] = "所选声音是音频文件，使用游戏的音量设置。",
+    ["Enable \"Use GLU Sounds\" or \"Use Theme Sounds\" to use this option."] = "启用“使用GLU音效”或“使用主题音效”后即可使用此选项。",
+    ["No sounds are enabled for this group."] = "此组未启用任何声音。",
+    ["Only some selected sounds support volume adjustment. Audio files keep using game volume."] = "只有部分所选声音支持音量调整。音频文件仍使用游戏音量。",
+} end)

@@ -823,3 +823,59 @@ RegisterLocaleBuilder("frFR", function() return {
     ["Cleared all scanned trainer data. Visit a trainer again to re-scan it."] = "Données d'entraînement analysées effacées. Visitez un maître pour les analyser à nouveau.",
     ["Commands:"] = "Commandes:",
 } end)
+
+RegisterLocaleBuilder("frFR", function() return {
+    ["Select Custom Sound in the Sound selection drop-down list to access these options."] = "Sélectionnez Son personnalisé dans la liste déroulante de sélection du son pour accéder à ces options.",
+} end)
+
+RegisterLocaleBuilder("frFR", function() return {
+    ["Adjust GLU's built-in effects. The slider previews a GLU sound. Custom files and theme sounds use their own volume."] = "Règle le volume des effets intégrés de GLU. Les fichiers personnalisés et les sons des thèmes utilisent leur propre volume. Le curseur permet de préécouter un son GLU.",
+    ["Adjust GLU's built-in ability reveal sounds. The slider previews a GLU sound. Custom files and theme sounds use their own volume."] = "Règle le volume des sons intégrés de révélation des techniques de GLU. Les fichiers personnalisés et les sons des thèmes utilisent leur propre volume. Le curseur permet de préécouter un son GLU.",
+} end)
+
+RegisterLocaleBuilder("frFR", function() return {
+    ["Enable \"%s\" to use this option."] = "Activez « %s » pour utiliser cette option.",
+    ["Disable \"%s\" to use this option."] = "Désactivez « %s » pour utiliser cette option.",
+    ["This option is only available to Hunters."] = "Cette option est réservée aux chasseurs.",
+    ["This option is only available to Warlocks."] = "Cette option est réservée aux démonistes.",
+    ["This option is only available to Druids."] = "Cette option est réservée aux druides.",
+    ["Trainer options are only available in WoW: Forever."] = "Les options des maîtres sont disponibles uniquement sur WoW: Forever.",
+    ["Select a textured theme to use this option."] = "Sélectionnez un thème texturé pour utiliser cette option.",
+    ["Select a custom theme pack to use its sounds."] = "Sélectionnez un pack de thème personnalisé pour utiliser ses sons.",
+    ["Select a portrait ring to change its hue."] = "Sélectionnez un cadre de portrait pour modifier sa teinte.",
+    ["Select \"No portrait ring\" to change the portrait border colour."] = "Sélectionnez « Aucun cadre de portrait » pour modifier la couleur de la bordure du portrait.",
+    ["This client does not provide weather information."] = "Ce client ne fournit pas les informations météo.",
+    ["Bundled trainer data is already available. Enable debug mode to capture trainer data."] = "Des données de maîtres sont déjà intégrées. Activez le mode débogage pour en enregistrer.",
+    ["Choose a replacement level-up sound to use this option."] = "Choisissez un son de montée de niveau de remplacement pour utiliser cette option.",
+    ["This client does not support separate sound volume controls."] = "Ce client ne permet pas de régler le volume des sons séparément.",
+    ["The selected sound uses game or theme volume and cannot be adjusted here."] = "Le son sélectionné utilise le volume du jeu ou du thème et ne peut pas être réglé ici.",
+    ["Select a profile other than Default to rename or delete it."] = "Sélectionnez un autre profil que celui par défaut pour le renommer ou le supprimer.",
+    ["Select a character with recorded level times first."] = "Sélectionnez d’abord un personnage ayant des temps de niveau enregistrés.",
+    ["Select Player 3D portrait to use this option."] = "Sélectionnez le portrait 3D du joueur pour utiliser cette option.",
+} end)
+
+RegisterLocaleBuilder("frFR", function() return {
+    ["Enabling this turns off \"%s\"."] = "Activer cette option désactive « %s ».",
+    ["Enabling this turns off \"%s\" and \"%s\"."] = "Activer cette option désactive « %s » et « %s ».",
+} end)
+
+RegisterLocaleBuilder("frFR", function() return {
+    ["Ability filter"] = "Filtre des capacités",
+    ["No filter"] = "Aucun filtre",
+    ["This level only"] = "Ce niveau uniquement",
+    ["Latest rank only"] = "Dernier rang uniquement",
+    ["Choose one filter for the abilities shown in the popup."] = "Choisissez un filtre pour les capacités affichées dans la fenêtre.",
+    ["Show all available abilities without a level or rank filter."] = "Afficher toutes les capacités disponibles sans filtre de niveau ou de rang.",
+    ["Temporarily disabled by \"%s\". Your saved setting returns when it is turned off."] = "Désactivé temporairement par « %s ». Votre réglage sera rétabli lorsque cette option sera désactivée.",
+    ["Using a 2D portrait while in Druid form. Your 3D portrait selection and adjustments are kept."] = "Un portrait 2D est utilisé en forme de druide. Votre choix de portrait 3D et ses réglages sont conservés.",
+    ["%s (temporarily overridden)"] = "%s (temporairement remplacé)",
+} end)
+
+RegisterLocaleBuilder("frFR", function() return {
+    ["Adjust supported GLU and theme effects. Previews use the active sound source; audio files use game volume."] = "Réglez les effets compatibles de GLU et du thème. L’aperçu utilise la source sonore active ; les fichiers audio utilisent le volume du jeu.",
+    ["Adjust supported GLU and theme ability reveal sounds. Previews use the active sound source; audio files use game volume."] = "Réglez les sons compatibles de révélation des capacités de GLU et du thème. L’aperçu utilise la source sonore active ; les fichiers audio utilisent le volume du jeu.",
+    ["The selected sounds are audio files and use the game's volume settings."] = "Les sons sélectionnés sont des fichiers audio et utilisent les réglages de volume du jeu.",
+    ["Enable \"Use GLU Sounds\" or \"Use Theme Sounds\" to use this option."] = "Activez « Utiliser les sons GLU » ou « Utiliser les sons du thème » pour utiliser cette option.",
+    ["No sounds are enabled for this group."] = "Aucun son n’est activé pour ce groupe.",
+    ["Only some selected sounds support volume adjustment. Audio files keep using game volume."] = "Seuls certains sons sélectionnés permettent de régler leur volume. Les fichiers audio continuent d’utiliser le volume du jeu.",
+} end)

@@ -823,3 +823,59 @@ RegisterLocaleBuilder("zhTW", function() return {
     ["Cleared all scanned trainer data. Visit a trainer again to re-scan it."] = "已清除全部收集的訓練師資料。請再次拜訪訓練師以重新收集。",
     ["Commands:"] = "指令：",
 } end)
+
+RegisterLocaleBuilder("zhTW", function() return {
+    ["Select Custom Sound in the Sound selection drop-down list to access these options."] = "在音效選擇下拉式清單中選擇「自訂音效」，即可使用這些選項。",
+} end)
+
+RegisterLocaleBuilder("zhTW", function() return {
+    ["Adjust GLU's built-in effects. The slider previews a GLU sound. Custom files and theme sounds use their own volume."] = "調整GLU內建特效的音量。自訂檔案和主題音效使用各自的音量。 滑桿會播放GLU音效以預覽音量。",
+    ["Adjust GLU's built-in ability reveal sounds. The slider previews a GLU sound. Custom files and theme sounds use their own volume."] = "調整GLU內建技能揭曉音效的音量。自訂檔案和主題音效使用各自的音量。 滑桿會播放GLU音效以預覽音量。",
+} end)
+
+RegisterLocaleBuilder("zhTW", function() return {
+    ["Enable \"%s\" to use this option."] = "啟用「%s」後即可使用此選項。",
+    ["Disable \"%s\" to use this option."] = "停用「%s」後即可使用此選項。",
+    ["This option is only available to Hunters."] = "此選項僅限獵人使用。",
+    ["This option is only available to Warlocks."] = "此選項僅限術士使用。",
+    ["This option is only available to Druids."] = "此選項僅限德魯伊使用。",
+    ["Trainer options are only available in WoW: Forever."] = "訓練師選項僅在 WoW: Forever 中可用。",
+    ["Select a textured theme to use this option."] = "選擇帶有材質的主題後即可使用此選項。",
+    ["Select a custom theme pack to use its sounds."] = "選擇自訂主題包後即可使用其音效。",
+    ["Select a portrait ring to change its hue."] = "選擇頭像環後即可變更其色調。",
+    ["Select \"No portrait ring\" to change the portrait border colour."] = "選擇「無頭像環」後即可變更頭像邊框顏色。",
+    ["This client does not provide weather information."] = "此用戶端不提供天氣資訊。",
+    ["Bundled trainer data is already available. Enable debug mode to capture trainer data."] = "插件已內建訓練師資料。啟用除錯模式後即可收集訓練師資料。",
+    ["Choose a replacement level-up sound to use this option."] = "選擇替代升級音效後即可使用此選項。",
+    ["This client does not support separate sound volume controls."] = "此用戶端不支援單獨控制音效音量。",
+    ["The selected sound uses game or theme volume and cannot be adjusted here."] = "所選音效使用遊戲或主題音量，無法在此處調整。",
+    ["Select a profile other than Default to rename or delete it."] = "選擇預設以外的設定檔後即可重新命名或刪除。",
+    ["Select a character with recorded level times first."] = "請先選擇有升級時間紀錄的角色。",
+    ["Select Player 3D portrait to use this option."] = "選擇玩家3D頭像後即可使用此選項。",
+} end)
+
+RegisterLocaleBuilder("zhTW", function() return {
+    ["Enabling this turns off \"%s\"."] = "啟用此選項會關閉「%s」。",
+    ["Enabling this turns off \"%s\" and \"%s\"."] = "啟用此選項會關閉「%s」和「%s」。",
+} end)
+
+RegisterLocaleBuilder("zhTW", function() return {
+    ["Ability filter"] = "技能篩選",
+    ["No filter"] = "不篩選",
+    ["This level only"] = "僅此等級",
+    ["Latest rank only"] = "僅最高等級",
+    ["Choose one filter for the abilities shown in the popup."] = "為彈窗中顯示的技能選擇一種篩選方式。",
+    ["Show all available abilities without a level or rank filter."] = "顯示所有可用技能，不依等級或技能等級篩選。",
+    ["Temporarily disabled by \"%s\". Your saved setting returns when it is turned off."] = "被「%s」暫時停用。關閉該選項後將恢復您儲存的設定。",
+    ["Using a 2D portrait while in Druid form. Your 3D portrait selection and adjustments are kept."] = "德魯伊變形期間使用2D頭像。您選擇的3D頭像及其調整會保留。",
+    ["%s (temporarily overridden)"] = "%s（暫時被覆寫）",
+} end)
+
+RegisterLocaleBuilder("zhTW", function() return {
+    ["Adjust supported GLU and theme effects. Previews use the active sound source; audio files use game volume."] = "調整支援音量控制的GLU和主題效果。試聽使用目前的音源；音訊檔案使用遊戲音量。",
+    ["Adjust supported GLU and theme ability reveal sounds. Previews use the active sound source; audio files use game volume."] = "調整支援音量控制的GLU和主題技能揭示音效。試聽使用目前的音源；音訊檔案使用遊戲音量。",
+    ["The selected sounds are audio files and use the game's volume settings."] = "所選聲音是音訊檔案，使用遊戲的音量設定。",
+    ["Enable \"Use GLU Sounds\" or \"Use Theme Sounds\" to use this option."] = "啟用「使用GLU音效」或「使用主題音效」後即可使用此選項。",
+    ["No sounds are enabled for this group."] = "此群組未啟用任何聲音。",
+    ["Only some selected sounds support volume adjustment. Audio files keep using game volume."] = "只有部分所選聲音支援音量調整。音訊檔案仍使用遊戲音量。",
+} end)

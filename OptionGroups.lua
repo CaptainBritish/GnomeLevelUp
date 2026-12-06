@@ -43,7 +43,7 @@ Assign("animation", "general", {"Gentler effects"})
 Assign("trainer_data", "trainer", {"Check trainer lists for catalogue changes", "Automatically save trainer data", "Export trainer report"})
 Assign("trainer_data", "pets", {"Show Warlock pet abilities", "Filter grimoires by active pet", "Show Hunter pet abilities", "Show saved Beast Training skills", "Show pet skills"})
 Assign("trainer_data", "costs", {"Show learning costs", "Show prices in tooltips"})
-for _, spec in ipairs(ns.ABILITY_FILTERS) do Assign("trainer_data", "filters", {spec.label}) end
+Assign("trainer_data", "filters", {"Ability filter"})
 Assign("sound", "level", {"Play sound on level up", "Sound", "Sound channel", "Play sound", "Level-up sound", "Sound volume", "Use Theme Sounds", "Use GLU Sounds", "Mute Blizzard level-up sound", "Reset to Defaults"})
 Assign("sound", "custom", {"Custom sound file", "Registered custom sound"})
 Assign("sound", "level", {"Effect volume", "Reveal volume"})

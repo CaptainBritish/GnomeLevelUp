@@ -820,3 +820,59 @@ RegisterLocaleBuilder("trTR", function() return {
     ["Cleared all scanned trainer data. Visit a trainer again to re-scan it."] = "Taranmış tüm eğitmen verileri temizlendi. Yeniden taramak için bir eğitmeni ziyaret edin.",
     ["Commands:"] = "Komutlar:",
 } end)
+
+RegisterLocaleBuilder("trTR", function() return {
+    ["Select Custom Sound in the Sound selection drop-down list to access these options."] = "Bu seçeneklere erişmek için ses seçimi açılır listesinden Kişisel ses seçeneğini seçin.",
+} end)
+
+RegisterLocaleBuilder("trTR", function() return {
+    ["Adjust GLU's built-in effects. The slider previews a GLU sound. Custom files and theme sounds use their own volume."] = "GLU'nun yerleşik efektlerinin ses düzeyini ayarlar. Özel dosyalar ve tema sesleri kendi ses düzeylerini kullanır. Kaydırıcı önizleme için bir GLU sesi çalar.",
+    ["Adjust GLU's built-in ability reveal sounds. The slider previews a GLU sound. Custom files and theme sounds use their own volume."] = "GLU'nun yerleşik yetenek açılma seslerinin düzeyini ayarlar. Özel dosyalar ve tema sesleri kendi ses düzeylerini kullanır. Kaydırıcı önizleme için bir GLU sesi çalar.",
+} end)
+
+RegisterLocaleBuilder("trTR", function() return {
+    ["Enable \"%s\" to use this option."] = "Bu seçeneği kullanmak için \"%s\" seçeneğini açın.",
+    ["Disable \"%s\" to use this option."] = "Bu seçeneği kullanmak için \"%s\" seçeneğini kapatın.",
+    ["This option is only available to Hunters."] = "Bu seçenek yalnızca Avcılar tarafından kullanılabilir.",
+    ["This option is only available to Warlocks."] = "Bu seçenek yalnızca Büyücüler (Warlock) tarafından kullanılabilir.",
+    ["This option is only available to Druids."] = "Bu seçenek yalnızca Druidler tarafından kullanılabilir.",
+    ["Trainer options are only available in WoW: Forever."] = "Eğitmen seçenekleri yalnızca WoW: Forever içinde kullanılabilir.",
+    ["Select a textured theme to use this option."] = "Bu seçeneği kullanmak için dokulu bir tema seçin.",
+    ["Select a custom theme pack to use its sounds."] = "Temanın seslerini kullanmak için özel bir tema paketi seçin.",
+    ["Select a portrait ring to change its hue."] = "Tonunu değiştirmek için bir portre halkası seçin.",
+    ["Select \"No portrait ring\" to change the portrait border colour."] = "Portre kenarlığı rengini değiştirmek için \"Portre halkası yok\" seçeneğini seçin.",
+    ["This client does not provide weather information."] = "Bu istemci hava durumu bilgisi sağlamıyor.",
+    ["Bundled trainer data is already available. Enable debug mode to capture trainer data."] = "Eğitmen verileri zaten eklentiye dahildir. Eğitmen verilerini kaydetmek için hata ayıklama modunu açın.",
+    ["Choose a replacement level-up sound to use this option."] = "Bu seçeneği kullanmak için varsayılanın yerine başka bir seviye atlama sesi seçin.",
+    ["This client does not support separate sound volume controls."] = "Bu istemci sesler için ayrı ses düzeyi denetimlerini desteklemiyor.",
+    ["The selected sound uses game or theme volume and cannot be adjusted here."] = "Seçilen ses, oyunun veya temanın ses düzeyini kullanır ve buradan ayarlanamaz.",
+    ["Select a profile other than Default to rename or delete it."] = "Yeniden adlandırmak veya silmek için varsayılan dışında bir profil seçin.",
+    ["Select a character with recorded level times first."] = "Önce seviye süreleri kaydedilmiş bir karakter seçin.",
+    ["Select Player 3D portrait to use this option."] = "Bu seçeneği kullanmak için Oyuncu 3B portresi seçin.",
+} end)
+
+RegisterLocaleBuilder("trTR", function() return {
+    ["Enabling this turns off \"%s\"."] = "Bu seçeneği açmak \"%s\" seçeneğini kapatır.",
+    ["Enabling this turns off \"%s\" and \"%s\"."] = "Bu seçeneği açmak \"%s\" ve \"%s\" seçeneklerini kapatır.",
+} end)
+
+RegisterLocaleBuilder("trTR", function() return {
+    ["Ability filter"] = "Yetenek filtresi",
+    ["No filter"] = "Filtre yok",
+    ["This level only"] = "Yalnızca bu seviye",
+    ["Latest rank only"] = "Yalnızca en yüksek kademe",
+    ["Choose one filter for the abilities shown in the popup."] = "Açılır pencerede gösterilen yetenekler için bir filtre seçin.",
+    ["Show all available abilities without a level or rank filter."] = "Seviye veya kademe filtresi olmadan kullanılabilir tüm yetenekleri gösterir.",
+    ["Temporarily disabled by \"%s\". Your saved setting returns when it is turned off."] = "\"%s\" tarafından geçici olarak devre dışı bırakıldı. Bu seçenek kapatıldığında kayıtlı ayarınız geri gelir.",
+    ["Using a 2D portrait while in Druid form. Your 3D portrait selection and adjustments are kept."] = "Druid biçimindeyken 2B portre kullanılır. 3B portre seçiminiz ve ayarlarınız korunur.",
+    ["%s (temporarily overridden)"] = "%s (geçici olarak geçersiz kılındı)",
+} end)
+
+RegisterLocaleBuilder("trTR", function() return {
+    ["Adjust supported GLU and theme effects. Previews use the active sound source; audio files use game volume."] = "Desteklenen GLU ve tema efektlerinin ses düzeyini ayarlar. Önizleme etkin ses kaynağını kullanır; ses dosyaları oyun ses düzeyini kullanır.",
+    ["Adjust supported GLU and theme ability reveal sounds. Previews use the active sound source; audio files use game volume."] = "Desteklenen GLU ve tema yetenek açılış seslerinin düzeyini ayarlar. Önizleme etkin ses kaynağını kullanır; ses dosyaları oyun ses düzeyini kullanır.",
+    ["The selected sounds are audio files and use the game's volume settings."] = "Seçilen sesler ses dosyalarıdır ve oyunun ses düzeyi ayarlarını kullanır.",
+    ["Enable \"Use GLU Sounds\" or \"Use Theme Sounds\" to use this option."] = "Bu seçeneği kullanmak için \"GLU Seslerini Kullan\" veya \"Tema Seslerini Kullan\" seçeneğini açın.",
+    ["No sounds are enabled for this group."] = "Bu grup için etkinleştirilmiş ses yok.",
+    ["Only some selected sounds support volume adjustment. Audio files keep using game volume."] = "Seçilen seslerin yalnızca bazıları ses düzeyi ayarını destekler. Ses dosyaları oyun ses düzeyini kullanmaya devam eder.",
+} end)

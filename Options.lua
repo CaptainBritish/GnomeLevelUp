@@ -268,7 +268,6 @@ local function BuildOptions()
         ["Check trainer lists for catalogue changes"] = true,
         ["Export trainer report"] = true,
         ["Automatically save trainer data"] = true,
-        ["Hide rank upgrades"] = true,
         ["Show unlearned weapon skills"] = true,
         ["Show learning costs"] = true,
         ["Show Warlock pet abilities"] = true,
@@ -285,6 +284,8 @@ local function BuildOptions()
         cell.section, cell.debugOnly = currentSection, debugOnly
         local helpLabel = cell.optionLabel or (label and label:GetText()) or (control and control.GetText and control:GetText())
         if helpLabel then
+            cell.optionKey = cell.optionKey or ns.GetOptionKey(helpLabel)
+            cell.isAvailable = cell.isAvailable or ns.GetOptionAvailability(cell.optionKey)
             local extras = {}
             for _, widget in ipairs(widgets) do
                 local textRegion = widget == label or widget == cell.value
@@ -295,7 +296,10 @@ local function BuildOptions()
             for _, owner in ipairs(extras) do widgets[#widgets + 1] = owner end
             if kind == "dropdown" and control then
                 local name = control:GetName()
-                if name then ns.BindOptionTooltip(_G[name .. "Button"], helpLabel) end
+                if name then
+                    local button = ns.BindOptionTooltip(_G[name .. "Button"], helpLabel)
+                    if button then button.gluHelpCell = cell end
+                end
             end
         end
         local layout = control and control:GetParent() == footer and footerLayout or optionLayout
@@ -310,6 +314,7 @@ local function BuildOptions()
     end
     local function ReflowSections()
         optionLayout:Reflow()
+        if not optionLayout.defer then ns.RefreshOptionTooltip() end
     end
 
     -- Section headers share the same vertical rhythm as the controls beneath them.
@@ -447,7 +452,7 @@ local function BuildOptions()
             refresh()
         end, debugOnly, trackedRowY, debugRowHeight)
         local cell = LayoutCell("stepper", rowY, left, label, nil, { label, valueText, minus, plus }, debugOnly,
-            { value = valueText, minus = minus, plus = plus, optionLabel = labelText })
+            { value = valueText, minus = minus, plus = plus, optionLabel = labelText, isAvailable = isAvailable })
         refreshers[#refreshers + 1] = refresh
         if not rowYOverride then y = y - 34 end
         return refresh, cell
@@ -487,6 +492,12 @@ local function BuildOptions()
             local caption = dd.Text or _G[dd:GetName() .. "Text"]
             if caption then caption.gluTextLocale = locale end
             UIDropDownMenu_SetText(dd, text)
+            local cell = dd.gluOptionsCell
+            if cell and cell.isAvailable then
+                local enabled = cell.isAvailable()
+                if enabled then UIDropDownMenu_EnableDropDown(dd) else UIDropDownMenu_DisableDropDown(dd) end
+                label:SetTextColor(enabled and 1 or .45, enabled and 1 or .45, enabled and 1 or .45)
+            end
         end
 
         UIDropDownMenu_Initialize(dd, function(_, level)
@@ -500,6 +511,8 @@ local function BuildOptions()
                     or ns.GetLocaleFontPath(c.fontLocale)
                 SetMenuItemFont(menuItem, dd:GetName() .. "FontChoice" .. i, fontPath)
                 menuItem.func = function()
+                    local available = dd.gluOptionsCell.isAvailable
+                    if available and not available() then return end
                     onSelect(c.value)
                     refresh()
                     CloseDropDownMenus()
@@ -521,8 +534,8 @@ local function BuildOptions()
         local setting = ns.OPTION_SETTINGS_BY_LABEL[labelText]
         if setting and not setting.step then getValue, setValue = setting.get, setting.set end
         local trainerOnly = trainerOnlyControls[labelText]
-        local flair = false
-        for _, label in pairs(ns.CLASSIC_FLAIR_SETTINGS) do if label == labelText then flair = true; break end end
+        local optionKey = setting and setting.key or ns.GetOptionKey(labelText)
+        local isAvailable = ns.GetOptionAvailability(optionKey)
         labelText = ns.L(labelText)
         local rowY = rowYOverride or y
         local left = xOverride or LEFT
@@ -541,11 +554,11 @@ local function BuildOptions()
         cb:SetSize(26, 26)
         cb:SetPoint("TOPLEFT", body, "TOPLEFT", left - 2, rowY + 2)
         TrackElement(cb, left - 2, rowY + 2, debugOnly)
-        cb.gluClassicFlair = flair
         cb:SetScript("OnClick", function(self)
-            if flair and ns.db.reducedMotion then return end
+            if isAvailable and not isAvailable() then self:SetChecked(getValue() and true or false); return end
             setValue(self:GetChecked() and true or false)
             if labelText == ns.L("Classic Mode") then ns.RefreshOptionsPanel() end
+            ns.RefreshOptionTooltip()
         end)
         local fs = body:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         fs:SetPoint("LEFT", cb, "RIGHT", 4, 0)
@@ -557,12 +570,10 @@ local function BuildOptions()
         LayoutCell("checkbox", rowY, left, fs, cb, { fs, cb }, debugOnly)
         if trainerOnly then cb.gluOptionsCell.isVisible = IsForeverMode end
         refreshers[#refreshers + 1] = function()
-            local allowed = not (flair and ns.db.reducedMotion)
-            cb:SetChecked(allowed and getValue() and true or false)
-            if flair then
-                cb:SetEnabled(allowed)
-                fs:SetTextColor(allowed and 1 or .45, allowed and 1 or .45, allowed and 1 or .45)
-            end
+            local allowed = not isAvailable or isAvailable()
+            cb:SetChecked(getValue() and true or false)
+            cb:SetEnabled(allowed)
+            fs:SetTextColor(allowed and 1 or .45, allowed and 1 or .45, allowed and 1 or .45)
         end
         if not rowYOverride then y = y - 32 end
         return cb, fs, rowY
@@ -584,14 +595,6 @@ local function BuildOptions()
     local function AddSettingCheckboxPair(firstKey, secondKey)
         local first, second = ns.OPTION_SETTINGS[firstKey], ns.OPTION_SETTINGS[secondKey]
         return AddCheckboxPair({ first.label, first.get, first.set }, { second.label, second.get, second.set })
-    end
-
-    local function AddAvailabilityRefresh(checkButton, label, isAvailable)
-        refreshers[#refreshers + 1] = function()
-            local available = isAvailable() and not (checkButton.gluClassicFlair and ns.db.reducedMotion)
-            if checkButton.SetEnabled then checkButton:SetEnabled(available) end
-            label:SetTextColor(available and 1 or 0.45, available and 1 or 0.45, available and 1 or 0.45)
-        end
     end
 
     local menuLogo = ns.CreateMenuLogo(chrome)
@@ -660,13 +663,12 @@ local function BuildOptions()
     local druidPortraitToggle = AddSettingCheckbox("druidForms2D", LEFT, y)
     druidPortraitToggle.gluOptionsCell.isVisible = ns.OPTION_SETTINGS.druidForms2D.isAvailable
     y = y - 32
-    local separateDruidToggle, separateDruidLabel = AddSettingCheckbox("separateDruidPortraitSettings", LEFT, y)
+    local separateDruidToggle = AddSettingCheckbox("separateDruidPortraitSettings", LEFT, y)
     separateDruidToggle.gluOptionsCell.isVisible = ns.OPTION_SETTINGS.druidForms2D.isAvailable
-    AddAvailabilityRefresh(separateDruidToggle, separateDruidLabel, ns.OPTION_SETTINGS.separateDruidPortraitSettings.isAvailable)
     y = y - 32
 
     local appearanceThemeRow = y
-    local refreshTheme, themeDropdown = AddDropdown("Theme", ns.THEME_CHOICES or {},
+    AddDropdown("Theme", ns.THEME_CHOICES or {},
         function()
             return ns.GetEffectiveBackgroundMode() == "MODERN" and "MODERN" or (ns.db.backgroundTheme or "MODERN")
         end,
@@ -674,7 +676,7 @@ local function BuildOptions()
             ns.ApplyBackgroundTheme(value)
         end, appearanceThemeRow, 140, LEFT, CONTROL_X)
 
-    local refreshBackground, backgroundDropdown = AddDropdown("Background", ns.BACKGROUND_TEXTURE_CHOICES or {},
+    AddDropdown("Background", ns.BACKGROUND_TEXTURE_CHOICES or {},
         function() return ns.db.backgroundChoice or "NONE" end,
         function(value)
             ns.ApplyBackgroundChoice(value)
@@ -682,7 +684,7 @@ local function BuildOptions()
     y = appearanceThemeRow - 36
 
     local appearanceFrameRow = y
-    local refreshBackgroundTexture, backgroundTextureDropdown = AddDropdown("Background Fill Mode", ns.BACKGROUND_FILL_CHOICES,
+    AddDropdown("Background Fill Mode", ns.BACKGROUND_FILL_CHOICES,
         function()
             if ns.db.backgroundStyle == "fill" or ns.db.backgroundStyle == "tile"
                 or ns.db.backgroundStyle == "stretch" then return ns.db.backgroundStyle end
@@ -694,30 +696,12 @@ local function BuildOptions()
             ns.ApplyBackgroundAppearance()
         end, appearanceFrameRow, 140, LEFT, CONTROL_X)
 
-    local refreshFrame, frameDropdown = AddDropdown("Frame", ns.FRAME_CHOICES or {},
+    AddDropdown("Frame", ns.FRAME_CHOICES or {},
         function() return ns.db.frameChoice or "BLACK_METAL" end,
         function(value)
             ns.ApplyFrameChoice(value)
         end, appearanceFrameRow, 140, LEFT + 270 + APPEARANCE_SHIFT, CONTROL_X + 220 + APPEARANCE_SHIFT)
     y = appearanceFrameRow - 36
-
-    local function RefreshThemeAvailability()
-        local modern = ns.db and ns.GetEffectiveBackgroundMode() == "MODERN"
-        local controls = { backgroundDropdown, frameDropdown, backgroundTextureDropdown }
-        for _, control in ipairs(controls) do
-            if control then
-                if modern then UIDropDownMenu_DisableDropDown(control)
-                else UIDropDownMenu_EnableDropDown(control) end
-            end
-        end
-    end
-    refreshers[#refreshers + 1] = function()
-        if refreshTheme then refreshTheme() end
-        if refreshBackground then refreshBackground() end
-        if refreshFrame then refreshFrame() end
-        if refreshBackgroundTexture then refreshBackgroundTexture() end
-        RefreshThemeAvailability()
-    end
 
     local function AddColorPicker(labelText, getColor, setColor, xOverride, rowYOverride, debugOnly)
         local backgroundHue = labelText == "Background hue"
@@ -737,6 +721,11 @@ local function BuildOptions()
         local function refresh()
             local color = getColor() or BLACK_COLOR
             fill:SetColorTexture(color[1], color[2], color[3], 1)
+            local available = swatch.gluOptionsCell.isAvailable
+            local enabled = not available or available()
+            swatch:SetEnabled(enabled)
+            swatch:SetAlpha(enabled and 1 or .45)
+            label:SetTextColor(enabled and 1 or .45, enabled and 1 or .45, enabled and 1 or .45)
         end
         swatch:SetScript("OnClick", function()
             OpenColorPicker(getColor(), function(r, g, b, alpha)
@@ -782,11 +771,8 @@ local function BuildOptions()
     local function AddColorsSection()
         AddSectionHeader("Colors", "colors")
 
-        local portraitHueSwatch
-        local portraitBorderButton
-
         AddSmallSectionLabel("Textures")
-        portraitHueSwatch = AddColorPicker("Background hue",
+        AddColorPicker("Background hue",
             function() return ns.db and ns.db.backgroundColor or BLACK_COLOR end,
             function(color)
                 ns.db.backgroundColor = color
@@ -799,13 +785,13 @@ local function BuildOptions()
                 ns.ApplyBackgroundAppearance()
             end, LEFT + 270, y)
         y = y - 34
-        portraitHueSwatch = AddColorPicker("Portrait ring hue",
+        AddColorPicker("Portrait ring hue",
             function() return ns.db and ns.db.portraitRingColor or WHITE_COLOR end,
             function(color)
                 ns.db.portraitRingColor = color
                 ns.RefreshPortraitRing()
             end, LEFT, y)
-        portraitBorderButton = AddColorPicker("Portrait border",
+        AddColorPicker("Portrait border",
             function() return ns.db and ns.db.colors and ns.db.colors.portraitBorder or WHITE_COLOR end,
             function(color)
                 ns.SetOptionColor("portraitBorder", color)
@@ -874,15 +860,6 @@ local function BuildOptions()
                 btn.fill:SetColorTexture(c[1], c[2], c[3], 1)
                 btn:Enable()
                 btn:SetAlpha(1)
-            end
-            local customRing = ns.db.portraitRingChoice and ns.db.portraitRingChoice ~= "NONE"
-            if portraitBorderButton then
-                if customRing then portraitBorderButton:Disable(); portraitBorderButton:SetAlpha(0.45)
-                else portraitBorderButton:Enable(); portraitBorderButton:SetAlpha(1) end
-            end
-            if portraitHueSwatch then
-                if customRing then portraitHueSwatch:Enable(); portraitHueSwatch:SetAlpha(1)
-                else portraitHueSwatch:Disable(); portraitHueSwatch:SetAlpha(0.45) end
             end
         end
         local timelineSwatch = AddColorPicker("Timeline colour", ns.GetTimelineColour, ns.SetTimelineColour,
@@ -1011,8 +988,7 @@ local function BuildOptions()
     local lockButton = AddSettingCheckbox("lockFramePosition", LEFT, appearanceToggleRow)
     local horizontalButton = AddSettingCheckbox("horizontalMode", LEFT + 270, appearanceToggleRow)
     y = appearanceToggleRow - 32
-    local compactButton, compactLabel = AddSettingCheckbox("compactMode", LEFT, y)
-    AddAvailabilityRefresh(compactButton, compactLabel, function() return not ns.db.horizontalMode end)
+    local compactButton = AddSettingCheckbox("compactMode", LEFT, y)
     local timelineButton = AddSettingCheckbox("showLevelTimeline", LEFT + 270, y)
     local nextUnlockButton
     y = y - 32
@@ -1168,8 +1144,7 @@ local function BuildOptions()
                 ns.RefreshVisualEffects()
             end }
     end
-    local classicCheck, _, gentleCheck, gentleLabel = AddSettingCheckboxPair("reducedMotion", "gentleEffects")
-    AddAvailabilityRefresh(gentleCheck, gentleLabel, ns.OPTION_SETTINGS.gentleEffects.isAvailable)
+    local classicCheck = AddSettingCheckboxPair("reducedMotion", "gentleEffects")
     classicCheck.gluOptionsCell.bottomGap = 12
 
     AddCheckboxPair(EffectToggle("Milestone Animations", "milestoneAnimations"),
@@ -1177,19 +1152,14 @@ local function BuildOptions()
     AddCheckbox("Max Level Celebration",
         function() return ns.db.maxLevelCelebration ~= false end,
         function(v) ns.db.maxLevelCelebration = v; ns.RefreshMaxLevelCelebration() end)
-    local highlightCheck, highlightLabel = AddCheckboxPair(EffectToggle("Highlight new abilities", "highlightNewAbilities"),
+    AddCheckboxPair(EffectToggle("Highlight new abilities", "highlightNewAbilities"),
         EffectToggle("Emphasize stat gains", "emphasizeStatGains"))
-    AddAvailabilityRefresh(highlightCheck, highlightLabel, ns.NewAbilitiesEnabled)
-    local revealCheck, revealLabel, hoverRevealCheck, hoverRevealLabel = AddSettingCheckboxPair("clickToRevealAbilities", "mouseoverRevealAbilities")
-    AddAvailabilityRefresh(revealCheck, revealLabel, ns.OPTION_SETTINGS.clickToRevealAbilities.isAvailable)
-    AddAvailabilityRefresh(hoverRevealCheck, hoverRevealLabel, ns.OPTION_SETTINGS.mouseoverRevealAbilities.isAvailable)
+    AddSettingCheckboxPair("clickToRevealAbilities", "mouseoverRevealAbilities")
     local portraitMotes = EffectToggle("Portrait motes", "portraitSparks")
     AddCheckbox(portraitMotes[1], portraitMotes[2], portraitMotes[3])
-    local _, _, weatherCheck, weatherLabel = AddSettingCheckboxPair("backgroundEmbers", "weatherMotes")
-    AddAvailabilityRefresh(weatherCheck, weatherLabel, ns.OPTION_SETTINGS.weatherMotes.isAvailable)
-    local _, _, edgeCheck, edgeLabel = AddCheckboxPair(EffectToggle("Portrait and ring settle", "portraitRingSettle"),
+    AddSettingCheckboxPair("backgroundEmbers", "weatherMotes")
+    AddCheckboxPair(EffectToggle("Portrait and ring settle", "portraitRingSettle"),
         EffectToggle("Frame edge glow", "frameEdgeGlow"))
-    AddAvailabilityRefresh(edgeCheck, edgeLabel, function() return ns.GetEffectiveBackgroundMode() ~= "MODERN" end)
     AddCheckboxPair(EffectToggle("Reveal dividers", "dividerReveal"),
         EffectToggle("Portrait ring glint", "portraitRingGlint"))
 
@@ -1470,6 +1440,7 @@ local function BuildOptions()
         ns.ClearCharacterLevelTimes(historyFrame.character)
         ns.RefreshOptionsPanel()
     end)
+    historyReset.gluOptionsCell.isAvailable = function() return historyFrame.character ~= nil end
     y = y - 32
     AddLabel("Only characters with recorded level times are listed. Missing levels are shown as a dash.", y, LEFT)
     y = y - 32
@@ -1489,55 +1460,40 @@ local function BuildOptions()
     AddSectionHeader("Trainer Data", "trainer_data")
 
     AddSettingCheckbox("showNewAbilities", LEFT, y)
-    local scrollCheck, scrollLabel = AddCheckbox("Use horizontal scrolling",
+    AddCheckbox("Use horizontal scrolling",
         function() return ns.db.useHorizontalAbilityScroll end,
         function(v) ns.db.useHorizontalAbilityScroll = v end, LEFT + 270, y)
-    AddAvailabilityRefresh(scrollCheck, scrollLabel, ns.NewAbilitiesEnabled)
     y = y - 32
 
     AddCheckbox("Check trainer lists for catalogue changes",
         function() return ns.db.monitorTrainerChanges ~= false end,
         function(value) ns.db.monitorTrainerChanges = value end, LEFT, y)
 
-    local autoScanCheck, autoScanLabel = AddCheckbox("Automatically save trainer data",
+    AddCheckbox("Automatically save trainer data",
         function() return ns.CanCaptureTrainerData() and ns.db.autoScanTrainers end,
         function(v) ns.db.autoScanTrainers = v end, LEFT + 270, y)
-    AddAvailabilityRefresh(autoScanCheck, autoScanLabel, function()
-        return ns.CanCaptureTrainerData()
-    end)
     y = y - 32
 
-    local costCheck, costLabel, tooltipCosts, tooltipCostsLabel = AddSettingCheckboxPair("showTrainerCosts", "showTrainerCostsInTooltips")
-    AddAvailabilityRefresh(costCheck, costLabel, ns.TrainerAbilitiesEnabled)
+    local _, _, tooltipCosts = AddSettingCheckboxPair("showTrainerCosts", "showTrainerCostsInTooltips")
     tooltipCosts.gluOptionsCell.isVisible = ns.SupportsTrainerData
-    AddAvailabilityRefresh(tooltipCosts, tooltipCostsLabel, ns.TrainerAbilitiesEnabled)
 
-    local petCheck, petLabel, hunterPetCheck, hunterPetLabel = AddSettingCheckboxPair("showWarlockPetSkills", "showHunterPetSkills")
-    AddAvailabilityRefresh(petCheck, petLabel, ns.OPTION_SETTINGS.showWarlockPetSkills.isAvailable)
-    AddAvailabilityRefresh(hunterPetCheck, hunterPetLabel, ns.OPTION_SETTINGS.showHunterPetSkills.isAvailable)
+    AddSettingCheckboxPair("showWarlockPetSkills", "showHunterPetSkills")
 
-    local beastCheck, beastLabel = AddSettingCheckbox("showSavedBeastTraining", LEFT, y)
+    local beastCheck = AddSettingCheckbox("showSavedBeastTraining", LEFT, y)
     beastCheck.gluOptionsCell.isVisible = function()
         local _, class = UnitClass("player")
         return ns.SupportsTrainerData() and class == "HUNTER"
     end
-    AddAvailabilityRefresh(beastCheck, beastLabel, ns.OPTION_SETTINGS.showSavedBeastTraining.isAvailable)
     y = y - 32
 
-    local weaponCheck, weaponLabel = AddCheckbox("Show unlearned weapon skills",
+    AddCheckbox("Show unlearned weapon skills",
         function() return ns.db.showWeaponSkills end,
         function(v) if not ns.db.horizontalMode then ns.db.showWeaponSkills = v end end, LEFT, y)
-    local filterPetCheck, filterPetLabel = AddSettingCheckbox("filterWarlockPetByActivePet", LEFT + 270, y)
+    AddSettingCheckbox("filterWarlockPetByActivePet", LEFT + 270, y)
     y = y - 32
-    AddAvailabilityRefresh(weaponCheck, weaponLabel, ns.WeaponTrainingAvailable)
-    AddAvailabilityRefresh(filterPetCheck, filterPetLabel, ns.OPTION_SETTINGS.filterWarlockPetByActivePet.isAvailable)
 
-    for index, filter in ipairs(ns.ABILITY_FILTERS) do
-        local check, label = AddSettingCheckbox(filter.key, LEFT + (index - 1) * 175, y)
-        if filter.trainerOnly then check.gluOptionsCell.isVisible = ns.SupportsTrainerData end
-        AddAvailabilityRefresh(check, label, filter.isAvailable)
-    end
-    y = y - 32
+    AddDropdown("Ability filter", ns.GetAbilityFilterChoices,
+        ns.GetAbilityFilter, ns.SetAbilityFilter)
 
     AddButton("Export trainer report", 180, LEFT, y, function()
         ns.OpenTrainerReport()
@@ -1547,7 +1503,7 @@ local function BuildOptions()
     AddSectionHeader("Sound", "sound")
     local soundRefreshStart = #refreshers + 1
 
-    local playCheck, playLabel, muteCheck, muteLabel = AddCheckboxPair({
+    AddCheckboxPair({
         "Play sound on level up",
         function() return not ns.UsesNativeLevelUpSound() and ns.db.playSound end,
         function(v) ns.db.playSound = v; ns.SoundSelectionChanged() end,
@@ -1560,15 +1516,11 @@ local function BuildOptions()
             ns.ApplyAddonState(false)
         end,
     })
-    AddAvailabilityRefresh(playCheck, playLabel, function() return not ns.UsesNativeLevelUpSound() end)
-    AddAvailabilityRefresh(muteCheck, muteLabel, function() return not ns.UsesNativeLevelUpSound() end)
-    local themeSoundsCheck, themeSoundsLabel = AddSettingCheckboxPair("useThemeSounds", "useGLUSounds")
-    AddAvailabilityRefresh(themeSoundsCheck, themeSoundsLabel, ns.OPTION_SETTINGS.useThemeSounds.isAvailable)
+    AddSettingCheckboxPair("useThemeSounds", "useGLUSounds")
 
     local refreshCustomSound -- assigned below
     local refreshSoundChoice
     local refreshCustomSoundChoice
-    local customSoundDropdown
 
     local function GetCustomSoundChoices()
         local choices = {}
@@ -1628,9 +1580,9 @@ local function BuildOptions()
             value:SetText(string.format("%d%%", math.floor(ns.db.soundVolume * 100 + 0.5)))
         end)
         LayoutCell("slider", y, LEFT, label, slider, { label, slider, value }, nil, { value = value })
-        slider:SetScript("OnMouseUp", function() if ns.CanAdjustSoundVolume() then ns.PlayLevelUpSound(true) end end)
+        slider:SetScript("OnMouseUp", function() if ns.IsOptionAvailable("soundVolume") then ns.PlayLevelUpSound(true) end end)
         refreshers[#refreshers + 1] = function()
-            local enabled = ns.CanAdjustSoundVolume()
+            local enabled = ns.IsOptionAvailable("soundVolume")
             slider:SetValue(tonumber(ns.db.soundVolume) or 1)
             slider:SetEnabled(enabled)
             slider:SetAlpha(enabled and 1 or .45)
@@ -1660,18 +1612,17 @@ local function BuildOptions()
                 value:SetText(string.format("%d%%", math.floor(ns.GetAnimationSoundVolume(spec.cue) * 100 + .5)))
             end)
             slider:SetScript("OnMouseUp", function()
-                if ns.CanAdjustAnimationSoundVolume() then ns.PlayAnimationSound(spec.cue) end
+                ns.PreviewAnimationSoundVolume(spec.cue)
             end)
             LayoutCell("slider", rowY, left, label, slider, {label, slider, value}, nil,
                 {value=value, isVisible=spec.isVisible})
             refreshers[#refreshers + 1] = function()
-                local enabled = ns.CanAdjustAnimationSoundVolume()
+                local enabled = ns.IsOptionAvailable(spec.key)
                 slider:SetValue(ns.GetAnimationSoundVolume(spec.cue));slider:SetEnabled(enabled)
                 slider:SetAlpha(enabled and 1 or .45)
                 label:SetTextColor(enabled and 1 or .45, enabled and 1 or .45, enabled and 1 or .45)
                 value:SetTextColor(enabled and 1 or .45, enabled and 1 or .45, enabled and 1 or .45)
-                value:SetText(enabled and string.format("%d%%", math.floor(ns.GetAnimationSoundVolume(spec.cue) * 100 + .5))
-                    or ns.L("Uses game volume"))
+                value:SetText(ns.GetAnimationSoundVolumeLabel(spec.cue))
             end
         end
         y = rowY - 32
@@ -1697,7 +1648,6 @@ local function BuildOptions()
                 end
             end)
 
-        customSoundDropdown = _G["GnomeLevelUpDropdown" .. dropdownCount]
 
         y = y - 2
         rowY = y
@@ -1740,18 +1690,23 @@ local function BuildOptions()
             self:ClearFocus()
         end)
         local customSoundLabel = AddLabel("Custom sound file", rowY)
-        LayoutCell("edit", rowY, LEFT, customSoundLabel, edit, { customSoundLabel, edit })
+        LayoutCell("edit", rowY, LEFT, customSoundLabel, edit, { customSoundLabel, edit }, nil,
+            { optionKey = "customSoundFile" })
+        local displayedSoundFile
         refreshCustomSound = function()
-            edit:SetText(ns.db.customSoundFile or "")
-            local enabled = ns.GetLevelUpSoundChoice() == "CUSTOM"
+            local enabled = ns.IsOptionAvailable("customSoundFile")
+            local saved = ns.db.customSoundFile or ""
+            -- A new sound selection replaces the field; unrelated refreshes keep edits.
+            if not edit:HasFocus() or saved ~= displayedSoundFile or not enabled then
+                edit:SetText(saved)
+                displayedSoundFile = saved
+            end
             if enabled then
                 edit:Enable()
                 customSoundLabel:SetTextColor(1, 1, 1)
-                UIDropDownMenu_EnableDropDown(customSoundDropdown)
             else
                 edit:Disable()
                 customSoundLabel:SetTextColor(0.5, 0.5, 0.5)
-                UIDropDownMenu_DisableDropDown(customSoundDropdown)
             end
         end
         refreshers[#refreshers + 1] = refreshCustomSound
@@ -1781,6 +1736,7 @@ local function BuildOptions()
         if not ns.db then return end
         -- Sound switches only change availability; layout owns visibility.
         for index = soundRefreshStart, soundRefreshEnd do refreshers[index]() end
+        ns.RefreshOptionTooltip()
     end
 
     do
@@ -1825,7 +1781,7 @@ local function BuildOptions()
             end)
         end)
         refreshers[#refreshers + 1] = function()
-            local canModify = ns.GetActiveProfileName() ~= "Default"
+            local canModify = ns.IsOptionAvailable("renameProfile")
             rename:SetEnabled(canModify)
             delete:SetEnabled(canModify)
         end

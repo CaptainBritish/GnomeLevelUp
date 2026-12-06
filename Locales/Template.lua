@@ -831,3 +831,59 @@ RegisterLocaleBuilder("xxXX", function() return {
     ["Cleared all scanned trainer data. Visit a trainer again to re-scan it."] = "Cleared all scanned trainer data. Visit a trainer again to re-scan it.",
     ["Commands:"] = "Commands:",
 } end)
+
+RegisterLocaleBuilder("xxXX", function() return {
+    ["Select Custom Sound in the Sound selection drop-down list to access these options."] = "Select Custom Sound in the Sound selection drop-down list to access these options.",
+} end)
+
+RegisterLocaleBuilder("xxXX", function() return {
+    ["Adjust GLU's built-in effects. The slider previews a GLU sound. Custom files and theme sounds use their own volume."] = "Adjust GLU's built-in effects. The slider previews a GLU sound. Custom files and theme sounds use their own volume.",
+    ["Adjust GLU's built-in ability reveal sounds. The slider previews a GLU sound. Custom files and theme sounds use their own volume."] = "Adjust GLU's built-in ability reveal sounds. The slider previews a GLU sound. Custom files and theme sounds use their own volume.",
+} end)
+
+RegisterLocaleBuilder("xxXX", function() return {
+    ["Enable \"%s\" to use this option."] = "Enable \"%s\" to use this option.",
+    ["Disable \"%s\" to use this option."] = "Disable \"%s\" to use this option.",
+    ["This option is only available to Hunters."] = "This option is only available to Hunters.",
+    ["This option is only available to Warlocks."] = "This option is only available to Warlocks.",
+    ["This option is only available to Druids."] = "This option is only available to Druids.",
+    ["Trainer options are only available in WoW: Forever."] = "Trainer options are only available in WoW: Forever.",
+    ["Select a textured theme to use this option."] = "Select a textured theme to use this option.",
+    ["Select a custom theme pack to use its sounds."] = "Select a custom theme pack to use its sounds.",
+    ["Select a portrait ring to change its hue."] = "Select a portrait ring to change its hue.",
+    ["Select \"No portrait ring\" to change the portrait border colour."] = "Select \"No portrait ring\" to change the portrait border colour.",
+    ["This client does not provide weather information."] = "This client does not provide weather information.",
+    ["Bundled trainer data is already available. Enable debug mode to capture trainer data."] = "Bundled trainer data is already available. Enable debug mode to capture trainer data.",
+    ["Choose a replacement level-up sound to use this option."] = "Choose a replacement level-up sound to use this option.",
+    ["This client does not support separate sound volume controls."] = "This client does not support separate sound volume controls.",
+    ["The selected sound uses game or theme volume and cannot be adjusted here."] = "The selected sound uses game or theme volume and cannot be adjusted here.",
+    ["Select a profile other than Default to rename or delete it."] = "Select a profile other than Default to rename or delete it.",
+    ["Select a character with recorded level times first."] = "Select a character with recorded level times first.",
+    ["Select Player 3D portrait to use this option."] = "Select Player 3D portrait to use this option.",
+} end)
+
+RegisterLocaleBuilder("xxXX", function() return {
+    ["Enabling this turns off \"%s\"."] = "Enabling this turns off \"%s\".",
+    ["Enabling this turns off \"%s\" and \"%s\"."] = "Enabling this turns off \"%s\" and \"%s\".",
+} end)
+
+RegisterLocaleBuilder("xxXX", function() return {
+    ["Ability filter"] = "Ability filter",
+    ["No filter"] = "No filter",
+    ["This level only"] = "This level only",
+    ["Latest rank only"] = "Latest rank only",
+    ["Choose one filter for the abilities shown in the popup."] = "Choose one filter for the abilities shown in the popup.",
+    ["Show all available abilities without a level or rank filter."] = "Show all available abilities without a level or rank filter.",
+    ["Temporarily disabled by \"%s\". Your saved setting returns when it is turned off."] = "Temporarily disabled by \"%s\". Your saved setting returns when it is turned off.",
+    ["Using a 2D portrait while in Druid form. Your 3D portrait selection and adjustments are kept."] = "Using a 2D portrait while in Druid form. Your 3D portrait selection and adjustments are kept.",
+    ["%s (temporarily overridden)"] = "%s (temporarily overridden)",
+} end)
+
+RegisterLocaleBuilder("xxXX", function() return {
+    ["Adjust supported GLU and theme effects. Previews use the active sound source; audio files use game volume."] = "Adjust supported GLU and theme effects. Previews use the active sound source; audio files use game volume.",
+    ["Adjust supported GLU and theme ability reveal sounds. Previews use the active sound source; audio files use game volume."] = "Adjust supported GLU and theme ability reveal sounds. Previews use the active sound source; audio files use game volume.",
+    ["The selected sounds are audio files and use the game's volume settings."] = "The selected sounds are audio files and use the game's volume settings.",
+    ["Enable \"Use GLU Sounds\" or \"Use Theme Sounds\" to use this option."] = "Enable \"Use GLU Sounds\" or \"Use Theme Sounds\" to use this option.",
+    ["No sounds are enabled for this group."] = "No sounds are enabled for this group.",
+    ["Only some selected sounds support volume adjustment. Audio files keep using game volume."] = "Only some selected sounds support volume adjustment. Audio files keep using game volume.",
+} end)

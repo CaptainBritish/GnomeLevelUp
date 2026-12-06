@@ -371,9 +371,9 @@ function ns.TrainerCostsInTooltips()
 end
 
 ns.ABILITY_FILTERS = {
-    { key = "showOnlyCurrentLevelSkills", label = "Only skills unlocked at this level", isAvailable = ns.NewAbilitiesEnabled },
-    { key = "showOnlyNewSkills", label = "Hide rank upgrades", isAvailable = ns.TrainerAbilitiesEnabled, trainerOnly = true },
-    { key = "showLatestTrainingRanks", label = "Only show the latest spell rank", isAvailable = ns.TrainerAbilitiesEnabled, trainerOnly = true },
+    { key = "showOnlyCurrentLevelSkills", label = "Only skills unlocked at this level", choiceLabel = "This level only" },
+    { key = "showOnlyNewSkills", label = "Hide rank upgrades", trainerOnly = true },
+    { key = "showLatestTrainingRanks", label = "Only show the latest spell rank", choiceLabel = "Latest rank only", trainerOnly = true },
 }
 
 local function ClearOtherAbilityFilters(settings, selectedKey)
@@ -407,7 +407,6 @@ end
 ns.OPTION_SETTINGS = {
     abilityCostSize = { label = "Ability Cost Size", minimum = 8, maximum = 20, step = 1,
         description = "Adjust the size of ability prices for the current layout.",
-        isAvailable = ns.TrainerCostsEnabled,
         get = ns.GetAbilityCostSize,
         set = function(value)
             ns.db[AbilityCostSizeKey()] = value
@@ -419,7 +418,6 @@ ns.OPTION_SETTINGS = {
         set = function(value) ns.db.duration = value end,
         format = function(value) return string.format("%ds", value) end },
     secondaryStatStartPercent = { label = "Switch to secondary stats at", minimum = 25, maximum = 75, step = 5,
-        isAvailable = function() return ns.db.showSecondaryStats == true end,
         get = function() return ns.GetSecondaryStatStartPercent() end,
         set = function(value) ns.db.secondaryStatStartPercent = math.max(25, math.min(75, tonumber(value) or 50)) end,
         format = function(value) return string.format("%.0f%%", value) end },
@@ -436,14 +434,27 @@ for _, setting in ipairs(ns.TEXT_SIZE_SETTINGS) do
         format = function(value) return string.format("%.0f%%", value * 100) end }
 end
 
-local function SharedToggle(key, label, changed, description, available)
-    ns.OPTION_SETTINGS[key] = { label = label, description = description, isAvailable = available,
+ns.OPTION_EXCLUSIVE_GROUPS = {
+    {"clickToRevealAbilities", "mouseoverRevealAbilities"},
+    {"screenshotMilestones", "screenshotEveryLevel"},
+    {"backgroundEmbers", "weatherMotes"},
+}
+local exclusiveSettings = {}
+for _, group in ipairs(ns.OPTION_EXCLUSIVE_GROUPS) do
+    for _, key in ipairs(group) do exclusiveSettings[key] = group end
+end
+
+local function SharedToggle(key, label, changed, description)
+    ns.OPTION_SETTINGS[key] = { label = label, description = description, exclusiveWith = exclusiveSettings[key],
         get = function()
             if key == "compactMode" and ns.db.horizontalMode then return true end
             return ns.db[key] == true
         end,
         set = function(value)
             ns.db[key] = value == true
+            if ns.db[key] and exclusiveSettings[key] then
+                for _, other in ipairs(exclusiveSettings[key]) do if other ~= key then ns.db[other] = false end end
+            end
             if changed then changed(ns.db[key]) end
         end }
 end
@@ -451,52 +462,65 @@ local function RefreshAbilityOptions()
     ns.RefreshPopupContent()
     if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
 end
+function ns.GetAbilityFilterChoices()
+    local choices = {{ value = "NONE", label = "No filter" }}
+    for _, filter in ipairs(ns.ABILITY_FILTERS) do
+        if not filter.trainerOnly or ns.SupportsTrainerData() then
+            choices[#choices + 1] = { value = filter.key, label = filter.choiceLabel or filter.label }
+        end
+    end
+    return choices
+end
+
+function ns.GetAbilityFilter()
+    for _, filter in ipairs(ns.ABILITY_FILTERS) do
+        if ns.db[filter.key] and (not filter.trainerOnly or ns.SupportsTrainerData()) then return filter.key end
+    end
+    return "NONE"
+end
+
+function ns.SetAbilityFilter(value)
+    if not ns.NewAbilitiesEnabled() then return false end
+    for _, choice in ipairs(ns.GetAbilityFilterChoices()) do
+        if choice.value == value then
+            for _, filter in ipairs(ns.ABILITY_FILTERS) do ns.db[filter.key] = filter.key == value end
+            RefreshAbilityOptions()
+            return true
+        end
+    end
+    return false
+end
+
 function ns.PetTrainingOptionsAvailable(class)
     local _, playerClass = UnitClass("player")
     return playerClass == class and ns.TrainerAbilitiesEnabled()
 end
 for _, option in ipairs({
-    { "showHunterPetSkills", "Show Hunter pet abilities", "HUNTER" },
-    { "showWarlockPetSkills", "Show Warlock pet abilities", "WARLOCK" },
-    { "filterWarlockPetByActivePet", "Filter grimoires by active pet", "WARLOCK" },
+    { "showHunterPetSkills", "Show Hunter pet abilities" },
+    { "showWarlockPetSkills", "Show Warlock pet abilities" },
+    { "filterWarlockPetByActivePet", "Filter grimoires by active pet" },
 }) do
-    local key, label, class = option[1], option[2], option[3]
-    SharedToggle(key, label, RefreshAbilityOptions, nil, function() return ns.PetTrainingOptionsAvailable(class) end)
+    local key, label = option[1], option[2]
+    SharedToggle(key, label, RefreshAbilityOptions)
 end
 SharedToggle("showNewAbilities", "Show new abilities", RefreshAbilityOptions)
-SharedToggle("clickToRevealAbilities", "Click to reveal abilities", function(enabled)
-    if enabled then ns.db.mouseoverRevealAbilities = false end
+SharedToggle("clickToRevealAbilities", "Click to reveal abilities", function()
     RefreshAbilityOptions()
     if ns.RefreshPreviewSuspension then ns.RefreshPreviewSuspension() end
-end, "Hide abilities in boxes until clicked, with a bigger reveal for new skills. Keeps the popup open until all boxes are revealed. Unavailable with click-through enabled.",
-    function() return ns.NewAbilitiesEnabled() and not ns.db.clickThrough end)
-SharedToggle("mouseoverRevealAbilities", "Mouseover to reveal abilities", function(enabled)
-    if enabled then ns.db.clickToRevealAbilities = false end
+end, "Hide abilities in boxes until clicked, with a bigger reveal for new skills. Keeps the popup open until all boxes are revealed. Unavailable with click-through enabled.")
+SharedToggle("mouseoverRevealAbilities", "Mouseover to reveal abilities", function()
     RefreshAbilityOptions()
     if ns.RefreshPreviewSuspension then ns.RefreshPreviewSuspension() end
-end, "Hide abilities in boxes and play their reveal when the mouse moves over them. Keeps the popup open until all boxes are revealed. Unavailable with click-through enabled.",
-    function() return ns.NewAbilitiesEnabled() and not ns.db.clickThrough end)
+end, "Hide abilities in boxes and play their reveal when the mouse moves over them. Keeps the popup open until all boxes are revealed. Unavailable with click-through enabled.")
 SharedToggle("showSavedBeastTraining", "Show saved Beast Training skills", RefreshAbilityOptions,
-    "Experimental feature; may cause issues. Show unlearned skills from your current pet's saved Beast Training list. Open Beast Training to refresh it; saved availability may be out of date and newly available skills may be missing.",
-    function()
-        return ns.PetTrainingOptionsAvailable("HUNTER") and ns.db.showHunterPetSkills ~= false
-    end)
-SharedToggle("showTrainerCosts", "Show learning costs", RefreshAbilityOptions, nil, ns.TrainerAbilitiesEnabled)
+    "Experimental feature; may cause issues. Show unlearned skills from your current pet's saved Beast Training list. Open Beast Training to refresh it; saved availability may be out of date and newly available skills may be missing.")
+SharedToggle("showTrainerCosts", "Show learning costs", RefreshAbilityOptions)
 SharedToggle("showTrainerCostsInTooltips", "Show prices in tooltips", RefreshAbilityOptions,
-    "Show full learning costs when hovering over abilities.", ns.TrainerAbilitiesEnabled)
-for _, filter in ipairs(ns.ABILITY_FILTERS) do
-    local key = filter.key
-    SharedToggle(key, filter.label, function(enabled)
-        if enabled then ClearOtherAbilityFilters(ns.db, key) end
-        RefreshAbilityOptions()
-    end, nil, filter.isAvailable)
-end
-SharedToggle("screenshotMilestones", "Screenshot milestones", function(enabled)
-    if enabled then ns.db.screenshotEveryLevel = false end
+    "Show full learning costs when hovering over abilities.")
+SharedToggle("screenshotMilestones", "Screenshot milestones", function()
     if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
 end)
-SharedToggle("screenshotEveryLevel", "Screenshot every level", function(enabled)
-    if enabled then ns.db.screenshotMilestones = false end
+SharedToggle("screenshotEveryLevel", "Screenshot every level", function()
     if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
 end)
 SharedToggle("screenshotPersonalBests", "Screenshot personal bests", nil,
@@ -507,24 +531,17 @@ local function RefreshBackgroundMotes()
     ns.RefreshVisualEffects()
     if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
 end
-SharedToggle("backgroundEmbers", "Background motes", function(enabled)
-    if enabled then ns.db.weatherMotes = false end
-    RefreshBackgroundMotes()
-end)
-SharedToggle("weatherMotes", "Weather motes", function()
-    ns.NormalizeBackgroundMotes(ns.db)
-    RefreshBackgroundMotes()
-end, nil, function() return not ns.db.reducedMotion and ns.HasWeatherAPI() end)
+SharedToggle("backgroundEmbers", "Background motes", RefreshBackgroundMotes)
+SharedToggle("weatherMotes", "Weather motes", RefreshBackgroundMotes)
 SharedToggle("horizontalMode", "Horizontal layout", function(value)
     ns.SetHorizontalMode(value); ns.RefreshPopupLayout()
 end, "Arrange portrait, stats and abilities side by side.")
 SharedToggle("compactMode", "Compact Layout", function() ns.RefreshPopupLayout() end,
-    "Use a smaller vertical popup with less empty space.", function() return not ns.db.horizontalMode end)
+    "Use a smaller vertical popup with less empty space.")
 SharedToggle("reducedMotion", "Classic Mode", function() ns.RefreshVisualEffects() end,
     "No decorative animations, similar to earlier GLU releases.")
 SharedToggle("gentleEffects", "Gentler effects", function() ns.RefreshVisualEffects() end,
-    "Soften bright flashes and reduce sparkles while keeping movement and ability reveals. Your individual effect settings are preserved.",
-    function() return not ns.db.reducedMotion end)
+    "Soften bright flashes and reduce sparkles while keeping movement and ability reveals. Your individual effect settings are preserved.")
 function ns.GetEffectIntensity()
     return ns.db and ns.db.gentleEffects == true and .35 or 1
 end
@@ -565,8 +582,7 @@ SharedToggle("useThemeSounds", "Use Theme Sounds", function(value)
     if not value then ns.StopAnimationSounds() end
     if ns.levelUpFrame and ns.levelUpFrame:IsShown() then ns.RefreshVisualEffects() end
     if ns.RefreshSoundOptions then ns.RefreshSoundOptions() end
-end, "Play the theme's animation sounds without changing your level-up sound.",
-    function() return ns.GetEffectiveBackgroundMode() == "CUSTOM" and ns.IsThemePackKey(ns.db.backgroundTheme) end)
+end, "Play the theme's animation sounds without changing your level-up sound.")
 SharedToggle("useGLUSounds", "Use GLU Sounds", function(value)
     if not value then ns.StopAnimationSounds() end
     if ns.levelUpFrame and ns.levelUpFrame:IsShown() then ns.RefreshVisualEffects() end
@@ -574,14 +590,12 @@ SharedToggle("useGLUSounds", "Use GLU Sounds", function(value)
 end, "Play GLU's animation sounds without changing your level-up sound.")
 SharedToggle("classColourPortraitBackground", "Class-coloured portrait background", function()
     ns.RefreshPortraitRing()
-end, "Fill the background behind the 3D player portrait with your class colour.",
-    function() return ns.db.portraitMode == "player3d" end)
+end, "Fill the background behind the 3D player portrait with your class colour.")
 SharedToggle("druidForms2D", "Force 2D portraits in Druid forms", function()
     ns.RefreshClassIcon()
     ns.RefreshPopupLayout()
     if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
-end, "Use a 2D portrait while transformed and restore the selected portrait when leaving form.",
-    function() local _, class = UnitClass("player"); return class == "DRUID" end)
+end, "Use a 2D portrait while transformed and restore the selected portrait when leaving form.")
 
 local function RefreshTimeline()
     if ns.RefreshLevelTimeline then ns.RefreshLevelTimeline() end
@@ -594,10 +608,6 @@ ns.OPTION_SETTINGS.separateDruidPortraitSettings = {
     label = "Separate settings for each Druid form",
     description = "Save separate 3D portrait adjustments for each Druid form on this character. Disable forced 2D portraits to use this option.",
     get = ns.SeparateDruidPortraitSettings,
-    isAvailable = function()
-        local _, class = UnitClass("player")
-        return class == "DRUID" and ns.db.druidForms2D == false
-    end,
     set = function(value)
         GnomeLevelUpCharacterDB = GnomeLevelUpCharacterDB or {}
         GnomeLevelUpCharacterDB.separateDruidPortraitSettings = value == true
@@ -615,8 +625,7 @@ function ns.LevelTimelineEnabled()
     return ns.db.showLevelTimeline == true
 end
 SharedToggle("showTimelineNextUnlock", "Look ahead for timeline abilities", RefreshTimeline,
-    "If the last timeline level has no abilities, show the next level with unlocks beneath it.",
-    function() return ns.LevelTimelineEnabled() and ns.NewAbilitiesEnabled() end)
+    "If the last timeline level has no abilities, show the next level with unlocks beneath it.")
 
 function ns.GetTimelineColour()
     return (ns.db.timelineClassColour ~= false and ns.GetClassColor("level")) or ns.db.timelineColour or defaults.timelineColour
@@ -638,9 +647,7 @@ for _, option in ipairs({
 }) do
     local key = option.key
     ns.OPTION_SETTINGS[key] = {
-        label = option.label, description = option.description, isAvailable = function()
-            return ns.LevelTimelineEnabled() and (key ~= "timelineSkillCount" or ns.NewAbilitiesEnabled())
-        end,
+        label = option.label, description = option.description,
         minimum = option.min, maximum = option.max, step = option.step,
         get = function() return math.floor(math.max(option.min, math.min(option.max, tonumber(ns.db[key]) or defaults[key]))) end,
         set = function(value)
@@ -656,7 +663,10 @@ for _, option in ipairs({
 end
 
 ns.OPTION_SETTINGS_BY_LABEL = {}
-for _, setting in pairs(ns.OPTION_SETTINGS) do ns.OPTION_SETTINGS_BY_LABEL[setting.label] = setting end
+for key, setting in pairs(ns.OPTION_SETTINGS) do
+    setting.key = key
+    ns.OPTION_SETTINGS_BY_LABEL[setting.label] = setting
+end
 function ns.AdjustNumericOption(key, direction)
     local setting = ns.OPTION_SETTINGS[key]
     if setting.isAvailable and not setting.isAvailable() then return end
@@ -1437,8 +1447,11 @@ local function PlaySoundReference(reference, channel, volume, soundKit)
     if type(PlaySound) == "function" then return PlaySound(reference, channel, false) end
 end
 
-local function PlayThemeSound(sound, channel)
-    return PlaySoundReference(sound.soundKit or SharedSound(sound.media), channel, sound.volume, sound.soundKit ~= nil)
+local function PlayThemeSound(sound, channel, scale)
+    if not sound then return false end
+    local volume = sound.volume
+    if sound.soundKit and scale ~= nil then volume = (volume or 1) * scale end
+    return PlaySoundReference(sound.soundKit or SharedSound(sound.media), channel, volume, sound.soundKit ~= nil)
 end
 
 function ns.GetLevelUpSoundChoice()
@@ -2037,8 +2050,12 @@ end
 function ns.CanAdjustSoundVolume()
     if ns.UsesNativeLevelUpSound()
         or not C_Sound or type(C_Sound.PlaySound) ~= "function" then return false end
-    if ns.db.customSoundFile and ns.db.customSoundFile ~= "" then return false end
     local selected = ns.GetLevelUpSoundChoice()
+    if selected == "THEME" then
+        local sound = GetThemeSound("levelUp")
+        return sound ~= nil and sound.soundKit ~= nil and sound.volume ~= 0
+    end
+    if ns.db.customSoundFile and ns.db.customSoundFile ~= "" then return false end
     for _, choice in ipairs(ns.SOUND_CHOICES) do
         if choice.value == selected then
             return choice.id ~= nil and not choice.fileID
@@ -2091,7 +2108,7 @@ function ns.PlayLevelUpSound(force, isLevelUpPreview)
     local function PlaySelectedSound()
         local channel = db.soundChannel or "Master"
         local wanted = ns.GetLevelUpSoundChoice()
-        if wanted == "THEME" then return PlayThemeSound(GetThemeSound("levelUp"), channel) end
+        if wanted == "THEME" then return PlayThemeSound(GetThemeSound("levelUp"), channel, SoundVolume()) end
         local sharedName = SharedSoundName(wanted)
         local sharedReference = sharedName and SharedSound(sharedName)
         if sharedReference then
@@ -2174,6 +2191,7 @@ function ns.SetAnimationSoundID(cue, value)
     if defaults[key] == nil or value == nil then return false end
     ns.StopAnimationSound(cue)
     ns.db[key] = value
+    if ns.RefreshSoundOptions then ns.RefreshSoundOptions() end
     return true
 end
 
@@ -2212,8 +2230,8 @@ local function GetThemeAnimationSound(cue)
 end
 
 ns.ANIMATION_VOLUME_SETTINGS = {
-    {label="Effect volume", cue="starburst"},
-    {label="Reveal volume", cue="revealNewSkill", isVisible=function()
+    {key="effectSoundVolume", label="Effect volume", cue="starburst"},
+    {key="revealSoundVolume", label="Reveal volume", cue="revealNewSkill", isVisible=function()
         return ns.db and (ns.db.clickToRevealAbilities == true or ns.db.mouseoverRevealAbilities == true)
     end},
 }
@@ -2224,41 +2242,97 @@ function ns.GetAnimationSoundVolume(cue)
     local key = AnimationVolumeKey(cue)
     return math.max(0, math.min(1, tonumber(ns.db and ns.db[key]) or defaults[key]))
 end
-function ns.CanAdjustAnimationSoundVolume()
-    return ns.db and ns.db.useGLUSounds == true and C_Sound ~= nil and type(C_Sound.PlaySound) == "function"
+-- Playback, previews and slider availability must agree on the selected source.
+local function ResolveAnimationSound(cue)
+    if not ns.db then return end
+    if ns.db.useGLUSounds then
+        local override = AnimationSounds(cue)
+        if override.ids[1] > 0 then return "override", override.ids end
+    end
+    local themeSound = GetThemeAnimationSound(cue)
+    if themeSound then return "theme", themeSound end
+    if ns.db.useGLUSounds and animationSoundDefaults[cue] then return "builtin", animationSoundDefaults[cue] end
 end
+
+local function IsAdjustableAnimationSound(kind, sound)
+    return sound ~= nil and (kind == "builtin" or kind == "theme" and sound.soundKit ~= nil and sound.volume ~= 0)
+end
+
+function ns.GetAnimationSoundVolumeState(cue)
+    local group = AnimationVolumeKey(cue)
+    local kits, files = false, false
+    for _, spec in ipairs(ns.ANIMATION_SOUND_SETTINGS) do
+        if AnimationVolumeKey(spec.cue) == group then
+            local kind, sound = ResolveAnimationSound(spec.cue)
+            if sound then
+                if IsAdjustableAnimationSound(kind, sound) then kits = true
+                elseif kind == "override" or kind == "theme" and sound.volume ~= 0 then files = true end
+            end
+        end
+    end
+    if not kits then return false, files and "files" or "off" end
+    if not C_Sound or type(C_Sound.PlaySound) ~= "function" then return false, "client" end
+    return true, files and "mixed" or nil
+end
+
+function ns.CanAdjustAnimationSoundVolume(cue)
+    return (ns.GetAnimationSoundVolumeState(cue))
+end
+function ns.GetAnimationSoundVolumeLabel(cue)
+    local enabled, state = ns.GetAnimationSoundVolumeState(cue)
+    if enabled then return string.format("%d%%", math.floor(ns.GetAnimationSoundVolume(cue) * 100 + .5)) end
+    return ns.L(state == "off" and "Off" or "Uses game volume")
+end
+
 function ns.SetAnimationSoundVolume(cue, value)
     local key = AnimationVolumeKey(cue)
     ns.db[key] = math.max(0, math.min(1, tonumber(value) or defaults[key]))
 end
 
 function ns.GetIdleMoteSoundInterval()
-    if ns.db and ns.db.useGLUSounds and ns.GetAnimationSoundID("idleMotes") > 0 then return 2 end
-    local sound = GetThemeAnimationSound("idleMotes")
-    if sound and sound.volume ~= 0 then return sound.loopSeconds end
+    local kind, sound = ResolveAnimationSound("idleMotes")
+    if not sound then return end
+    if kind == "override" then return 2 end
+    if kind == "theme" and sound.volume ~= 0 then return sound.loopSeconds end
+end
+
+local function PlaySelectedAnimationSound(cue)
+    local kind, sound = ResolveAnimationSound(cue)
+    if not sound then return false end
+    local channel = ns.db.soundChannel or "Master"
+    if kind == "override" then
+        return PlaySoundReference(sound[#sound > 1 and math.random(#sound) or 1], channel)
+    elseif kind == "theme" then
+        return PlayThemeSound(sound, channel, ns.GetAnimationSoundVolume(cue))
+    elseif kind == "builtin" then
+        local kits = sound.soundKits
+        return PlaySoundReference(kits[#kits > 1 and math.random(#kits) or 1], channel, ns.GetAnimationSoundVolume(cue), true)
+    end
+end
+
+function ns.PreviewAnimationSoundVolume(cue)
+    if not ns.CanAdjustAnimationSoundVolume(cue) then return end
+    local selected = cue
+    local kind, sound = ResolveAnimationSound(cue)
+    -- A mixed group previews a source the slider can actually adjust.
+    if not IsAdjustableAnimationSound(kind, sound) then
+        for _, spec in ipairs(ns.ANIMATION_SOUND_SETTINGS) do
+            if AnimationVolumeKey(spec.cue) == AnimationVolumeKey(cue) then
+                kind, sound = ResolveAnimationSound(spec.cue)
+                if IsAdjustableAnimationSound(kind, sound) then selected = spec.cue; break end
+            end
+        end
+    end
+    ns.StopAnimationSound(selected)
+    local ok, success, handle = pcall(PlaySelectedAnimationSound, selected)
+    if ok and success then animationSoundHandles[selected] = handle end
 end
 
 function ns.PlayAnimationSound(cue)
     if not ns.db or ns.db.enabled == false then return end
     if cue ~= "fadeIn" and cue ~= "fadeOut" and not ns.DecorativeAnimationsEnabled() then return end
-    local id = 0
-    if ns.db.useGLUSounds then
-        local ids = AnimationSounds(cue).ids
-        id = ids[#ids > 1 and math.random(#ids) or 1]
-    end
-    local channel = ns.db.soundChannel or "Master"
-    local sound = id == 0 and GetThemeAnimationSound(cue)
-    local builtIn = ns.db.useGLUSounds and animationSoundDefaults[cue]
-    if id == 0 and (sound and sound.volume == 0 or not sound and not builtIn) then return end
     if cue ~= "fireworks" then ns.StopAnimationSound(cue) end
-    local ok, success, handle
-    if id > 0 then ok, success, handle = pcall(PlaySoundReference, id, channel)
-    elseif sound then ok, success, handle = pcall(PlayThemeSound, sound, channel)
-    else
-        local kits = builtIn.soundKits
-        local kit = kits[#kits > 1 and math.random(#kits) or 1]
-        ok, success, handle = pcall(PlaySoundReference, kit, channel, ns.GetAnimationSoundVolume(cue), true)
-    end
+    local ok, success, handle = pcall(PlaySelectedAnimationSound, cue)
     if not ok or not success then return end
     if cue == "fireworks" then fireworkSoundHandles[#fireworkSoundHandles + 1] = handle
     else animationSoundHandles[cue] = handle end
