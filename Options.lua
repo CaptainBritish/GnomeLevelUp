@@ -11,7 +11,7 @@ local testWatermarkPath
 local WATERMARK_DIMENSIONS = {
     ["options-watermark"] = { width = 235, height = 400 },
     ["options-watermark-h"] = { width = 287, height = 400 },
-    ["options-watermark-wv"] = { width = 254, height = 400 },
+    ["options-watermark-wv"] = { width = 263, height = 450 },
     ["options-watermark-forever"] = { width = 379, height = 400 },
 }
 local WATERMARK_HEIGHT = 300
@@ -483,6 +483,7 @@ local function BuildOptions()
             for i, c in ipairs(menuChoices) do
                 if c.value == value then return ns.LocalizeChoiceLabel(c), c.fontLocale end
             end
+            if labelText == "Sound" and value == "CUSTOM" then return ns.L("Custom sound file") end
             if value == "NONE" then return ns.L("None") end
             return menuChoices[1] and ns.LocalizeChoiceLabel(menuChoices[1]) or ns.L("None")
         end
@@ -504,6 +505,16 @@ local function BuildOptions()
             if not ns.db then return end
             local menuChoices = type(choices) == "function" and choices() or choices
             for i, c in ipairs(menuChoices) do
+                if c.separatorBefore then
+                    local divider = UIDropDownMenu_CreateInfo()
+                    divider.disabled, divider.isTitle, divider.notCheckable = true, true, true
+                    divider.isUninteractable = true
+                    divider.iconOnly = true
+                    divider.icon = "Interface\\Common\\UI-TooltipDivider-Transparent"
+                    divider.iconInfo = {tCoordLeft = 0, tCoordRight = 1, tCoordTop = 0, tCoordBottom = 1,
+                        tSizeX = 0, tSizeY = 8, tFitDropDownSizeX = true}
+                    UIDropDownMenu_AddButton(divider, level)
+                end
                 local menuItem = UIDropDownMenu_CreateInfo()
                 menuItem.text = ns.LocalizeChoiceLabel(c)
                 menuItem.checked = (getCurrent() == c.value)
@@ -513,8 +524,8 @@ local function BuildOptions()
                 menuItem.func = function()
                     local available = dd.gluOptionsCell.isAvailable
                     if available and not available() then return end
-                    onSelect(c.value)
-                    refresh()
+                    -- Handlers that refresh their own controls can skip this second refresh.
+                    if onSelect(c.value) ~= false then refresh() end
                     CloseDropDownMenus()
                     ReflowSections()
                 end
@@ -1518,39 +1529,14 @@ local function BuildOptions()
     })
     AddSettingCheckboxPair("useThemeSounds", "useGLUSounds")
 
-    local refreshCustomSound -- assigned below
-    local refreshSoundChoice
-    local refreshCustomSoundChoice
-
-    local function GetCustomSoundChoices()
-        local choices = {}
-        for key, choice in pairs(ns.CUSTOM_SOUND_CHOICES or {}) do
-            if type(choice) == "table" and choice.path then
-                choices[#choices + 1] = {
-                    value = choice.value or key,
-                    label = choice.label or choice.value or key,
-                    path = choice.path,
-                }
-            end
-        end
-        table.sort(choices, function(a, b) return a.label < b.label end)
-        return choices
-    end
-
-    local customSoundChoices = GetCustomSoundChoices()
-    if #customSoundChoices == 0 then
-        customSoundChoices = { { value = "", label = "No registered custom sounds" } }
-    end
-
     local soundRow = y
-    refreshSoundChoice = AddDropdown("Sound", ns.GetSoundChoices,
-        ns.GetLevelUpSoundChoice,
+    AddDropdown("Sound", ns.GetSoundChoices,
+        ns.GetSoundMenuChoice,
         function(value)
             ns.SetLevelUpSoundChoice(value)
-            if refreshCustomSound then refreshCustomSound() end
-            if refreshCustomSoundChoice then refreshCustomSoundChoice() end
             ns.SoundSelectionChanged()
             ns.PlayLevelUpSound(true)
+            return false
         end, soundRow, 180, LEFT, CONTROL_X)
 
     AddDropdown("Sound channel", ns.SOUND_CHANNELS,
@@ -1560,165 +1546,204 @@ local function BuildOptions()
     y = soundRow - 36
 
     do
-        local label = AddLabel("Sound volume", y - 5)
-        local slider = CreateFrame("Slider", nil, body, "OptionsSliderTemplate")
-        slider:SetPoint("TOPLEFT", body, "TOPLEFT", CONTROL_X, y - 2)
-        slider:SetSize(180, 18)
-        slider:SetMinMaxValues(0, 1)
-        slider:SetValueStep(0.05)
-        slider:SetObeyStepOnDrag(true)
-        slider:SetValue(tonumber(ns.db.soundVolume) or 1)
-        slider:SetScript("OnValueChanged", function(self, value)
-            ns.db.soundVolume = math.max(0, math.min(1, tonumber(value) or 1))
-        end)
-        TrackElement(slider, CONTROL_X, y - 2)
-        local value = body:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-        value:SetPoint("LEFT", slider, "RIGHT", 10, 0)
-        value:SetText(string.format("%d%%", math.floor((ns.db.soundVolume or 1) * 100 + 0.5)))
-        slider:SetScript("OnValueChanged", function(self, v)
-            ns.db.soundVolume = math.max(0, math.min(1, tonumber(v) or 1))
-            value:SetText(string.format("%d%%", math.floor(ns.db.soundVolume * 100 + 0.5)))
-        end)
-        LayoutCell("slider", y, LEFT, label, slider, { label, slider, value }, nil, { value = value })
-        slider:SetScript("OnMouseUp", function() if ns.IsOptionAvailable("soundVolume") then ns.PlayLevelUpSound(true) end end)
-        refreshers[#refreshers + 1] = function()
-            local enabled = ns.IsOptionAvailable("soundVolume")
-            slider:SetValue(tonumber(ns.db.soundVolume) or 1)
-            slider:SetEnabled(enabled)
-            slider:SetAlpha(enabled and 1 or .45)
-            label:SetTextColor(enabled and 1 or 0.45, enabled and 1 or 0.45, enabled and 1 or 0.45)
-            value:SetTextColor(enabled and 1 or .45, enabled and 1 or .45, enabled and 1 or .45)
-            value:SetText(enabled and string.format("%d%%", math.floor((ns.db.soundVolume or 1) * 100 + 0.5))
-                or ns.L("Uses game volume"))
-        end
-        y = y - 32
-    end
-
-    do
-        local rowY = y
-        for column, spec in ipairs(ns.ANIMATION_VOLUME_SETTINGS) do
-            local left, controlX = LEFT + (column - 1) * 270, CONTROL_X + (column - 1) * 270
+        local rowY, volumeCells = y, {}
+        local function AddSoundVolume(spec, column)
+            local cue = spec.cue
+            local left, controlX = LEFT + column * 270, CONTROL_X + column * 270
             local label = AddLabel(spec.label, rowY - 5, left)
             local slider = CreateFrame("Slider", nil, body, "OptionsSliderTemplate")
             slider:SetPoint("TOPLEFT", body, "TOPLEFT", controlX, rowY - 2)
             slider:SetSize(180, 18)
-            slider:SetMinMaxValues(0, 1);slider:SetValueStep(.05);slider:SetObeyStepOnDrag(true)
-            slider:SetValue(ns.GetAnimationSoundVolume(spec.cue))
-            TrackElement(slider, controlX, rowY - 2)
+            slider:SetMinMaxValues(0, 1)
+            slider:SetValueStep(.05)
+            slider:SetObeyStepOnDrag(true)
+            local function ReadVolume()
+                if cue then return ns.GetAnimationSoundVolume(cue) end
+                return math.max(0, math.min(1, tonumber(ns.db.soundVolume) or 1))
+            end
+            slider:SetValue(ReadVolume())
             local value = body:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
             value:SetPoint("LEFT", slider, "RIGHT", 10, 0)
-            slider:SetScript("OnValueChanged", function(_, v)
-                ns.SetAnimationSoundVolume(spec.cue, v)
-                value:SetText(string.format("%d%%", math.floor(ns.GetAnimationSoundVolume(spec.cue) * 100 + .5)))
+            value:SetText(string.format("%d%%", math.floor(ReadVolume() * 100 + .5)))
+            local refreshing
+            slider:SetScript("OnValueChanged", function(_, amount)
+                if refreshing then return end
+                if cue then
+                    ns.SetAnimationSoundVolume(cue, amount)
+                else
+                    ns.db.soundVolume = math.max(0, math.min(1, tonumber(amount) or 1))
+                end
+                value:SetText(string.format("%d%%", math.floor(ReadVolume() * 100 + .5)))
             end)
             slider:SetScript("OnMouseUp", function()
-                ns.PreviewAnimationSoundVolume(spec.cue)
+                if not ns.IsOptionAvailable(spec.key) then return end
+                if cue then ns.PreviewAnimationSoundVolume(cue) else ns.PlayLevelUpSound(true) end
             end)
-            LayoutCell("slider", rowY, left, label, slider, {label, slider, value}, nil,
-                {value=value, isVisible=spec.isVisible})
+            volumeCells[#volumeCells + 1] = LayoutCell("slider", rowY, left, label, slider, {label, slider, value}, nil,
+                {value = value, isVisible = spec.isVisible, columns = 3})
             refreshers[#refreshers + 1] = function()
                 local enabled = ns.IsOptionAvailable(spec.key)
-                slider:SetValue(ns.GetAnimationSoundVolume(spec.cue));slider:SetEnabled(enabled)
+                refreshing = true
+                slider:SetValue(ReadVolume())
+                refreshing = false
+                slider:SetEnabled(enabled)
                 slider:SetAlpha(enabled and 1 or .45)
-                label:SetTextColor(enabled and 1 or .45, enabled and 1 or .45, enabled and 1 or .45)
-                value:SetTextColor(enabled and 1 or .45, enabled and 1 or .45, enabled and 1 or .45)
-                value:SetText(ns.GetAnimationSoundVolumeLabel(spec.cue))
+                local shade = enabled and 1 or .45
+                label:SetTextColor(shade, shade, shade)
+                value:SetTextColor(shade, shade, shade)
+                if cue then
+                    value:SetText(ns.GetAnimationSoundVolumeLabel(cue))
+                else
+                    value:SetText(enabled and string.format("%d%%", math.floor(ReadVolume() * 100 + .5))
+                        or ns.L("Uses game volume"))
+                end
             end
+        end
+        AddSoundVolume({key = "soundVolume", label = "Sound volume"}, 0)
+        for column, spec in ipairs(ns.ANIMATION_VOLUME_SETTINGS) do AddSoundVolume(spec, column) end
+        refreshers[#refreshers + 1] = function()
+            local columns = (ns.db.clickToRevealAbilities == true or ns.db.mouseoverRevealAbilities == true) and 3 or 2
+            for _, cell in ipairs(volumeCells) do cell.columns = columns end
         end
         y = rowY - 32
     end
 
     do
+        local function Emphasis(value) return "|cffffd100" .. value .. "|r" end
+        local instructions = AddLabel("", y)
+        instructions:SetFontObject("GameFontHighlightSmall")
+        instructions:SetText(ns.L("Place your custom sound somewhere in your WoW directory, then input the location below. For example %s, then hit the %s button and restart WoW.\n\nCustom sounds must be in %s or %s format. Do not place it in your Addons folder or it may be deleted by the Curse Client.",
+            Emphasis("Interface/Example.ogg"), Emphasis("+"), Emphasis(".mp3"), Emphasis(".ogg")))
+        LayoutCell("text", y, LEFT, instructions, nil, {instructions}, nil, {columns = 1, bottomGap = 4})
+        instructions:SetWidth(520)
+        y = y - math.max(40, instructions:GetStringHeight() + 16)
+        local restart = AddLabel("", y)
+        restart:SetFontObject("GameFontHighlightSmall")
+        restart:SetText(ns.L("You %s restart World of Warcraft once your sounds have been registered.", "|cffff7777" .. ns.L("must") .. "|r"))
+        LayoutCell("text", y, LEFT, restart, nil, {restart}, nil, {columns = 1, bottomGap = 8})
+        restart:SetTextColor(1, .15, .15)
+        -- A matching offset glyph thickens the warning across all locale fonts.
+        restart:SetShadowColor(1, .15, .15, 1)
+        restart:SetShadowOffset(.7, 0)
+        y = y - 40
+        local ids = AddLabel("", y)
+        ids:SetFontObject("GameFontHighlightSmall")
+        ids:SetText(ns.L("You can also use %s or %s, for example %s or %s, this does not require a restart.", Emphasis("SoundKit IDs"),
+            Emphasis("File Data IDs"), Emphasis("kit:888"), Emphasis("file:569593")))
+        LayoutCell("text", y, LEFT, ids, nil, {ids}, nil, {columns = 1, bottomGap = 8})
+        ids:SetWidth(520)
+        y = y - math.max(40, ids:GetStringHeight() + 16)
+        local divider = body:CreateTexture(nil, "ARTWORK")
+        divider:SetColorTexture(.55, .55, .55, .45)
+        LayoutCell("divider", y, LEFT, nil, divider, {divider}, nil, {columns = 1})
+        y = y - 12
+    end
+
+    do
         local rowY = y
-        refreshCustomSoundChoice = AddDropdown("Registered custom sound", customSoundChoices,
-            function() return ns.db.customSoundChoice or "" end,
-            function(value)
-                if value == "" then return end
-                for _, choice in ipairs(customSoundChoices) do
-                    if choice.value == value then
-                        ns.db.customSoundChoice = value
-                        ns.db.customSoundFile = choice.path
-                        ns.SetLevelUpSoundChoice("CUSTOM")
-                        if refreshSoundChoice then refreshSoundChoice() end
-                        if refreshCustomSound then refreshCustomSound() end
-                        ns.SoundSelectionChanged()
-                        ns.PlayLevelUpSound(true)
-                        break
-                    end
-                end
-            end)
-
-
-        y = y - 2
-        rowY = y
-        local edit
-        do
-            local ok, made = pcall(CreateFrame, "EditBox", nil, body, "InputBoxTemplate")
-            if ok and made then
-                edit = made
-            else
+        local function SoundField(labelText)
+            local label = AddLabel(labelText, rowY)
+            local ok, edit = pcall(CreateFrame, "EditBox", nil, body, "InputBoxTemplate")
+            if not ok or not edit then
                 edit = CreateFrame("EditBox", nil, body)
                 edit:SetFontObject("GameFontHighlight")
                 edit:SetTextInsets(6, 6, 0, 0)
                 local backing = edit:CreateTexture(nil, "BACKGROUND")
                 backing:SetAllPoints()
-                backing:SetColorTexture(0, 0, 0, 0.6)
+                backing:SetColorTexture(0, 0, 0, .6)
             end
+            edit:SetSize(240, 22)
+            edit:SetAutoFocus(false)
+            return label, edit
         end
-        edit:SetSize(290, 22)
-        edit:SetPoint("TOPLEFT", body, "TOPLEFT", CONTROL_X + 6, rowY)
-        TrackElement(edit, CONTROL_X + 6, rowY)
-        edit:SetAutoFocus(false)
+        local customSoundLabel, edit = SoundField("Custom sound file")
+        local nameLabel, nameEdit = SoundField("Sound name")
         edit:SetMaxLetters(240)
+        nameEdit:SetMaxLetters(80)
+        nameEdit:SetText("")
+        local refreshButtons
+        local displayedSoundFile, displayedSoundChoice, displayedSoundName
         local function commit(self)
-            -- Disabling this field can end focus after the dropdown selected another sound.
-            if ns.GetLevelUpSoundChoice() ~= "CUSTOM" then return end
+            -- A dropdown selection may already have replaced the field's saved value.
+            if ns.GetSoundMenuChoice() ~= displayedSoundChoice
+                or (ns.db.customSoundFile or "") ~= displayedSoundFile then return end
             local text = self:GetText():match("^%s*(.-)%s*$")
-            ns.db.customSoundFile = (text ~= "") and text or nil
-            ns.SetLevelUpSoundChoice((text ~= "") and "CUSTOM" or "LEVELUP")
-            if refreshSoundChoice then refreshSoundChoice() end
-            if refreshCustomSound then refreshCustomSound() end
+            if text == (ns.db.customSoundFile or "") then return end
+            if text ~= ns.db.customSoundFile then ns.db.customSoundChoice = nil end
+            ns.db.customSoundFile = text ~= "" and text or nil
+            ns.SetLevelUpSoundChoice(text ~= "" and "CUSTOM" or "LEVELUP")
             ns.SoundSelectionChanged()
         end
-        edit:SetScript("OnEnterPressed", function(self)
-            commit(self)
-            self:ClearFocus()
-        end)
+        edit:SetScript("OnEnterPressed", function(self) commit(self); self:ClearFocus() end)
         edit:SetScript("OnEditFocusLost", commit)
         edit:SetScript("OnEscapePressed", function(self)
             self:SetText(ns.db.customSoundFile or "")
             self:ClearFocus()
         end)
-        local customSoundLabel = AddLabel("Custom sound file", rowY)
-        LayoutCell("edit", rowY, LEFT, customSoundLabel, edit, { customSoundLabel, edit }, nil,
-            { optionKey = "customSoundFile" })
-        local displayedSoundFile
-        refreshCustomSound = function()
-            local enabled = ns.IsOptionAvailable("customSoundFile")
-            local saved = ns.db.customSoundFile or ""
-            -- A new sound selection replaces the field; unrelated refreshes keep edits.
-            if not edit:HasFocus() or saved ~= displayedSoundFile or not enabled then
-                edit:SetText(saved)
-                displayedSoundFile = saved
-            end
-            if enabled then
-                edit:Enable()
-                customSoundLabel:SetTextColor(1, 1, 1)
-            else
-                edit:Disable()
-                customSoundLabel:SetTextColor(0.5, 0.5, 0.5)
-            end
-        end
-        refreshers[#refreshers + 1] = refreshCustomSound
-        y = y - 28
+        nameEdit:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+        nameEdit:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
 
-        local hint = body:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-        hint:SetPoint("TOPLEFT", body, "TOPLEFT", CONTROL_X + 6, y)
-        TrackElement(hint, CONTROL_X + 6, y)
-        hint:SetWidth(300)
-        hint:SetJustifyH("LEFT")
-        hint:SetText(ns.L("Optional. Overrides the sound above. Example: Interface\\AddOns\\GnomeLevelUp\\Sounds\\ding.ogg"))
-        y = y - 40
+        local function SoundButton(text, callback)
+            local button = CreateFrame("Button", nil, body, "UIPanelButtonTemplate")
+            button:SetSize(24, 22)
+            button:SetText(text)
+            button:SetScript("OnClick", callback)
+            return button
+        end
+        local add = SoundButton("+", function()
+            if not ns.IsOptionAvailable("addCustomSound") then return end
+            local choice = ns.SaveCustomSound(nameEdit:GetText(), edit:GetText())
+            if not choice then return end
+            ns.SetLevelUpSoundChoice(choice)
+            edit:ClearFocus()
+            nameEdit:ClearFocus()
+            ns.SoundSelectionChanged()
+            ReflowSections()
+        end)
+        local remove = SoundButton("-", function()
+            if not ns.DeleteCustomSound() then return end
+            ns.SoundSelectionChanged()
+            ReflowSections()
+        end)
+        LayoutCell("edit", rowY, LEFT, customSoundLabel, edit, {customSoundLabel, edit}, nil,
+            {optionKey = "customSoundFile", columns = 2})
+        LayoutCell("edit", rowY, LEFT + 270, nameLabel, nameEdit, {nameLabel, nameEdit, add, remove}, nil,
+            {optionKey = "customSoundName", columns = 2, buttons = {add, remove}})
+        ns.BindOptionTooltip(add, "Add")
+        add.gluHelpEntry = {optionKey = "addCustomSound"}
+        ns.BindOptionTooltip(remove, "Remove saved sound")
+        remove.gluHelpEntry = {optionKey = "deleteCustomSound"}
+
+        refreshButtons = function()
+            ns.customSoundDraft.name, ns.customSoundDraft.value = nameEdit:GetText(), edit:GetText()
+            add:SetEnabled(ns.IsOptionAvailable("addCustomSound"))
+            remove:SetEnabled(ns.IsOptionAvailable("deleteCustomSound"))
+        end
+        local updatingSoundFields
+        local function RefreshCustomSound()
+            local saved = ns.db.customSoundFile or ""
+            local choice, name = ns.GetSoundMenuChoice(), ns.GetCustomSoundName()
+            -- Unrelated refreshes preserve unfinished edits in either field.
+            updatingSoundFields = true
+            if not edit:HasFocus() or saved ~= displayedSoundFile or choice ~= displayedSoundChoice then edit:SetText(saved) end
+            if (choice ~= displayedSoundChoice and choice ~= "CUSTOM")
+                or (name ~= "" and name ~= displayedSoundName) then
+                nameEdit:SetText(name)
+            end
+            displayedSoundFile, displayedSoundChoice, displayedSoundName = saved, choice, name
+            updatingSoundFields = false
+            refreshButtons()
+        end
+        refreshers[#refreshers + 1] = RefreshCustomSound
+        local function SoundTextChanged()
+            if updatingSoundFields then return end
+            refreshButtons()
+            ns.RefreshOptionTooltip()
+        end
+        nameEdit:SetScript("OnTextChanged", SoundTextChanged)
+        edit:SetScript("OnTextChanged", SoundTextChanged)
+        y = y - 60
+
     end
 
     do

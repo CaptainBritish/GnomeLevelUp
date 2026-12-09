@@ -1,6 +1,6 @@
 # GnomeLevelUp
 
-**Version 2.0.4 · WoW Forever and Retail**
+**Version 2.0.5 · WoW Forever and Retail**
 
 A CRPG-inspired level-up screen showing stat gains, available abilities and
 level times, with customizable themes, sounds and controller support.
@@ -36,6 +36,9 @@ Click the pin beside the close button to keep a popup open. On a Forever
 controller, use Y on Xbox, Triangle on PlayStation or X on Nintendo. Waiting
 until combat ends is enabled by default.
 
+For hidden ability boxes, right-click reveals all remaining abilities. Controller
+confirm reveals one; X/Square reveals all (Y on Nintendo).
+
 ## Guild records
 
 Guild sharing is on by default. GLU syncs once on login and compares records
@@ -53,6 +56,38 @@ default, for unlearned skills in the current pet's saved Beast Training list.
 Open Beast Training to refresh the list. GLU remembers it across pet swaps and
 level-ups and hides learned skills, but saved availability can become outdated
 and newly available skills may be missing. Each pet has its own saved list.
+
+## Custom sounds
+
+Place your custom sound somewhere inside your WoW client's directory, for
+example **Interface/Example.ogg**. Files must be **.mp3** or **.ogg**.
+Do not put personal sounds in the Addons folder: the Curse Client may delete
+them during updates.
+
+Under **Sound**, enter the path in **Custom sound file**, fill in **Sound name**,
+then click **+**. Both fields are always available, and both are required to save
+a sound in the dropdown.
+
+**You must restart World of Warcraft after adding and registering custom audio
+files.** Then use **Play sound** to test them.
+
+The same field also accepts game sound IDs, which **do not require a restart**:
+
+- **SoundKit ID (Sound ID):** `kit:888`
+- **FileDataID (Data ID):** `file:569593` or just `569593`
+
+Use the prefix to distinguish the two kinds of ID; plain numbers always mean
+FileDataIDs. IDs must exist in your client. SoundKits use GLU's Sound volume
+slider when supported; file paths and FileDataIDs use the game's volume.
+
+Saved sounds appear below a divider at the bottom of the **Sound** dropdown.
+Select one to see its name and value; **−** removes its saved entry and keeps
+the audio file. Saved sounds are available across characters and profiles.
+Reusing a name updates that entry. GLU saves the reference, not the audio file.
+
+Custom theme addons and any addon that registers sounds with **LibSharedMedia**
+can also supply sounds. Select these from the **Sound** dropdown; use
+**Theme sound** for the selected theme's level-up audio.
 
 ## Custom themes
 

@@ -121,7 +121,6 @@ RegisterLocaleBuilder("zhCN", function() return {
     ["New trainer entries saved: %d (%s)."] = "已保存%d条新记录（训练师：%s）。",
     ["No new skills this level"] = "本级没有新技能",
     ["No portrait ring"] = "无头像饰环",
-    ["No registered custom sounds"] = "没有可用的自定义音效",
     ["No stat changes"] = "属性没有变化",
     ["No trainer data for this class.\nVisit your class trainer."] = "没有此职业的数据。\n请拜访你的职业训练师。",
     ["No unlearned skills available"] = "没有尚未学习的技能",
@@ -135,7 +134,7 @@ RegisterLocaleBuilder("zhCN", function() return {
     ["When several ranks of a spell are available, show only the highest unlearned rank."] = "同一法术有多个可学习等级时，仅显示尚未学会的最高等级。",
     ["Only skills unlocked at this level"] = "仅显示本级解锁的技能",
     ["Open Controller Options"] = "打开手柄设置",
-    ["Optional. Overrides the sound above. Example: Interface\\AddOns\\GnomeLevelUp\\Sounds\\ding.ogg"] = "可选。替换上方音效。示例：Interface\\AddOns\\GnomeLevelUp\\Sounds\\ding.ogg",
+    ["Place your custom sound somewhere in your WoW directory, then input the location below. For example %s, then hit the %s button and restart WoW.\n\nCustom sounds must be in %s or %s format. Do not place it in your Addons folder or it may be deleted by the Curse Client."] = "将自定义音效放在 WoW 目录中的某个位置，然后在下方输入路径。例如 %s，然后按 %s 按钮并重启 WoW。\n\n自定义音效必须为 %s 或 %s 格式。不要将其放在 Addons 文件夹中，否则 Curse 客户端可能会将其删除。",
     ["Play sound"] = "播放音效",
     ["Play sound on level up"] = "升级时播放音效",
     ["Player portrait"] = "玩家头像",
@@ -153,7 +152,6 @@ RegisterLocaleBuilder("zhCN", function() return {
     ["Ready Check"] = "就位确认",
     ["Reduced motion"] = "减少动画",
     ["Refresh Cache Status"] = "刷新缓存状态",
-    ["Registered custom sound"] = "已注册的自定义音效",
     ["Reload UI"] = "重载界面",
     ["Reset Appearance"] = "重置外观",
     ["Reset all options"] = "重置所有设置",
@@ -542,8 +540,7 @@ RegisterLocaleBuilder("zhCN", function() return {
     ["Compare trainer services with the bundled catalogue and offer a report when they differ."] = "将训练师服务与内置目录比较，发现差异时提供报告。",
     ["Open saved trainer differences and instructions for exporting a report."] = "打开已保存的训练师差异及报告导出说明。",
     ["Include available Warlock grimoires for every demon instead of only the active pet."] = "显示所有术士恶魔可用的魔典，而不只是当前宠物的魔典。",
-    ["Enter an addon-relative OGG file path for the custom level-up sound."] = "输入相对于插件目录的 OGG 文件路径，作为自定义升级音效。",
-    ["Choose a custom sound registered by this addon or SharedMedia."] = "选择由本插件或 SharedMedia 注册的自定义声音。",
+    ["Enter an audio path, kit:888 for a SoundKit ID, or file:569593 (or just 569593) for a FileDataID. For your own OGG or MP3, store it in Interface, such as Interface\\MySounds\\ding.ogg, and restart WoW. Theme addons and addons using LibSharedMedia can also provide sounds."] = "输入音频路径；SoundKit ID 请填 kit:888，FileDataID 请填 file:569593 或直接填 569593。将自己的 OGG 或 MP3 文件存放在 Interface，例如 Interface\\MySounds\\ding.ogg，然后重启 WoW。主题插件及使用 LibSharedMedia 的插件也可以提供音效。",
     ["Show advanced tuning controls, test commands and performance counters."] = "显示高级调整项、测试命令和性能计数器。",
     ["Print measured addon timings in chat. Debug mode must be enabled to collect them."] = "在聊天中输出测得的耗时。需要启用调试模式才能收集。",
     ["Clear performance counters before measuring another popup."] = "清空性能计数器，以便测量下一个弹窗。",
@@ -825,7 +822,6 @@ RegisterLocaleBuilder("zhCN", function() return {
 } end)
 
 RegisterLocaleBuilder("zhCN", function() return {
-    ["Select Custom Sound in the Sound selection drop-down list to access these options."] = "在音效选择下拉列表中选择“自定义音效”，即可使用这些选项。",
 } end)
 
 RegisterLocaleBuilder("zhCN", function() return {
@@ -878,4 +874,30 @@ RegisterLocaleBuilder("zhCN", function() return {
     ["Enable \"Use GLU Sounds\" or \"Use Theme Sounds\" to use this option."] = "启用“使用GLU音效”或“使用主题音效”后即可使用此选项。",
     ["No sounds are enabled for this group."] = "此组未启用任何声音。",
     ["Only some selected sounds support volume adjustment. Audio files keep using game volume."] = "只有部分所选声音支持音量调整。音频文件仍使用游戏音量。",
+} end)
+
+RegisterLocaleBuilder("zhCN", function() return {
+    ["Right-click to reveal all remaining abilities."] = "右键点击以揭示所有剩余技能。",
+    ["%s: Reveal this ability"] = "%s：揭示此技能",
+    ["%s: Reveal all abilities"] = "%s：揭示所有技能",
+} end)
+
+RegisterLocaleBuilder("zhCN", function() return {
+    ["Sound name"] = "音效名称",
+    ["Add"] = "添加",
+    ["Enter a name for this sound, then press +."] = "输入此音效的名称，然后按 +。",
+    ["Save this sound in the Sound dropdown for all characters. Reuse a name to update its sound."] = "将此音效保存到所有角色的音效下拉列表中。使用相同名称可更新对应音效。",
+    ["Enter a sound name and a valid audio path, SoundKit ID or FileDataID first."] = "请先输入音效名称以及有效的音频路径、SoundKit ID 或 FileDataID。",
+} end)
+
+RegisterLocaleBuilder("zhCN", function() return {
+    ["Remove saved sound"] = "移除已保存的音效",
+    ["Remove the selected user-added sound from the dropdown. The audio file is kept."] = "从下拉列表中移除所选的用户添加音效。音频文件将被保留。",
+    ["Select a user-added sound to remove it from the list."] = "选择用户添加的音效，以将其从列表中移除。",
+    ["You %s restart World of Warcraft once your sounds have been registered."] = "注册音效后，%s重启 World of Warcraft。",
+} end)
+
+RegisterLocaleBuilder("zhCN", function() return {
+    ["You can also use %s or %s, for example %s or %s, this does not require a restart."] = "也可以使用 %s 或 %s，例如 %s 或 %s，这不需要重启。",
+    ["must"] = "必须",
 } end)

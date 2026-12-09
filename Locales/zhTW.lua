@@ -121,7 +121,6 @@ RegisterLocaleBuilder("zhTW", function() return {
     ["New trainer entries saved: %d (%s)."] = "已儲存%d筆新記錄（訓練師：%s）。",
     ["No new skills this level"] = "本級沒有新技能",
     ["No portrait ring"] = "無頭像飾環",
-    ["No registered custom sounds"] = "沒有可用的自訂音效",
     ["No stat changes"] = "屬性沒有變化",
     ["No trainer data for this class.\nVisit your class trainer."] = "沒有此職業的資料。\n請拜訪你的職業訓練師。",
     ["No unlearned skills available"] = "沒有尚未學習的技能",
@@ -135,7 +134,7 @@ RegisterLocaleBuilder("zhTW", function() return {
     ["When several ranks of a spell are available, show only the highest unlearned rank."] = "同一法術有多個可學習等級時，僅顯示尚未學會的最高等級。",
     ["Only skills unlocked at this level"] = "僅顯示本級解鎖的技能",
     ["Open Controller Options"] = "開啟控制器設定",
-    ["Optional. Overrides the sound above. Example: Interface\\AddOns\\GnomeLevelUp\\Sounds\\ding.ogg"] = "選填。取代上方音效。範例：Interface\\AddOns\\GnomeLevelUp\\Sounds\\ding.ogg",
+    ["Place your custom sound somewhere in your WoW directory, then input the location below. For example %s, then hit the %s button and restart WoW.\n\nCustom sounds must be in %s or %s format. Do not place it in your Addons folder or it may be deleted by the Curse Client."] = "將自訂音效放在 WoW 目錄中的某個位置，然後在下方輸入路徑。例如 %s，然後按 %s 按鈕並重新啟動 WoW。\n\n自訂音效必須為 %s 或 %s 格式。請勿將其放在 Addons 資料夾中，否則 Curse 用戶端可能會將其刪除。",
     ["Play sound"] = "播放音效",
     ["Play sound on level up"] = "升級時播放音效",
     ["Player portrait"] = "玩家頭像",
@@ -153,7 +152,6 @@ RegisterLocaleBuilder("zhTW", function() return {
     ["Ready Check"] = "準備確認",
     ["Reduced motion"] = "減少動畫",
     ["Refresh Cache Status"] = "更新快取狀態",
-    ["Registered custom sound"] = "已註冊的自訂音效",
     ["Reload UI"] = "重新載入介面",
     ["Reset Appearance"] = "重設外觀",
     ["Reset all options"] = "重設所有設定",
@@ -542,8 +540,7 @@ RegisterLocaleBuilder("zhTW", function() return {
     ["Compare trainer services with the bundled catalogue and offer a report when they differ."] = "將訓練師服務與內建目錄比較，發現差異時提供報告。",
     ["Open saved trainer differences and instructions for exporting a report."] = "開啟已儲存的訓練師差異及報告匯出說明。",
     ["Include available Warlock grimoires for every demon instead of only the active pet."] = "顯示所有術士惡魔可用的魔典，而不只是目前寵物的魔典。",
-    ["Enter an addon-relative OGG file path for the custom level-up sound."] = "輸入相對於插件目錄的 OGG 檔案路徑，作為自訂升級音效。",
-    ["Choose a custom sound registered by this addon or SharedMedia."] = "選擇由本插件或 SharedMedia 註冊的自訂音效。",
+    ["Enter an audio path, kit:888 for a SoundKit ID, or file:569593 (or just 569593) for a FileDataID. For your own OGG or MP3, store it in Interface, such as Interface\\MySounds\\ding.ogg, and restart WoW. Theme addons and addons using LibSharedMedia can also provide sounds."] = "輸入音訊路徑；SoundKit ID 請填 kit:888，FileDataID 請填 file:569593 或直接填 569593。將自己的 OGG 或 MP3 檔案存放在 Interface，例如 Interface\\MySounds\\ding.ogg，然後重新啟動 WoW。主題插件及使用 LibSharedMedia 的插件也可以提供音效。",
     ["Show advanced tuning controls, test commands and performance counters."] = "顯示進階調整項目、測試指令與效能計數器。",
     ["Print measured addon timings in chat. Debug mode must be enabled to collect them."] = "在聊天中輸出測得的耗時。必須啟用除錯模式才能收集。",
     ["Clear performance counters before measuring another popup."] = "清空效能計數器，以便測量下一個彈窗。",
@@ -825,7 +822,6 @@ RegisterLocaleBuilder("zhTW", function() return {
 } end)
 
 RegisterLocaleBuilder("zhTW", function() return {
-    ["Select Custom Sound in the Sound selection drop-down list to access these options."] = "在音效選擇下拉式清單中選擇「自訂音效」，即可使用這些選項。",
 } end)
 
 RegisterLocaleBuilder("zhTW", function() return {
@@ -878,4 +874,30 @@ RegisterLocaleBuilder("zhTW", function() return {
     ["Enable \"Use GLU Sounds\" or \"Use Theme Sounds\" to use this option."] = "啟用「使用GLU音效」或「使用主題音效」後即可使用此選項。",
     ["No sounds are enabled for this group."] = "此群組未啟用任何聲音。",
     ["Only some selected sounds support volume adjustment. Audio files keep using game volume."] = "只有部分所選聲音支援音量調整。音訊檔案仍使用遊戲音量。",
+} end)
+
+RegisterLocaleBuilder("zhTW", function() return {
+    ["Right-click to reveal all remaining abilities."] = "右鍵點擊以揭示所有剩餘技能。",
+    ["%s: Reveal this ability"] = "%s：揭示此技能",
+    ["%s: Reveal all abilities"] = "%s：揭示所有技能",
+} end)
+
+RegisterLocaleBuilder("zhTW", function() return {
+    ["Sound name"] = "音效名稱",
+    ["Add"] = "新增",
+    ["Enter a name for this sound, then press +."] = "輸入此音效的名稱，然後按 +。",
+    ["Save this sound in the Sound dropdown for all characters. Reuse a name to update its sound."] = "將此音效儲存至所有角色的音效下拉選單中。使用相同名稱可更新對應音效。",
+    ["Enter a sound name and a valid audio path, SoundKit ID or FileDataID first."] = "請先輸入音效名稱以及有效的音訊路徑、SoundKit ID 或 FileDataID。",
+} end)
+
+RegisterLocaleBuilder("zhTW", function() return {
+    ["Remove saved sound"] = "移除已儲存的音效",
+    ["Remove the selected user-added sound from the dropdown. The audio file is kept."] = "從下拉選單中移除所選的使用者新增音效。音訊檔案將被保留。",
+    ["Select a user-added sound to remove it from the list."] = "選擇使用者新增的音效，以將其從清單中移除。",
+    ["You %s restart World of Warcraft once your sounds have been registered."] = "註冊音效後，%s重新啟動 World of Warcraft。",
+} end)
+
+RegisterLocaleBuilder("zhTW", function() return {
+    ["You can also use %s or %s, for example %s or %s, this does not require a restart."] = "也可以使用 %s 或 %s，例如 %s 或 %s，這不需要重新啟動。",
+    ["must"] = "必須",
 } end)

@@ -38,8 +38,6 @@ local timeline = Requires("showLevelTimeline", ns.LevelTimelineEnabled)
 local soundAPI = Block(function() return not C_Sound or type(C_Sound.PlaySound) ~= "function" end,
     "This client does not support separate sound volume controls.")
 local replacement = Block(ns.UsesNativeLevelUpSound, "Choose a replacement level-up sound to use this option.")
-local customSound = Block(function() return ns.GetLevelUpSoundChoice() ~= "CUSTOM" end,
-    "Select Custom Sound in the Sound selection drop-down list to access these options.")
 
 for key, setting in pairs(ns.OPTION_SETTINGS) do Register(key, setting.label) end
 local function Set(key, blockers) rules[key].blockers = blockers end
@@ -53,6 +51,9 @@ Set("showTrainerCosts", {trainer, abilities})
 Set("showTrainerCostsInTooltips", {trainer, abilities})
 Set("clickToRevealAbilities", {abilities, clickThrough})
 Set("mouseoverRevealAbilities", {abilities, clickThrough})
+for _, key in ipairs({"clickToRevealAbilities", "mouseoverRevealAbilities"}) do
+    rules[key].extraHelp = function() return ns.L("Right-click to reveal all remaining abilities.") end
+end
 Set("weatherMotes", {Block(function() return not ns.HasWeatherAPI() end, "This client does not provide weather information.")})
 Set("compactMode", {horizontal})
 Set("gentleEffects", {classic})
@@ -85,9 +86,15 @@ end, "Select a portrait ring to change its hue.")})
 Register("portraitBorder", "Portrait border", {Block(function()
     return ns.db.portraitRingChoice and ns.db.portraitRingChoice ~= "NONE"
 end, 'Select "No portrait ring" to change the portrait border colour.')})
-Register("customSoundFile", "Custom sound file", {customSound})
-Register("customSoundChoice", "Registered custom sound", {customSound})
-Register("customSoundGroup", "Custom sound", {customSound})
+Register("customSoundFile", "Custom sound file")
+Register("customSoundName", "Sound name")
+Register("addCustomSound", "Add", {Block(function()
+    return not ns.CanSaveCustomSound(ns.customSoundDraft.name, ns.customSoundDraft.value)
+end, "Enter a sound name and a valid audio path, SoundKit ID or FileDataID first.")})
+Register("deleteCustomSound", "Remove saved sound", {Block(function()
+    return not ns.CanDeleteCustomSound()
+end, "Select a user-added sound to remove it from the list.")})
+Register("customSoundGroup", "Custom sound")
 Register("soundVolume", "Sound volume", {replacement, soundAPI, Block(function() return not ns.CanAdjustSoundVolume() end,
     "The selected sound uses game or theme volume and cannot be adjusted here.")})
 for _, spec in ipairs(ns.ANIMATION_VOLUME_SETTINGS) do
@@ -110,7 +117,6 @@ for _, spec in ipairs(ns.ANIMATION_VOLUME_SETTINGS) do
         end
     end
 end
-for _, key in ipairs({"customSoundFile", "customSoundChoice", "customSoundGroup"}) do rules[key].replaceHelpWhenUnavailable = true end
 local defaultProfile = Block(function() return ns.GetActiveProfileName() == "Default" end,
     "Select a profile other than Default to rename or delete it.")
 Register("renameProfile", "Rename profile", {defaultProfile})

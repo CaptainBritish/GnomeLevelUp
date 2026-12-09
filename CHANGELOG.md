@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.0.5
+
+##### Customization Options
+
+* The Custom Sound option has been redesigned because I fucked up and never should have done it the old way. The new way is much simpler.
+* The Custom sound file field now accepts SoundKit IDs and FileDataIDs as well as audio paths.
+
+##### Bug Fixes and Optimization
+
+* Right-click a hidden ability or press Square/X on a controller to reveal all remaining abilities at once.
+* Reduced repeated sound-menu updates and fixed name length limit for accented and non-Latin text.
+* Fixed volume sliders snapping between 0% and 100%
+
 ## 2.0.4
 
 ##### Bug Fixes and Optimization

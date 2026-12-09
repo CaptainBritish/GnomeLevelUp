@@ -121,7 +121,6 @@ RegisterLocaleBuilder("koKR", function() return {
     ["New trainer entries saved: %d (%s)."] = "새 기록 저장: %d개 (상급자: %s).",
     ["No new skills this level"] = "이 레벨에 새 기술이 없습니다",
     ["No portrait ring"] = "초상화 장식 없음",
-    ["No registered custom sounds"] = "사용 가능한 사용자 지정 소리 없음",
     ["No stat changes"] = "능력치 변화 없음",
     ["No trainer data for this class.\nVisit your class trainer."] = "이 직업의 데이터가 없습니다.\n직업 상급자를 찾아가세요.",
     ["No unlearned skills available"] = "배울 수 있는 새 기술 없음",
@@ -135,7 +134,7 @@ RegisterLocaleBuilder("koKR", function() return {
     ["When several ranks of a spell are available, show only the highest unlearned rank."] = "한 주문의 여러 등급을 배울 수 있을 때, 아직 배우지 않은 가장 높은 등급만 표시합니다.",
     ["Only skills unlocked at this level"] = "현재 레벨에 해제된 기술만 표시",
     ["Open Controller Options"] = "게임패드 설정 열기",
-    ["Optional. Overrides the sound above. Example: Interface\\AddOns\\GnomeLevelUp\\Sounds\\ding.ogg"] = "선택 사항입니다. 위의 소리 대신 재생합니다. 예: Interface\\AddOns\\GnomeLevelUp\\Sounds\\ding.ogg",
+    ["Place your custom sound somewhere in your WoW directory, then input the location below. For example %s, then hit the %s button and restart WoW.\n\nCustom sounds must be in %s or %s format. Do not place it in your Addons folder or it may be deleted by the Curse Client."] = "사용자 지정 소리를 WoW 폴더 안의 원하는 위치에 넣고 아래에 경로를 입력하세요. 예를 들어 %s를 입력한 후 %s 버튼을 누르고 WoW를 다시 시작하세요.\n\n사용자 지정 소리는 %s 또는 %s 형식이어야 합니다. Addons 폴더에 넣으면 Curse 클라이언트가 삭제할 수 있으므로 그곳에는 넣지 마세요.",
     ["Play sound"] = "소리 재생",
     ["Play sound on level up"] = "레벨 상승 시 소리 재생",
     ["Player portrait"] = "플레이어 초상화",
@@ -153,7 +152,6 @@ RegisterLocaleBuilder("koKR", function() return {
     ["Ready Check"] = "전투 준비 확인",
     ["Reduced motion"] = "애니메이션 줄이기",
     ["Refresh Cache Status"] = "캐시 상태 새로 고침",
-    ["Registered custom sound"] = "사용 가능한 사용자 지정 소리",
     ["Reload UI"] = "인터페이스 다시 불러오기",
     ["Reset Appearance"] = "외형 초기화",
     ["Reset all options"] = "모든 설정 초기화",
@@ -542,8 +540,7 @@ RegisterLocaleBuilder("koKR", function() return {
     ["Compare trainer services with the bundled catalogue and offer a report when they differ."] = "상급자 서비스를 내장 목록과 비교하고 차이가 있으면 보고서를 제안합니다.",
     ["Open saved trainer differences and instructions for exporting a report."] = "저장된 차이와 보고서 내보내기 안내를 엽니다.",
     ["Include available Warlock grimoires for every demon instead of only the active pet."] = "현재 소환수뿐 아니라 모든 흑마법사 악마의 이용 가능한 마법서를 표시합니다.",
-    ["Enter an addon-relative OGG file path for the custom level-up sound."] = "사용자 지정 레벨 상승 소리에 사용할 OGG 파일의 애드온 기준 경로를 입력합니다.",
-    ["Choose a custom sound registered by this addon or SharedMedia."] = "이 애드온이나 SharedMedia에 등록된 사용자 지정 소리를 선택합니다.",
+    ["Enter an audio path, kit:888 for a SoundKit ID, or file:569593 (or just 569593) for a FileDataID. For your own OGG or MP3, store it in Interface, such as Interface\\MySounds\\ding.ogg, and restart WoW. Theme addons and addons using LibSharedMedia can also provide sounds."] = "오디오 경로, SoundKit ID는 kit:888, FileDataID는 file:569593 또는 569593을 입력하세요. 개인 OGG 또는 MP3 파일은 Interface\\MySounds\\ding.ogg처럼 Interface에 저장하고 WoW를 다시 시작하세요. 테마 애드온과 LibSharedMedia를 사용하는 애드온에서도 소리를 제공할 수 있습니다.",
     ["Show advanced tuning controls, test commands and performance counters."] = "고급 조절 항목, 테스트 명령과 성능 카운터를 표시합니다.",
     ["Print measured addon timings in chat. Debug mode must be enabled to collect them."] = "측정한 시간을 대화창에 출력합니다. 수집하려면 디버그 모드가 필요합니다.",
     ["Clear performance counters before measuring another popup."] = "다른 팝업을 측정하기 전에 성능 카운터를 초기화합니다.",
@@ -825,7 +822,6 @@ RegisterLocaleBuilder("koKR", function() return {
 } end)
 
 RegisterLocaleBuilder("koKR", function() return {
-    ["Select Custom Sound in the Sound selection drop-down list to access these options."] = "이 옵션을 사용하려면 소리 선택 드롭다운 목록에서 사용자 지정 소리를 선택하세요.",
 } end)
 
 RegisterLocaleBuilder("koKR", function() return {
@@ -878,4 +874,30 @@ RegisterLocaleBuilder("koKR", function() return {
     ["Enable \"Use GLU Sounds\" or \"Use Theme Sounds\" to use this option."] = "이 옵션을 사용하려면 \"GLU 소리 사용\" 또는 \"테마 소리 사용\"을 켜세요.",
     ["No sounds are enabled for this group."] = "이 그룹에 활성화된 소리가 없습니다.",
     ["Only some selected sounds support volume adjustment. Audio files keep using game volume."] = "선택한 소리 중 일부만 음량 조절을 지원합니다. 오디오 파일은 계속 게임 음량을 사용합니다.",
+} end)
+
+RegisterLocaleBuilder("koKR", function() return {
+    ["Right-click to reveal all remaining abilities."] = "오른쪽 클릭으로 남은 모든 능력을 공개합니다.",
+    ["%s: Reveal this ability"] = "%s: 이 능력 공개",
+    ["%s: Reveal all abilities"] = "%s: 모든 능력 공개",
+} end)
+
+RegisterLocaleBuilder("koKR", function() return {
+    ["Sound name"] = "소리 이름",
+    ["Add"] = "추가",
+    ["Enter a name for this sound, then press +."] = "이 소리의 이름을 입력한 후 +를 누르세요.",
+    ["Save this sound in the Sound dropdown for all characters. Reuse a name to update its sound."] = "이 소리를 모든 캐릭터의 소리 목록에 저장합니다. 같은 이름을 다시 사용하면 해당 소리가 갱신됩니다.",
+    ["Enter a sound name and a valid audio path, SoundKit ID or FileDataID first."] = "먼저 소리 이름과 올바른 오디오 경로, SoundKit ID 또는 FileDataID를 입력하세요.",
+} end)
+
+RegisterLocaleBuilder("koKR", function() return {
+    ["Remove saved sound"] = "저장된 소리 제거",
+    ["Remove the selected user-added sound from the dropdown. The audio file is kept."] = "선택한 사용자 추가 소리를 목록에서 제거합니다. 오디오 파일은 유지됩니다.",
+    ["Select a user-added sound to remove it from the list."] = "목록에서 제거할 사용자 추가 소리를 선택하세요.",
+    ["You %s restart World of Warcraft once your sounds have been registered."] = "소리를 등록한 후에는 World of Warcraft를 %s 다시 시작해야 합니다.",
+} end)
+
+RegisterLocaleBuilder("koKR", function() return {
+    ["You can also use %s or %s, for example %s or %s, this does not require a restart."] = "%s 또는 %s도 사용할 수 있습니다. 예: %s 또는 %s. 이 경우 다시 시작할 필요가 없습니다.",
+    ["must"] = "반드시",
 } end)

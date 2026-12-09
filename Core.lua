@@ -30,7 +30,7 @@ local defaults = {
     soundVolume = 1.0,         -- per-addon volume override where the client API supports it
     effectSoundVolume = .3,
     revealSoundVolume = .4,
-    customSoundFile = nil,    -- e.g. "Interface\\AddOns\\GnomeLevelUp\\Sounds\\MyJingle.ogg"
+    customSoundFile = nil,    -- file path, FileDataID or "kit:<SoundKitID>"; saved as text
     customSoundChoice = nil,
     forceFlavor = "auto", -- "auto" | "retail" | "forever"
     autoScanTrainers = true,
@@ -1413,6 +1413,9 @@ function ns.IsAddonEnabled()
 end
 
 local SHARED_SOUND_PREFIX = "LSM_SOUND_"
+local SAVED_SOUND_PREFIX = "GLU_SOUND_"
+local BUNDLED_SOUND_PREFIX = "GLU_BUNDLED_"
+ns.customSoundDraft = {name = "", value = ""}
 local function GetSoundMedia()
     return LibStub and LibStub("LibSharedMedia-3.0", true)
 end
@@ -1435,6 +1438,93 @@ local function GetThemeSound(cue)
     local theme = ns.GetThemeDefinition(ns.db.backgroundTheme)
     local sound = theme and theme.sounds and theme.sounds[cue]
     if sound and (sound.soundKit or SharedSound(sound.media)) then return sound end
+end
+
+local function CustomSoundReference(value)
+    if type(value) ~= "string" then return end
+    value = value:match("^%s*(.-)%s*$")
+    if value == "" then return end
+    local kind, digits = value:match("^(%a+)%s*:%s*(%d+)$")
+    if kind then
+        kind = kind:lower()
+        if kind ~= "kit" and kind ~= "file" then return end
+    elseif value:match("^%d+$") then
+        digits = value
+    elseif value:find(":", 1, true) or tonumber(value) then
+        return
+    else
+        return value, false
+    end
+    -- A bare number always means FileDataID. Never guess between the two ID spaces.
+    local id = tonumber(digits)
+    if id and id >= 1 and id <= 4294967295 then return id, kind == "kit" end
+end
+
+local function CustomSoundEntry(name, value)
+    if type(name) ~= "string" or type(value) ~= "string" then return end
+    name, value = name:match("^%s*(.-)%s*$"), value:match("^%s*(.-)%s*$")
+    if name == "" or #name > 320 or name:find("%c") or name:find("|", 1, true)
+        or #value > 240 or value:find("%c") or not CustomSoundReference(value) then return end
+    if #name > 80 then
+        -- UTF-8 continuation bytes do not count toward the edit box's character limit.
+        local _, continuationBytes = name:gsub("[\128-\191]", "")
+        if #name - continuationBytes > 80 then return end
+    end
+    return name, value
+end
+
+local savedSoundSource, savedSoundChoices
+local function GetSavedSoundChoices()
+    local sounds = ns.db and ns.db.savedCustomSounds
+    if savedSoundChoices and savedSoundSource == sounds then return savedSoundChoices end
+    local choices = {}
+    if type(sounds) == "table" then
+        for name, value in pairs(sounds) do
+            if CustomSoundEntry(name, value) then
+                choices[#choices + 1] = {value = SAVED_SOUND_PREFIX .. name, label = name, literal = true}
+            end
+        end
+    end
+    table.sort(choices, function(a, b) return a.label < b.label end)
+    if choices[1] then choices[1].separatorBefore = true end
+    savedSoundSource, savedSoundChoices = sounds, choices
+    return choices
+end
+
+local function SavedSound(choice)
+    if type(choice) ~= "string" or choice:sub(1, #SAVED_SOUND_PREFIX) ~= SAVED_SOUND_PREFIX then return end
+    local name = choice:sub(#SAVED_SOUND_PREFIX + 1)
+    local sounds = ns.db and ns.db.savedCustomSounds
+    local value = type(sounds) == "table" and sounds[name]
+    if CustomSoundEntry(name, value) then return value, name end
+end
+
+local function BundledSound(choice, allowLegacy)
+    for key, sound in pairs(ns.CUSTOM_SOUND_CHOICES or {}) do
+        if type(sound) == "table" and type(sound.path) == "string" then
+            local id = tostring(sound.value or key)
+            if choice == BUNDLED_SOUND_PREFIX .. id or (allowLegacy and choice == id) then
+                return sound.path, sound.label or id, BUNDLED_SOUND_PREFIX .. id
+            end
+        end
+    end
+end
+
+function ns.CanSaveCustomSound(name, value)
+    return CustomSoundEntry(name, value) ~= nil
+end
+
+function ns.SaveCustomSound(name, value)
+    name, value = CustomSoundEntry(name, value)
+    if not name then return end
+    EnsureDatabase()
+    -- The library belongs to the account, outside profile snapshots and appearance resets.
+    if type(ns.db.savedCustomSounds) ~= "table" then ns.db.savedCustomSounds = {} end
+    if ns.db.savedCustomSounds[name] ~= value then
+        ns.db.savedCustomSounds[name] = value
+        savedSoundChoices = nil
+    end
+    return SAVED_SOUND_PREFIX .. name
 end
 
 local function PlaySoundReference(reference, channel, volume, soundKit)
@@ -1476,6 +1566,11 @@ function ns.GetLevelUpSoundChoice()
 end
 
 function ns.SetLevelUpSoundChoice(choice)
+    local saved = SavedSound(choice) or BundledSound(choice)
+    if saved then
+        ns.db.customSoundFile, ns.db.customSoundChoice = saved, choice
+        choice = "CUSTOM"
+    end
     if choice == "THEME" then
         if GetThemeSound("levelUp") then ns.db.useThemeLevelUpSound = true end
         return
@@ -1484,6 +1579,38 @@ function ns.SetLevelUpSoundChoice(choice)
     ns.db.levelUpSoundCustomized = true
     ns.db.soundChoice = choice
     if choice ~= "CUSTOM" then ns.db.customSoundFile = nil end
+end
+
+function ns.GetSoundMenuChoice()
+    local choice = ns.GetLevelUpSoundChoice()
+    local saved = ns.db and ns.db.customSoundChoice
+    local reference = SavedSound(saved)
+    if choice == "CUSTOM" and reference and reference == ns.db.customSoundFile then return saved end
+    local bundled, _, id = BundledSound(saved, true)
+    if choice == "CUSTOM" and bundled and bundled == ns.db.customSoundFile then return id end
+    return choice
+end
+
+function ns.GetCustomSoundName()
+    if ns.GetLevelUpSoundChoice() ~= "CUSTOM" then return "" end
+    local choice = ns.GetSoundMenuChoice()
+    local _, name = SavedSound(choice)
+    if not name then _, name = BundledSound(choice) end
+    return name or ""
+end
+
+function ns.CanDeleteCustomSound()
+    return SavedSound(ns.GetSoundMenuChoice()) ~= nil
+end
+
+function ns.DeleteCustomSound()
+    local _, name = SavedSound(ns.GetSoundMenuChoice())
+    if not name then return false end
+    ns.db.savedCustomSounds[name] = nil
+    savedSoundChoices = nil
+    ns.db.customSoundChoice = nil
+    ns.SetLevelUpSoundChoice("LEVELUP")
+    return true
 end
 
 function ns.UsesNativeLevelUpSound()
@@ -1589,12 +1716,20 @@ ns.SOUND_CHOICES = {
     { value = "READY",   label = "Ready Check",         id = (SOUNDKIT and SOUNDKIT.READY_CHECK) or 8960 },
     { value = "AUCTION", label = "Auction Window Open", id = (SOUNDKIT and SOUNDKIT.AUCTION_WINDOW_OPEN) or 5274 },
     { value = "ALARM",   label = "Alarm Clock",         id = (SOUNDKIT and SOUNDKIT.ALARM_CLOCK_WARNING_3) or 18871 },
-    { value = "CUSTOM",  label = "Custom sound" },
 }
 
 function ns.GetSoundChoices()
     local choices = {}
     for _, choice in ipairs(ns.SOUND_CHOICES) do choices[#choices + 1] = choice end
+    local bundled = {}
+    for key, sound in pairs(ns.CUSTOM_SOUND_CHOICES or {}) do
+        if type(sound) == "table" and type(sound.path) == "string" then
+            local id = tostring(sound.value or key)
+            bundled[#bundled + 1] = {value = BUNDLED_SOUND_PREFIX .. id, label = sound.label or id, literal = true}
+        end
+    end
+    table.sort(bundled, function(a, b) return a.label < b.label end)
+    for _, choice in ipairs(bundled) do choices[#choices + 1] = choice end
     if GetThemeSound("levelUp") then
         choices[#choices + 1] = { value = "THEME", label = "Theme sound" }
     end
@@ -1605,6 +1740,7 @@ function ns.GetSoundChoices()
             choices[#choices + 1] = { value = SHARED_SOUND_PREFIX .. name, label = name, literal = true }
         end
     end
+    for _, choice in ipairs(GetSavedSoundChoices()) do choices[#choices + 1] = choice end
     return choices
 end
 
@@ -2055,7 +2191,10 @@ function ns.CanAdjustSoundVolume()
         local sound = GetThemeSound("levelUp")
         return sound ~= nil and sound.soundKit ~= nil and sound.volume ~= 0
     end
-    if ns.db.customSoundFile and ns.db.customSoundFile ~= "" then return false end
+    if ns.db.customSoundFile and ns.db.customSoundFile ~= "" then
+        local _, soundKit = CustomSoundReference(ns.db.customSoundFile)
+        return soundKit == true
+    end
     for _, choice in ipairs(ns.SOUND_CHOICES) do
         if choice.value == selected then
             return choice.id ~= nil and not choice.fileID
@@ -2115,8 +2254,12 @@ function ns.PlayLevelUpSound(force, isLevelUpPreview)
             local ok, success, handle = pcall(PlaySoundReference, sharedReference, channel)
             if ok and success then return success, handle end
         elseif db.customSoundFile and db.customSoundFile ~= "" then
-            local ok, success, handle = pcall(PlaySoundReference, db.customSoundFile, channel)
-            if ok and success then return success, handle end
+            local reference, soundKit = CustomSoundReference(db.customSoundFile)
+            if reference then
+                local ok, success, handle = pcall(PlaySoundReference, reference, channel,
+                    soundKit and ns.CanAdjustSoundVolume() and SoundVolume() or nil, soundKit)
+                if ok and success then return success, handle end
+            end
         end
 
         for _, choice in ipairs(ns.SOUND_CHOICES) do

@@ -45,7 +45,7 @@ Assign("trainer_data", "pets", {"Show Warlock pet abilities", "Filter grimoires 
 Assign("trainer_data", "costs", {"Show learning costs", "Show prices in tooltips"})
 Assign("trainer_data", "filters", {"Ability filter"})
 Assign("sound", "level", {"Play sound on level up", "Sound", "Sound channel", "Play sound", "Level-up sound", "Sound volume", "Use Theme Sounds", "Use GLU Sounds", "Mute Blizzard level-up sound", "Reset to Defaults"})
-Assign("sound", "custom", {"Custom sound file", "Registered custom sound"})
+Assign("sound", "custom", {"Custom sound file", "Sound name"})
 Assign("sound", "level", {"Effect volume", "Reveal volume"})
 Assign("profile", "language", {"Language", "Changes apply after reloading the UI.", "Reload UI"})
 Assign("cache_status", "mode", {"Mode"})

@@ -303,6 +303,7 @@ local function ChoiceLabel(value, choices)
         if choice.value == value then return ns.LocalizeChoiceLabel(choice), choice.fontLocale end
     end
     if value == "NONE" then return ns.L("None") end
+    if value == "CUSTOM" then return ns.L("Custom sound file") end
     return tostring(value or "")
 end
 
@@ -549,7 +550,7 @@ local function BuildEntries(key)
         local options = {
             Toggle("Play sound on level up", "playSound", ns.SoundSelectionChanged),
             Toggle("Mute Blizzard level-up sound", "muteNativeDing", function() ns.ApplyAddonState(false) end),
-            CycleChoice("Sound", ns.GetLevelUpSoundChoice,
+            CycleChoice("Sound", ns.GetSoundMenuChoice,
                 function(v)
                     ns.SetLevelUpSoundChoice(v)
                     ns.SoundSelectionChanged()

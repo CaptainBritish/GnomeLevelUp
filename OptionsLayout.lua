@@ -103,6 +103,10 @@ function ns.CreateOptionsLayout(parent, minimumHeight)
             local height = ns.WrapOptionsText(label, width)
             Place(label, x, top)
             return height
+        elseif kind == "divider" then
+            control:SetSize(width, 1)
+            Place(control, x, top)
+            return 1
         elseif kind == "button" then
             local height = ButtonHeight(control, math.min(width, cell.preferredWidth or width))
             Place(control, x, top)
@@ -193,7 +197,7 @@ function ns.CreateOptionsLayout(parent, minimumHeight)
         elseif kind == "slider" then
             local labelHeight = ns.WrapOptionsText(label, width)
             Place(label, x, top)
-            local sliderWidth = math.max(40, (width - 72) * 0.25)
+            local sliderWidth = math.max(40, width - 80)
             control:SetWidth(sliderWidth)
             Place(control, x + 8, top + labelHeight + 12)
             local valueHeight = ns.WrapOptionsText(cell.value, 52)
@@ -203,9 +207,14 @@ function ns.CreateOptionsLayout(parent, minimumHeight)
             local labelHeight = ns.WrapOptionsText(label, width)
             Place(label, x, top)
             local fieldWidth = math.max(40, width - 12)
+            local buttonWidth = cell.buttons and #cell.buttons * 30 or 0
             control:SetWidth(cell.minus and math.max(40, fieldWidth - 52)
-                or (cell.widthFraction and math.max(40, fieldWidth * cell.widthFraction) or fieldWidth))
+                or math.max(40, (cell.widthFraction and fieldWidth * cell.widthFraction or fieldWidth) - buttonWidth))
             Place(control, x + (cell.minus and 32 or 6), top + labelHeight + 8)
+            for index, button in ipairs(cell.buttons or {}) do
+                button:SetSize(24, 22)
+                Place(button, x + 12 + control:GetWidth() + (index - 1) * 30, top + labelHeight + 8)
+            end
             return labelHeight + 8 + control:GetHeight()
         end
         Place(control, x, top)

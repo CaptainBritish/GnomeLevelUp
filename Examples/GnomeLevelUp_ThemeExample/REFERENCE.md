@@ -15,7 +15,7 @@ The combined saved key may be up to 80 bytes including the `GLUTheme:` prefix an
 |`label`|The visible name, up to 80 bytes. Your addon can supply a localized label.|
 |`opacity`|Overall opacity from 0 to 1. Defaults to 0.95.|
 |`soundsEnabled`|`true` or `false`. Set `false` for a theme without custom audio; GLU ignores its sound cues and uses the normal fallback. Omitted means `true` for compatibility with older packs. This does not change the player's sound settings.|
-|`sounds`|Optional table of sound cues. Each cue accepts a LibSharedMedia `media` name or a WoW `soundKit` ID. The example’s `Register.lua` builds this table from each `SoundList.lua`.|
+|`sounds`|Optional table of sound cues. Each cue accepts a LibSharedMedia `media` name or a WoW `soundKit` ID. The example’s `Register.lua` builds this table from the pack's audio definitions.|
 |`font`|Optional. A relative `.ttf` or `.otf` path, or a built-in font key: `FRIZQT`, `ARIALN`, `MORPHEUS` or `SKURRI`. Omit it for GLU's default font. Selecting the theme applies this font; players can then override it under Appearance → Font.|
 |`fontName`|Optional display name for a bundled font, such as `"Final Fantasy IX"`. The Font menu uses this name; the registration remains unique to your addon.|
 |`fontSizeOffset`|Optional adjustment in points, from -8 to 16, applied to popup text before the player's text scaling. Defaults to 0. Blue Atlas uses 2.|
@@ -74,7 +74,7 @@ to GLU's default without erasing the saved path.
 ## Sound cues
 
 The included theme uses `Sounds/BlueAtlasFFIX/FFIXTheme.ogg` for level-up audio.
-Its `SoundList.lua` is loaded before `Register.lua`:
+The pack's audio definitions are loaded before `Register.lua`:
 
 ```lua
 local \_, pack = ...

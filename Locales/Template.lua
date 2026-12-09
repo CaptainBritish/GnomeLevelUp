@@ -17,7 +17,7 @@
 local _, ns = ...
 local RegisterLocaleBuilder = ns.RegisterLocaleBuilder
 
-RegisterLocaleBuilder("xxXX", function() return {
+RegisterLocaleBuilder("enUS", function() return {
     ["%s (recommended for gamepad)"] = "%s (recommended for gamepad)",
     ["%s hue"] = "%s hue",
     ["%s rotation"] = "%s rotation",
@@ -118,7 +118,6 @@ RegisterLocaleBuilder("xxXX", function() return {
     ["New trainer entries saved: %d (%s)."] = "New trainer entries saved: %d (%s).",
     ["No new skills this level"] = "No new skills this level",
     ["No portrait ring"] = "No portrait ring",
-    ["No registered custom sounds"] = "No registered custom sounds",
     ["No stat changes"] = "No stat changes",
     ["No trainer data for this class.\nVisit your class trainer."] = "No trainer data for this class.\nVisit your class trainer.",
     ["No unlearned skills available"] = "No unlearned skills available",
@@ -132,7 +131,7 @@ RegisterLocaleBuilder("xxXX", function() return {
     ["When several ranks of a spell are available, show only the highest unlearned rank."] = "When several ranks of a spell are available, show only the highest unlearned rank.",
     ["Only skills unlocked at this level"] = "Only skills unlocked at this level",
     ["Open Controller Options"] = "Open Controller Options",
-    ["Optional. Overrides the sound above. Example: Interface\\AddOns\\GnomeLevelUp\\Sounds\\ding.ogg"] = "Optional. Overrides the sound above. Example: Interface\\AddOns\\GnomeLevelUp\\Sounds\\ding.ogg",
+    ["Place your custom sound somewhere in your WoW directory, then input the location below. For example %s, then hit the %s button and restart WoW.\n\nCustom sounds must be in %s or %s format. Do not place it in your Addons folder or it may be deleted by the Curse Client."] = "Place your custom sound somewhere in your WoW directory, then input the location below. For example %s, then hit the %s button and restart WoW.\n\nCustom sounds must be in %s or %s format. Do not place it in your Addons folder or it may be deleted by the Curse Client.",
     ["Play sound"] = "Play sound",
     ["Play sound on level up"] = "Play sound on level up",
     ["Player portrait"] = "Player portrait",
@@ -150,7 +149,6 @@ RegisterLocaleBuilder("xxXX", function() return {
     ["Ready Check"] = "Ready Check",
     ["Reduced motion"] = "Reduced motion",
     ["Refresh Cache Status"] = "Refresh Cache Status",
-    ["Registered custom sound"] = "Registered custom sound",
     ["Reload UI"] = "Reload UI",
     ["Reset Appearance"] = "Reset Appearance",
     ["Reset all options"] = "Reset all options",
@@ -497,8 +495,7 @@ RegisterLocaleBuilder("xxXX", function() return {
     ["Compare trainer services with the bundled catalogue and offer a report when they differ."] = "Compare trainer services with the bundled catalogue and offer a report when they differ.",
     ["Open saved trainer differences and instructions for exporting a report."] = "Open saved trainer differences and instructions for exporting a report.",
     ["Include available Warlock grimoires for every demon instead of only the active pet."] = "Include available Warlock grimoires for every demon instead of only the active pet.",
-    ["Enter an addon-relative OGG file path for the custom level-up sound."] = "Enter an addon-relative OGG file path for the custom level-up sound.",
-    ["Choose a custom sound registered by this addon or SharedMedia."] = "Choose a custom sound registered by this addon or SharedMedia.",
+    ["Enter an audio path, kit:888 for a SoundKit ID, or file:569593 (or just 569593) for a FileDataID. For your own OGG or MP3, store it in Interface, such as Interface\\MySounds\\ding.ogg, and restart WoW. Theme addons and addons using LibSharedMedia can also provide sounds."] = "Enter an audio path, kit:888 for a SoundKit ID, or file:569593 (or just 569593) for a FileDataID. For your own OGG or MP3, store it in Interface, such as Interface\\MySounds\\ding.ogg, and restart WoW. Theme addons and addons using LibSharedMedia can also provide sounds.",
     ["Show advanced tuning controls, test commands and performance counters."] = "Show advanced tuning controls, test commands and performance counters.",
     ["Print measured addon timings in chat. Debug mode must be enabled to collect them."] = "Print measured addon timings in chat. Debug mode must be enabled to collect them.",
     ["Clear performance counters before measuring another popup."] = "Clear performance counters before measuring another popup.",
@@ -698,9 +695,9 @@ RegisterLocaleBuilder("xxXX", function() return {
     ["Use your class colour for the timeline."] = "Use your class colour for the timeline.",
 } end)
 
-RegisterLocaleBuilder("xxXX", function() return { ["Saved Beast Training"] = "Saved Beast Training", ["Last refreshed: %s"] = "Last refreshed: %s", ["Last refreshed: unknown"] = "Last refreshed: unknown", ["Open Beast Training to refresh this list."] = "Open Beast Training to refresh this list." } end)
+RegisterLocaleBuilder("enUS", function() return { ["Saved Beast Training"] = "Saved Beast Training", ["Last refreshed: %s"] = "Last refreshed: %s", ["Last refreshed: unknown"] = "Last refreshed: unknown", ["Open Beast Training to refresh this list."] = "Open Beast Training to refresh this list." } end)
 
-RegisterLocaleBuilder("xxXX", function() return {
+RegisterLocaleBuilder("enUS", function() return {
     ["General"] = "General",
     ["Layout"] = "Layout",
     ["3D portrait controls"] = "3D portrait controls",
@@ -716,55 +713,55 @@ RegisterLocaleBuilder("xxXX", function() return {
     ["Expand or collapse this section."] = "Expand or collapse this section.",
 } end)
 
-RegisterLocaleBuilder("xxXX", function() return {
+RegisterLocaleBuilder("enUS", function() return {
     ["Separate settings for each Druid form"] = "Separate settings for each Druid form",
     ["Save separate 3D portrait adjustments for each Druid form on this character. Disable forced 2D portraits to use this option."] = "Save separate 3D portrait adjustments for each Druid form on this character. Disable forced 2D portraits to use this option.",
 } end)
 
-RegisterLocaleBuilder("xxXX", function() return { ["%d skills left to train"] = "%d skills left to train" } end)
+RegisterLocaleBuilder("enUS", function() return { ["%d skills left to train"] = "%d skills left to train" } end)
 
-RegisterLocaleBuilder("xxXX", function() return {
+RegisterLocaleBuilder("enUS", function() return {
     ["Show untrained skill count"] = "Show untrained skill count",
     ["Show remaining class training on the minimap button. Counts above nine display as 9+."] = "Show remaining class training on the minimap button. Counts above nine display as 9+.",
 } end)
 
-RegisterLocaleBuilder("xxXX", function() return { ["Theme and layout"] = "Theme and layout" } end)
+RegisterLocaleBuilder("enUS", function() return { ["Theme and layout"] = "Theme and layout" } end)
 
-RegisterLocaleBuilder("xxXX", function() return {
+RegisterLocaleBuilder("enUS", function() return {
     ["Click to reveal abilities"] = "Click to reveal abilities",
     ["Click to reveal this ability"] = "Click to reveal this ability",
     ["Hide abilities in boxes until clicked, with a bigger reveal for new skills. Keeps the popup open until all boxes are revealed. Unavailable with click-through enabled."] = "Hide abilities in boxes until clicked, with a bigger reveal for new skills. Keeps the popup open until all boxes are revealed. Unavailable with click-through enabled.",
 } end)
 
-RegisterLocaleBuilder("xxXX", function() return {
+RegisterLocaleBuilder("enUS", function() return {
     ["Mouseover to reveal abilities"] = "Mouseover to reveal abilities",
     ["Hide abilities in boxes and play their reveal when the mouse moves over them. Keeps the popup open until all boxes are revealed. Unavailable with click-through enabled."] = "Hide abilities in boxes and play their reveal when the mouse moves over them. Keeps the popup open until all boxes are revealed. Unavailable with click-through enabled.",
 } end)
 
-RegisterLocaleBuilder("xxXX", function() return {
+RegisterLocaleBuilder("enUS", function() return {
     ["Reveal new skill sound"] = "Reveal new skill sound",
     ["Reveal new rank sound"] = "Reveal new rank sound",
 } end)
 
-RegisterLocaleBuilder("xxXX", function() return {
+RegisterLocaleBuilder("enUS", function() return {
     ["Enter one or more WoW sound file IDs, separated by commas. A random sound plays each time. Enter 0 to clear the override."] = "Enter one or more WoW sound file IDs, separated by commas. A random sound plays each time. Enter 0 to clear the override.",
 } end)
 
-RegisterLocaleBuilder("xxXX", function() return {
+RegisterLocaleBuilder("enUS", function() return {
     ["Use GLU Sounds"] = "Use GLU Sounds",
     ["Play GLU's animation sounds without changing your level-up sound."] = "Play GLU's animation sounds without changing your level-up sound.",
 } end)
 
-RegisterLocaleBuilder("xxXX", function() return { ["Unrevealed ability"] = "Unrevealed ability" } end)
+RegisterLocaleBuilder("enUS", function() return { ["Unrevealed ability"] = "Unrevealed ability" } end)
 
-RegisterLocaleBuilder("xxXX", function() return {
+RegisterLocaleBuilder("enUS", function() return {
     ["Effect volume"] = "Effect volume",
     ["Reveal volume"] = "Reveal volume",
     ["Adjust GLU's built-in effects. Custom files and theme sounds use their own volume."] = "Adjust GLU's built-in effects. Custom files and theme sounds use their own volume.",
     ["Adjust GLU's built-in ability reveal sounds. Custom files and theme sounds use their own volume."] = "Adjust GLU's built-in ability reveal sounds. Custom files and theme sounds use their own volume.",
 } end)
 
-RegisterLocaleBuilder("xxXX", function() return {
+RegisterLocaleBuilder("enUS", function() return {
     ["Gentler effects"] = "Gentler effects",
     ["Screenshot personal bests"] = "Screenshot personal bests",
     ["Screenshot guild records"] = "Screenshot guild records",
@@ -773,7 +770,7 @@ RegisterLocaleBuilder("xxXX", function() return {
     ["Capture a screenshot when you set a guild level time or full-run record. Previews and replays are excluded."] = "Capture a screenshot when you set a guild level time or full-run record. Previews and replays are excluded.",
 } end)
 
-RegisterLocaleBuilder("xxXX", function() return {
+RegisterLocaleBuilder("enUS", function() return {
     ["Delete"] = "Delete",
     ["Delete this record for all online users."] = "Delete this record for all online users.",
     ["Direct"] = "Direct",
@@ -796,7 +793,7 @@ RegisterLocaleBuilder("xxXX", function() return {
     ["Warning: You are about to remove this record for everyone online right now. This is not reversable."] = "Warning: You are about to remove this record for everyone online right now. This is not reversable.",
 } end)
 
-RegisterLocaleBuilder("xxXX", function() return {
+RegisterLocaleBuilder("enUS", function() return {
     ["  /glu test [level] - preview a level-up, with milestone or max-level effects when applicable"] = "  /glu test [level] - preview a level-up, with milestone or max-level effects when applicable",
     ["  /glu test count <1-30> - preview a chosen number of sample abilities"] = "  /glu test count <1-30> - preview a chosen number of sample abilities",
     ["  /glu test <max level> <personal|guild|both> [level|all] - preview full-run/final-level records (debug mode)"] = "  /glu test <max level> <personal|guild|both> [level|all] - preview full-run/final-level records (debug mode)",
@@ -832,16 +829,15 @@ RegisterLocaleBuilder("xxXX", function() return {
     ["Commands:"] = "Commands:",
 } end)
 
-RegisterLocaleBuilder("xxXX", function() return {
-    ["Select Custom Sound in the Sound selection drop-down list to access these options."] = "Select Custom Sound in the Sound selection drop-down list to access these options.",
+RegisterLocaleBuilder("enUS", function() return {
 } end)
 
-RegisterLocaleBuilder("xxXX", function() return {
+RegisterLocaleBuilder("enUS", function() return {
     ["Adjust GLU's built-in effects. The slider previews a GLU sound. Custom files and theme sounds use their own volume."] = "Adjust GLU's built-in effects. The slider previews a GLU sound. Custom files and theme sounds use their own volume.",
     ["Adjust GLU's built-in ability reveal sounds. The slider previews a GLU sound. Custom files and theme sounds use their own volume."] = "Adjust GLU's built-in ability reveal sounds. The slider previews a GLU sound. Custom files and theme sounds use their own volume.",
 } end)
 
-RegisterLocaleBuilder("xxXX", function() return {
+RegisterLocaleBuilder("enUS", function() return {
     ["Enable \"%s\" to use this option."] = "Enable \"%s\" to use this option.",
     ["Disable \"%s\" to use this option."] = "Disable \"%s\" to use this option.",
     ["This option is only available to Hunters."] = "This option is only available to Hunters.",
@@ -862,12 +858,12 @@ RegisterLocaleBuilder("xxXX", function() return {
     ["Select Player 3D portrait to use this option."] = "Select Player 3D portrait to use this option.",
 } end)
 
-RegisterLocaleBuilder("xxXX", function() return {
+RegisterLocaleBuilder("enUS", function() return {
     ["Enabling this turns off \"%s\"."] = "Enabling this turns off \"%s\".",
     ["Enabling this turns off \"%s\" and \"%s\"."] = "Enabling this turns off \"%s\" and \"%s\".",
 } end)
 
-RegisterLocaleBuilder("xxXX", function() return {
+RegisterLocaleBuilder("enUS", function() return {
     ["Ability filter"] = "Ability filter",
     ["No filter"] = "No filter",
     ["This level only"] = "This level only",
@@ -879,11 +875,37 @@ RegisterLocaleBuilder("xxXX", function() return {
     ["%s (temporarily overridden)"] = "%s (temporarily overridden)",
 } end)
 
-RegisterLocaleBuilder("xxXX", function() return {
+RegisterLocaleBuilder("enUS", function() return {
     ["Adjust supported GLU and theme effects. Previews use the active sound source; audio files use game volume."] = "Adjust supported GLU and theme effects. Previews use the active sound source; audio files use game volume.",
     ["Adjust supported GLU and theme ability reveal sounds. Previews use the active sound source; audio files use game volume."] = "Adjust supported GLU and theme ability reveal sounds. Previews use the active sound source; audio files use game volume.",
     ["The selected sounds are audio files and use the game's volume settings."] = "The selected sounds are audio files and use the game's volume settings.",
     ["Enable \"Use GLU Sounds\" or \"Use Theme Sounds\" to use this option."] = "Enable \"Use GLU Sounds\" or \"Use Theme Sounds\" to use this option.",
     ["No sounds are enabled for this group."] = "No sounds are enabled for this group.",
     ["Only some selected sounds support volume adjustment. Audio files keep using game volume."] = "Only some selected sounds support volume adjustment. Audio files keep using game volume.",
+} end)
+
+RegisterLocaleBuilder("enUS", function() return {
+    ["Right-click to reveal all remaining abilities."] = "Right-click to reveal all remaining abilities.",
+    ["%s: Reveal this ability"] = "%s: Reveal this ability",
+    ["%s: Reveal all abilities"] = "%s: Reveal all abilities",
+} end)
+
+RegisterLocaleBuilder("enUS", function() return {
+    ["Sound name"] = "Sound name",
+    ["Add"] = "Add",
+    ["Enter a name for this sound, then press +."] = "Enter a name for this sound, then press +.",
+    ["Save this sound in the Sound dropdown for all characters. Reuse a name to update its sound."] = "Save this sound in the Sound dropdown for all characters. Reuse a name to update its sound.",
+    ["Enter a sound name and a valid audio path, SoundKit ID or FileDataID first."] = "Enter a sound name and a valid audio path, SoundKit ID or FileDataID first.",
+} end)
+
+RegisterLocaleBuilder("enUS", function() return {
+    ["Remove saved sound"] = "Remove saved sound",
+    ["Remove the selected user-added sound from the dropdown. The audio file is kept."] = "Remove the selected user-added sound from the dropdown. The audio file is kept.",
+    ["Select a user-added sound to remove it from the list."] = "Select a user-added sound to remove it from the list.",
+    ["You %s restart World of Warcraft once your sounds have been registered."] = "You %s restart World of Warcraft once your sounds have been registered.",
+} end)
+
+RegisterLocaleBuilder("enUS", function() return {
+    ["You can also use %s or %s, for example %s or %s, this does not require a restart."] = "You can also use %s or %s, for example %s or %s, this does not require a restart.",
+    ["must"] = "must",
 } end)

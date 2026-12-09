@@ -140,6 +140,7 @@ function ns.InstallAbilityNavigation(render, content, frame)
         SetShown(glyph, true)
     end
     function render.RefreshSkillRevealGlyph(style, active)
+        if style and style ~= controllerStyle then tooltipDirty = true end
         controllerStyle = style or controllerStyle
         if active ~= nil then controllerActive = active end
         local target
@@ -170,9 +171,7 @@ function ns.InstallAbilityNavigation(render, content, frame)
                     or tooltipHidden ~= hidden then
                     HideControllerTooltip()
                     if hidden then
-                        GameTooltip:SetOwner(target.skillBox, "ANCHOR_TOP")
-                        GameTooltip:SetText(ns.L("Unrevealed ability"))
-                        ns.ApplyTooltipLocaleFont(GameTooltip);GameTooltip:Show()
+                        render.ShowHiddenSkillTooltip(target.skillBox, controllerStyle)
                     else target:GetScript("OnEnter")(target) end
                     tooltipIcon, tooltipKey, tooltipHidden = target, target.controllerSkillKey, hidden
                 end
@@ -219,6 +218,10 @@ function ns.InstallAbilityNavigation(render, content, frame)
         if controllerActive then icon = selectedIcon else icon = render.NextConcealedSkill() end
         if icon and render.IsSkillConcealed(icon) then ScrollToSkill(icon);return render.RevealSkill(icon) end
         return false
+    end
+    function render.RevealAllControllerSkills()
+        if not CanNavigate() then return false end
+        return render.RevealAllSkills()
     end
     function render.SkillRevealFinished(icon)
         tooltipDirty = true

@@ -121,7 +121,6 @@ RegisterLocaleBuilder("trTR", function() return {
     ["New trainer entries saved: %d (%s)."] = "Kaydedilen yeni beceriler: %d (Eğitmen: %s).",
     ["No new skills this level"] = "Bu seviyede yeni beceri yok.",
     ["No portrait ring"] = "Portre çemberi yok",
-    ["No registered custom sounds"] = "Tanıtılmış kişisel ses yok",
     ["No stat changes"] = "Karakter istatistiklerin değişiklik yok.",
     ["No trainer data for this class.\nVisit your class trainer."] = "Bu sınıf için eğitmen verisi yok.\nSınıf eğitmenine uğra.",
     ["No unlearned skills available"] = "Öğrenilmemiş beceri yok",
@@ -135,7 +134,7 @@ RegisterLocaleBuilder("trTR", function() return {
     ["When several ranks of a spell are available, show only the highest unlearned rank."] = "Bir büyünün birden fazla rütbesi öğrenilebiliyorsa, henüz öğrenmediğin en yüksek rütbeyi gösterir.",
     ["Only skills unlocked at this level"] = "Sadece bu seviyede açılan beceriler",
     ["Open Controller Options"] = "Kontrolcü Ayarlarını Aç",
-    ["Optional. Overrides the sound above. Example: Interface\\AddOns\\GnomeLevelUp\\Sounds\\ding.ogg"] = "Opsiyonel. Yukarıdaki sesi ezer. Örnek: Interface\\AddOns\\GnomeLevelUp\\Sounds\\ding.ogg",
+    ["Place your custom sound somewhere in your WoW directory, then input the location below. For example %s, then hit the %s button and restart WoW.\n\nCustom sounds must be in %s or %s format. Do not place it in your Addons folder or it may be deleted by the Curse Client."] = "Kişisel sesini WoW klasörünün içinde bir yere koy, ardından yolunu aşağıya gir. Örneğin %s, sonra %s düğmesine bas ve WoW'u yeniden başlat.\n\nKişisel sesler %s veya %s biçiminde olmalıdır. Addons klasörüne koyma; Curse istemcisi dosyaları silebilir.",
     ["Play sound"] = "Ses oynat",
     ["Play sound on level up"] = "Seviye atlamada ses oynat",
     ["Player portrait"] = "Oyuncu portresi",
@@ -153,7 +152,6 @@ RegisterLocaleBuilder("trTR", function() return {
     ["Ready Check"] = "Hazırlık Kontrolü",
     ["Reduced motion"] = "Düşük hareket",
     ["Refresh Cache Status"] = "Önbellek Durumunu Yenile",
-    ["Registered custom sound"] = "Tanıtılmış kişisel sesler",
     ["Reload UI"] = "Arayüzü yeniden yükle",
     ["Reset Appearance"] = "Görünümü sıfırla",
     ["Reset all options"] = "Tüm ayarları sıfırla",
@@ -499,8 +497,7 @@ RegisterLocaleBuilder("trTR", function() return {
     ["Compare trainer services with the bundled catalogue and offer a report when they differ."] = "Eğitmen hizmetlerini addon ile gelen katalogla karşılaştır ve farklılık olduğunda rapor öner.",
     ["Open saved trainer differences and instructions for exporting a report."] = "Kaydedilen eğitmen farklılıklarını ve rapor dışa aktarma talimatlarını aç.",
     ["Include available Warlock grimoires for every demon instead of only the active pet."] = "Sadece aktif şeytan yerine her şeytan için mevcut Warlock büyü kitaplarını göster.",
-    ["Enter an addon-relative OGG file path for the custom level-up sound."] = "Kişisel seviye atlama sesi için addon klasörüne göre bir OGG dosya yolu gir.",
-    ["Choose a custom sound registered by this addon or SharedMedia."] = "Bu addon veya SharedMedia tarafından tanıtılmış bir kişisel ses seç.",
+    ["Enter an audio path, kit:888 for a SoundKit ID, or file:569593 (or just 569593) for a FileDataID. For your own OGG or MP3, store it in Interface, such as Interface\\MySounds\\ding.ogg, and restart WoW. Theme addons and addons using LibSharedMedia can also provide sounds."] = "Bir ses yolu, SoundKit ID için kit:888 veya FileDataID için file:569593 (ya da yalnızca 569593) gir. Kendi OGG veya MP3 dosyanı Interface\\MySounds\\ding.ogg gibi Interface içinde sakla ve WoW'u yeniden başlat. Tema addonları ve LibSharedMedia kullanan addonlar da ses sağlayabilir.",
     ["Show advanced tuning controls, test commands and performance counters."] = "Gelişmiş ayar kontrollerini, test komutlarını ve performans sayaçlarını göster.",
     ["Print measured addon timings in chat. Debug mode must be enabled to collect them."] = "Ölçülen addon sürelerini sohbete yazdır. Toplanabilmeleri için hata ayıklama modu etkin olmalı.",
     ["Clear performance counters before measuring another popup."] = "Başka bir pencereyi ölçmeden önce performans sayaçlarını temizle.",
@@ -822,7 +819,6 @@ RegisterLocaleBuilder("trTR", function() return {
 } end)
 
 RegisterLocaleBuilder("trTR", function() return {
-    ["Select Custom Sound in the Sound selection drop-down list to access these options."] = "Bu seçeneklere erişmek için ses seçimi açılır listesinden Kişisel ses seçeneğini seçin.",
 } end)
 
 RegisterLocaleBuilder("trTR", function() return {
@@ -875,4 +871,30 @@ RegisterLocaleBuilder("trTR", function() return {
     ["Enable \"Use GLU Sounds\" or \"Use Theme Sounds\" to use this option."] = "Bu seçeneği kullanmak için \"GLU Seslerini Kullan\" veya \"Tema Seslerini Kullan\" seçeneğini açın.",
     ["No sounds are enabled for this group."] = "Bu grup için etkinleştirilmiş ses yok.",
     ["Only some selected sounds support volume adjustment. Audio files keep using game volume."] = "Seçilen seslerin yalnızca bazıları ses düzeyi ayarını destekler. Ses dosyaları oyun ses düzeyini kullanmaya devam eder.",
+} end)
+
+RegisterLocaleBuilder("trTR", function() return {
+    ["Right-click to reveal all remaining abilities."] = "Kalan tüm yetenekleri açığa çıkarmak için sağ tıklayın.",
+    ["%s: Reveal this ability"] = "%s: Bu yeteneği açığa çıkar",
+    ["%s: Reveal all abilities"] = "%s: Tüm yetenekleri açığa çıkar",
+} end)
+
+RegisterLocaleBuilder("trTR", function() return {
+    ["Sound name"] = "Ses adı",
+    ["Add"] = "Ekle",
+    ["Enter a name for this sound, then press +."] = "Bu ses için bir ad gir, ardından +'ya bas.",
+    ["Save this sound in the Sound dropdown for all characters. Reuse a name to update its sound."] = "Bu sesi tüm karakterler için Ses listesine kaydet. Aynı adı kullanarak sesini güncelleyebilirsin.",
+    ["Enter a sound name and a valid audio path, SoundKit ID or FileDataID first."] = "Önce bir ses adı ve geçerli bir ses yolu, SoundKit ID veya FileDataID gir.",
+} end)
+
+RegisterLocaleBuilder("trTR", function() return {
+    ["Remove saved sound"] = "Kaydedilen sesi kaldır",
+    ["Remove the selected user-added sound from the dropdown. The audio file is kept."] = "Seçili, kullanıcı tarafından eklenen sesi listeden kaldırır. Ses dosyası korunur.",
+    ["Select a user-added sound to remove it from the list."] = "Listeden kaldırmak için kullanıcı tarafından eklenmiş bir ses seç.",
+    ["You %s restart World of Warcraft once your sounds have been registered."] = "Seslerin kaydedildikten sonra World of Warcraft'ı %s yeniden başlatmalısın.",
+} end)
+
+RegisterLocaleBuilder("trTR", function() return {
+    ["You can also use %s or %s, for example %s or %s, this does not require a restart."] = "%s veya %s de kullanabilirsin, örneğin %s veya %s. Bunun için yeniden başlatmak gerekmez.",
+    ["must"] = "mutlaka",
 } end)

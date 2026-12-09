@@ -103,8 +103,10 @@ local extraDescriptions = {
     ["Check trainer lists for catalogue changes"] = "Compare trainer services with the bundled catalogue and offer a report when they differ.",
     ["Export trainer report"] = "Open saved trainer differences and instructions for exporting a report.",
     ["Show all available grimoires"] = "Include available Warlock grimoires for every demon instead of only the active pet.",
-    ["Custom sound file"] = "Enter an addon-relative OGG file path for the custom level-up sound.",
-    ["Registered custom sound"] = "Choose a custom sound registered by this addon or SharedMedia.",
+    ["Custom sound file"] = "Enter an audio path, kit:888 for a SoundKit ID, or file:569593 (or just 569593) for a FileDataID. For your own OGG or MP3, store it in Interface, such as Interface\\MySounds\\ding.ogg, and restart WoW. Theme addons and addons using LibSharedMedia can also provide sounds.",
+    ["Sound name"] = "Enter a name for this sound, then press +.",
+    ["Add"] = "Save this sound in the Sound dropdown for all characters. Reuse a name to update its sound.",
+    ["Remove saved sound"] = "Remove the selected user-added sound from the dropdown. The audio file is kept.",
     ["Enable debug commands"] = "Show advanced tuning controls, test commands and performance counters.",
     ["Print performance report"] = "Print measured addon timings in chat. Debug mode must be enabled to collect them.",
     ["Reset performance data"] = "Clear performance counters before measuring another popup.",
@@ -262,7 +264,9 @@ function ns.ShowOptionTooltip(owner, label, description, unavailable)
     local exclusivity = ns.GetOptionExclusivityNote(key or label)
     if exclusivity then GameTooltip:AddLine(exclusivity, 1, .82, .3, true) end
     if unavailable == nil then
-        unavailable = cell and cell.isAvailable and not cell.isAvailable() or false
+        local available = owner.gluHelpEntry and rule and rule.isAvailable
+            or cell and cell.isAvailable or rule and rule.isAvailable
+        unavailable = available and not available() or false
     end
     local override = description == shared and ns.GetOptionRuleOverride(optionKey)
     local reason = override or (unavailable and ns.GetOptionRuleReason(optionKey))

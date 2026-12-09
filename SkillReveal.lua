@@ -6,6 +6,7 @@ local _, ns = ...
 
 -- Reveal state belongs to one popup, keyed by skill rather than recycled grid slots.
 function ns.InstallSkillReveal(render, content, frame, BoxColor)
+    local revealingAll = false
     local function Enabled()
         return ns.db and (ns.db.clickToRevealAbilities == true or ns.db.mouseoverRevealAbilities == true)
             and ns.NewAbilitiesEnabled() and not ns.db.clickThrough
@@ -61,6 +62,7 @@ function ns.InstallSkillReveal(render, content, frame, BoxColor)
     render.NextConcealedSkill = NextSkill
     render.SkillRevealAnimating = IsRevealing
     local function Resume(icon)
+        if revealingAll then return end
         render.SkillRevealFinished(icon)
         if frame:IsShown() and ns.RefreshPreviewSuspension then ns.RefreshPreviewSuspension() end
         if frame:IsShown() and ns.RefreshLevelTimeline then ns.RefreshLevelTimeline() end
@@ -76,20 +78,23 @@ function ns.InstallSkillReveal(render, content, frame, BoxColor)
         end
         if not quiet then Resume(icon) end
     end
-    local function Reveal(icon)
+    local function Reveal(icon, batchTarget)
         local box = icon.skillBox
-        if not render.IsSkillConcealed(icon) or box.animating or frame.closingInputSuppressed
+        if not Enabled() or not (revealingAll and batchTarget or render.IsSkillConcealed(icon))
+            or not box or box.animating or frame.closingInputSuppressed
             or not frame:IsShown() then return false end
         content.skillRevealed = content.skillRevealed or {}
         content.skillRevealed[icon.skillRevealKey] = true
         icon.skillTooltipReadyAt = math.huge
         render.HideAbilityTooltips(icon);render.HideAbilityTooltips(box)
         box.animating = true
-        render.RefreshSkillRevealGlyph()
-        if ns.db.reducedMotion then Finish(icon);return true end
+        if not revealingAll then render.RefreshSkillRevealGlyph() end
+        if ns.db.reducedMotion or revealingAll and (not icon:IsShown() or icon.effectVisible == false) then
+            Finish(icon);return true
+        end
         local age, key = 0, icon.skillRevealKey
         local impressive = icon.isNewAbility == true
-        ns.PlayAnimationSound(impressive and "revealNewSkill" or "revealNewRank")
+        if not revealingAll then ns.PlayAnimationSound(impressive and "revealNewSkill" or "revealNewRank") end
         local charge, duration = impressive and .38 or .12, impressive and 1.1 or .55
         local shaking = true
         box.crate:ClearAllPoints();box.crate:SetPoint("CENTER", box, "CENTER")
@@ -131,6 +136,40 @@ function ns.InstallSkillReveal(render, content, frame, BoxColor)
         return true
     end
     render.RevealSkill = Reveal
+    function render.RevealAllSkills()
+        if not Enabled() or not frame:IsShown() or frame.closingInputSuppressed then return false end
+        local targets, impressive = {}, false
+        -- Capture before changing shared skill keys, including duplicates in pet lists.
+        for group = 1, 2 do
+            local pool = group == 1 and content.abilityIconPool or content.petAbilityIconPool
+            for i = 1, pool and pool.revealCount or 0 do
+                local icon = pool[i]
+                if render.IsSkillConcealed(icon) then
+                    targets[#targets + 1] = icon
+                    impressive = impressive or icon.isNewAbility == true
+                end
+            end
+        end
+        if #targets == 0 then return false end
+        revealingAll = true
+        for _, icon in ipairs(targets) do Reveal(icon, true) end
+        revealingAll = false
+        if not ns.db.reducedMotion then ns.PlayAnimationSound(impressive and "revealNewSkill" or "revealNewRank") end
+        Resume()
+        return true
+    end
+    function render.ShowHiddenSkillTooltip(owner, style)
+        render.HideAbilityTooltips()
+        GameTooltip:SetOwner(owner, "ANCHOR_TOP")
+        GameTooltip:SetText(ns.L(style and "Unrevealed ability" or "Click to reveal this ability"))
+        if style then
+            local single = style == "playstation" and "×" or style == "nintendo" and "B" or "A"
+            local all = style == "playstation" and "□" or style == "nintendo" and "Y" or "X"
+            GameTooltip:AddLine(ns.L("%s: Reveal this ability", single), 1, 1, 1, true)
+            GameTooltip:AddLine(ns.L("%s: Reveal all abilities", all), 1, 1, 1, true)
+        else GameTooltip:AddLine(ns.L("Right-click to reveal all remaining abilities."), 1, 1, 1, true) end
+        ns.ApplyTooltipLocaleFont(GameTooltip);GameTooltip:Show()
+    end
     local function Box(icon)
         if icon.skillBox then return icon.skillBox end
         local box = CreateFrame("Button", nil, icon)
@@ -154,17 +193,14 @@ function ns.InstallSkillReveal(render, content, frame, BoxColor)
             box.rays[i] = ray
         end
         box:SetScript("OnClick", function(_, button)
-            if button == "RightButton" then
-                if ns.db.rightClickClose then ns.DismissLevelUp() end
+            if button == "RightButton" then render.RevealAllSkills()
             else Reveal(icon) end
         end)
         box:SetScript("OnEnter", function(self)
             if frame.closingInputSuppressed then return end
             if render.AbilityTooltipDelayed(icon) then render.WaitForAbilityTooltip(icon);return end
             if ns.db.mouseoverRevealAbilities then Reveal(icon);return end
-            render.HideAbilityTooltips()
-            GameTooltip:SetOwner(self, "ANCHOR_TOP");GameTooltip:SetText(ns.L("Click to reveal this ability"))
-            ns.ApplyTooltipLocaleFont(GameTooltip);GameTooltip:Show()
+            render.ShowHiddenSkillTooltip(self)
         end)
         box:SetScript("OnLeave", function(self)
             render.CancelAbilityTooltip(icon)

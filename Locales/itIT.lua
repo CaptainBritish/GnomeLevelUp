@@ -121,7 +121,6 @@ RegisterLocaleBuilder("itIT", function() return {
     ["New trainer entries saved: %d (%s)."] = "Nuove voci salvate: %d (istruttore: %s).",
     ["No new skills this level"] = "Nessuna nuova abilità a questo livello",
     ["No portrait ring"] = "Nessuna cornice",
-    ["No registered custom sounds"] = "Nessun suono personalizzato disponibile",
     ["No stat changes"] = "Nessuna modifica alle statistiche",
     ["No trainer data for this class.\nVisit your class trainer."] = "Nessun dato per questa classe.\nVisita il tuo istruttore di classe.",
     ["No unlearned skills available"] = "Nessuna abilità da apprendere",
@@ -135,7 +134,7 @@ RegisterLocaleBuilder("itIT", function() return {
     ["When several ranks of a spell are available, show only the highest unlearned rank."] = "Se sono disponibili più gradi di una magia, mostra solo il grado più alto che non hai ancora appreso.",
     ["Only skills unlocked at this level"] = "Solo abilità sbloccate a questo livello",
     ["Open Controller Options"] = "Apri opzioni controller",
-    ["Optional. Overrides the sound above. Example: Interface\\AddOns\\GnomeLevelUp\\Sounds\\ding.ogg"] = "Facoltativo. Sostituisce il suono precedente. Esempio: Interface\\AddOns\\GnomeLevelUp\\Sounds\\ding.ogg",
+    ["Place your custom sound somewhere in your WoW directory, then input the location below. For example %s, then hit the %s button and restart WoW.\n\nCustom sounds must be in %s or %s format. Do not place it in your Addons folder or it may be deleted by the Curse Client."] = "Metti il tuo suono personalizzato in una posizione nella cartella di WoW, poi inserisci il percorso qui sotto. Ad esempio %s, poi premi il pulsante %s e riavvia WoW.\n\nI suoni personalizzati devono essere in formato %s o %s. Non metterli nella cartella Addons, perché il client Curse potrebbe eliminarli.",
     ["Play sound"] = "Riproduci suono",
     ["Play sound on level up"] = "Riproduci suono all’avanzamento di livello",
     ["Player portrait"] = "Ritratto del personaggio",
@@ -153,7 +152,6 @@ RegisterLocaleBuilder("itIT", function() return {
     ["Ready Check"] = "Appello",
     ["Reduced motion"] = "Riduci animazioni",
     ["Refresh Cache Status"] = "Aggiorna stato della cache",
-    ["Registered custom sound"] = "Suono personalizzato disponibile",
     ["Reload UI"] = "Ricarica interfaccia",
     ["Reset Appearance"] = "Reimposta aspetto",
     ["Reset all options"] = "Reimposta tutte le opzioni",
@@ -542,8 +540,7 @@ RegisterLocaleBuilder("itIT", function() return {
     ["Compare trainer services with the bundled catalogue and offer a report when they differ."] = "Confronta i servizi degli istruttori con il catalogo incluso e propone un rapporto in caso di differenze.",
     ["Open saved trainer differences and instructions for exporting a report."] = "Apre le differenze salvate e le istruzioni per esportare un rapporto.",
     ["Include available Warlock grimoires for every demon instead of only the active pet."] = "Include i grimori disponibili per tutti i demoni dello stregone, non solo il famiglio attivo.",
-    ["Enter an addon-relative OGG file path for the custom level-up sound."] = "Inserisci il percorso di un file OGG relativo all’addon per il suono personalizzato.",
-    ["Choose a custom sound registered by this addon or SharedMedia."] = "Scegli un suono personalizzato registrato da questo addon o SharedMedia.",
+    ["Enter an audio path, kit:888 for a SoundKit ID, or file:569593 (or just 569593) for a FileDataID. For your own OGG or MP3, store it in Interface, such as Interface\\MySounds\\ding.ogg, and restart WoW. Theme addons and addons using LibSharedMedia can also provide sounds."] = "Inserisci un percorso audio, kit:888 per un ID SoundKit o file:569593 (o solo 569593) per un FileDataID. Salva i tuoi file OGG o MP3 in Interface, ad esempio Interface\\MySounds\\ding.ogg, e riavvia WoW. Anche gli addon di temi e quelli che usano LibSharedMedia possono fornire suoni.",
     ["Show advanced tuning controls, test commands and performance counters."] = "Mostra regolazioni avanzate, comandi di prova e contatori delle prestazioni.",
     ["Print measured addon timings in chat. Debug mode must be enabled to collect them."] = "Stampa i tempi misurati in chat. Attiva il debug per raccoglierli.",
     ["Clear performance counters before measuring another popup."] = "Azzera i contatori prima di misurare un altro avviso.",
@@ -825,7 +822,6 @@ RegisterLocaleBuilder("itIT", function() return {
 } end)
 
 RegisterLocaleBuilder("itIT", function() return {
-    ["Select Custom Sound in the Sound selection drop-down list to access these options."] = "Seleziona Suono personalizzato nel menu a tendina di selezione del suono per accedere a queste opzioni.",
 } end)
 
 RegisterLocaleBuilder("itIT", function() return {
@@ -878,4 +874,30 @@ RegisterLocaleBuilder("itIT", function() return {
     ["Enable \"Use GLU Sounds\" or \"Use Theme Sounds\" to use this option."] = "Attiva \"Usa suoni GLU\" o \"Usa suoni del tema\" per usare questa opzione.",
     ["No sounds are enabled for this group."] = "Nessun suono è attivo per questo gruppo.",
     ["Only some selected sounds support volume adjustment. Audio files keep using game volume."] = "Solo alcuni dei suoni selezionati supportano la regolazione del volume. I file audio continuano a usare il volume del gioco.",
+} end)
+
+RegisterLocaleBuilder("itIT", function() return {
+    ["Right-click to reveal all remaining abilities."] = "Clic destro per rivelare tutte le abilità rimanenti.",
+    ["%s: Reveal this ability"] = "%s: Rivela questa abilità",
+    ["%s: Reveal all abilities"] = "%s: Rivela tutte le abilità",
+} end)
+
+RegisterLocaleBuilder("itIT", function() return {
+    ["Sound name"] = "Nome del suono",
+    ["Add"] = "Aggiungi",
+    ["Enter a name for this sound, then press +."] = "Inserisci un nome per questo suono, poi premi +.",
+    ["Save this sound in the Sound dropdown for all characters. Reuse a name to update its sound."] = "Salva questo suono nel menu Suono per tutti i personaggi. Riutilizza un nome per aggiornare il suono associato.",
+    ["Enter a sound name and a valid audio path, SoundKit ID or FileDataID first."] = "Inserisci prima un nome e un percorso audio, un ID SoundKit o un FileDataID valido.",
+} end)
+
+RegisterLocaleBuilder("itIT", function() return {
+    ["Remove saved sound"] = "Rimuovi suono salvato",
+    ["Remove the selected user-added sound from the dropdown. The audio file is kept."] = "Rimuove dal menu il suono aggiunto dall'utente selezionato. Il file audio viene conservato.",
+    ["Select a user-added sound to remove it from the list."] = "Seleziona un suono aggiunto dall'utente per rimuoverlo dall'elenco.",
+    ["You %s restart World of Warcraft once your sounds have been registered."] = "%s riavviare World of Warcraft dopo aver registrato i tuoi suoni.",
+} end)
+
+RegisterLocaleBuilder("itIT", function() return {
+    ["You can also use %s or %s, for example %s or %s, this does not require a restart."] = "Puoi anche usare %s o %s, ad esempio %s o %s. Questo non richiede un riavvio.",
+    ["must"] = "Devi",
 } end)

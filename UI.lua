@@ -475,7 +475,7 @@ local function IsControllerBackButton(button)
         or button == "GAMEPAD_B"
 end
 
--- Route both face buttons through the same Forever gamepad receiver.
+-- Route popup actions through the same Forever gamepad receiver.
 if (ns.GetCurrentFlavor() ~= "retail")
     and type(closeButton.EnableGamePadButton) == "function" then
     closeButton:EnableGamePadButton(true)
@@ -490,6 +490,10 @@ if (ns.GetCurrentFlavor() ~= "retail")
                 or (style ~= "nintendo" and (button == "PAD4" or button == "PADY" or button == "PADTRIANGLE"
                     or button == "GAMEPAD_BUTTON_Y" or button == "GAMEPAD_Y")) then
                 render.TogglePin()
+            elseif (style == "nintendo" and (button == "PAD4" or button == "PADY"))
+                or (style ~= "nintendo" and (button == "PAD3" or button == "PADX" or button == "PADSQUARE"
+                    or button == "GAMEPAD_BUTTON_X" or button == "GAMEPAD_X")) then
+                render.RevealAllControllerSkills()
             elseif button == "PAD1" then
                 if render.RevealNextSkill then render.RevealNextSkill() end
             elseif button == "PADDUP" then
