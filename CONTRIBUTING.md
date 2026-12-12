@@ -130,6 +130,19 @@ for translators. Example themes are released separately. The temporary screensho
 in `Tools/ScreenshotTest.lua`; its loader and renderer overrides have
 `@do-not-package@` markers. Keep those markers intact while the tool is in use.
 
+After running `python Tools/run_checks.py`, build a committed release with
+`python Tools/package_release.py`. It reads the version and matching changelog
+entry from `HEAD`, strips development code, and checks the packaged addon on
+both simulated clients. Use `--ref <tag-or-tree>` to select another source.
+The working Lua and manifest files must match that source.
+
+After the release tag is pushed, `python Tools/publish_github_release.py`
+uploads the validated ZIP to GitHub. It checks the tag's source tree and ZIP
+checksum before signing in. Add `--verify-only` to check locally without
+publishing. Existing release assets with a different checksum are left alone.
+These scripts read the version automatically; no version-specific script is
+needed. Pushing the release tag triggers CurseForge packaging separately.
+
 Historical decisions and rollback instructions remain under `Tools/`. Preserve
 all rollback backups, including the six explicitly retained by the user. The
 readability snapshots are `Tools/Rollback/2026-11-02-readability/` and

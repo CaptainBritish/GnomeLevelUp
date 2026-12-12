@@ -460,7 +460,7 @@ local function SharedToggle(key, label, changed, description)
 end
 local function RefreshAbilityOptions()
     ns.RefreshPopupContent()
-    if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
+    if ns.QueueOptionsRefresh then ns.QueueOptionsRefresh() end
 end
 function ns.GetAbilityFilterChoices()
     local choices = {{ value = "NONE", label = "No filter" }}
@@ -518,10 +518,10 @@ SharedToggle("showTrainerCosts", "Show learning costs", RefreshAbilityOptions)
 SharedToggle("showTrainerCostsInTooltips", "Show prices in tooltips", RefreshAbilityOptions,
     "Show full learning costs when hovering over abilities.")
 SharedToggle("screenshotMilestones", "Screenshot milestones", function()
-    if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
+    if ns.QueueOptionsRefresh then ns.QueueOptionsRefresh() end
 end)
 SharedToggle("screenshotEveryLevel", "Screenshot every level", function()
-    if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
+    if ns.QueueOptionsRefresh then ns.QueueOptionsRefresh() end
 end)
 SharedToggle("screenshotPersonalBests", "Screenshot personal bests", nil,
     "Capture a screenshot when you beat a personal level time or full-run record. Previews and replays are excluded.")
@@ -529,7 +529,7 @@ SharedToggle("screenshotGuildRecords", "Screenshot guild records", nil,
     "Capture a screenshot when you set a guild level time or full-run record. Previews and replays are excluded.")
 local function RefreshBackgroundMotes()
     ns.RefreshVisualEffects()
-    if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
+    if ns.QueueOptionsRefresh then ns.QueueOptionsRefresh() end
 end
 SharedToggle("backgroundEmbers", "Background motes", RefreshBackgroundMotes)
 SharedToggle("weatherMotes", "Weather motes", RefreshBackgroundMotes)
@@ -576,7 +576,7 @@ SharedToggle("relevantRetailStatsOnly", "Relevant stats only", function() ns.Ref
 
 SharedToggle("showSecondaryStats", "Show secondary stats", function()
     if ns.RefreshBaseline then ns.RefreshBaseline() end
-    if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
+    if ns.QueueOptionsRefresh then ns.QueueOptionsRefresh() end
 end, "Replace primary stats with secondary stats during the popup.")
 SharedToggle("useThemeSounds", "Use Theme Sounds", function(value)
     if not value then ns.StopAnimationSounds() end
@@ -594,12 +594,12 @@ end, "Fill the background behind the 3D player portrait with your class colour."
 SharedToggle("druidForms2D", "Force 2D portraits in Druid forms", function()
     ns.RefreshClassIcon()
     ns.RefreshPopupLayout()
-    if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
+    if ns.QueueOptionsRefresh then ns.QueueOptionsRefresh() end
 end, "Use a 2D portrait while transformed and restore the selected portrait when leaving form.")
 
 local function RefreshTimeline()
     if ns.RefreshLevelTimeline then ns.RefreshLevelTimeline() end
-    if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
+    if ns.QueueOptionsRefresh then ns.QueueOptionsRefresh() end
 end
 function ns.SeparateDruidPortraitSettings()
     return not GnomeLevelUpCharacterDB or GnomeLevelUpCharacterDB.separateDruidPortraitSettings ~= false
@@ -613,7 +613,7 @@ ns.OPTION_SETTINGS.separateDruidPortraitSettings = {
         GnomeLevelUpCharacterDB.separateDruidPortraitSettings = value == true
         ns.RefreshClassIcon()
         ns.RefreshPopupLayout()
-        if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
+        if ns.QueueOptionsRefresh then ns.QueueOptionsRefresh() end
     end,
 }
 
@@ -807,7 +807,7 @@ local function ApplyAppearanceNow()
     if ns.RefreshPortraitRing then ns.RefreshPortraitRing() end
     if ns.RefreshPopupLayout then ns.RefreshPopupLayout() end
     ns.ApplyAddonState(false)
-    if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
+    if ns.QueueOptionsRefresh then ns.QueueOptionsRefresh() end
 end
 
 -- Combine appearance changes from one click into a single render pass.
@@ -937,7 +937,7 @@ function ns.ApplyPortraitRingChoice(value)
     LoadThemeHue("ring", value)
     if ns.RefreshPortraitGeometry then ns.RefreshPortraitGeometry(true) end
     if ns.RefreshPortraitRing then ns.RefreshPortraitRing() end
-    if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
+    if ns.QueueOptionsRefresh then ns.QueueOptionsRefresh() end
 end
 
 local function FontPreferenceKey()
@@ -1185,7 +1185,7 @@ function ns.SetHorizontalMode(enabled)
     if wasDefault then ApplyBackgroundDefaultStyle("GNOMEREGAN") end
     if ns.db.horizontalMode then ns.db.compactMode = true end
     if ns.PositionFrame and ns.levelUpFrame then ns.PositionFrame(ns.levelUpFrame) end
-    if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
+    if ns.QueueOptionsRefresh then ns.QueueOptionsRefresh() end
 end
 
 function ns.GetPortraitRingSettingKey(setting)
@@ -1255,7 +1255,7 @@ function ns.SyncClassColors()
         ApplyCurrentClassColors()
     end
     if ns.ApplyColors then ns.ApplyColors() end
-    if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
+    if ns.QueueOptionsRefresh then ns.QueueOptionsRefresh() end
 end
 
 function ns.InvalidateColorPicker()
@@ -1284,7 +1284,7 @@ function ns.SetClassColorsEnabled(enabled)
     end
     ns.db.classColorBackup = nil
     if ns.ApplyColors then ns.ApplyColors() end
-    if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
+    if ns.QueueOptionsRefresh then ns.QueueOptionsRefresh() end
 end
 
 function ns.ResetAppearanceToDefaults()
@@ -1679,7 +1679,7 @@ function ns.ResetDebugSettings()
     if ns.ApplyPlayerModelSettings then ns.ApplyPlayerModelSettings() end
     if ns.RefreshVisualEffects then ns.RefreshVisualEffects() end
     ns.ApplyCurrentAppearance()
-    if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
+    if ns.QueueOptionsRefresh then ns.QueueOptionsRefresh() end
     return true
 end
 
@@ -1704,7 +1704,7 @@ function ns.ResetOptionsToDefaults()
     ns.RefreshClassIcon()
     ns.PositionFrame(ns.levelUpFrame)
     ns.RefreshBlizzardSuppression()
-    ns.RefreshOptionsPanel()
+    ns.QueueOptionsRefresh()
 end
 
 
@@ -1718,28 +1718,70 @@ ns.SOUND_CHOICES = {
     { value = "ALARM",   label = "Alarm Clock",         id = (SOUNDKIT and SOUNDKIT.ALARM_CLOCK_WARNING_3) or 18871 },
 }
 
-function ns.GetSoundChoices()
-    local choices = {}
-    for _, choice in ipairs(ns.SOUND_CHOICES) do choices[#choices + 1] = choice end
-    local bundled = {}
-    for key, sound in pairs(ns.CUSTOM_SOUND_CHOICES or {}) do
+local bundledSoundSource, bundledSoundChoices, bundledSoundSnapshot
+local sharedSoundSource, sharedSoundChoices
+local soundMediaObserver = {}
+
+-- SoundList is loaded before the menu, but packs may append or edit entries
+-- later. Compare the small source table without rebuilding its sorted choices.
+local function GetBundledSoundChoices()
+    local sounds = ns.CUSTOM_SOUND_CHOICES or {}
+    local unchanged, count = bundledSoundSource == sounds and bundledSoundChoices ~= nil, 0
+    for key, sound in pairs(sounds) do
         if type(sound) == "table" and type(sound.path) == "string" then
-            local id = tostring(sound.value or key)
-            bundled[#bundled + 1] = {value = BUNDLED_SOUND_PREFIX .. id, label = sound.label or id, literal = true}
+            count = count + 1
+            local previous = bundledSoundSnapshot and bundledSoundSnapshot[key]
+            if not previous or previous.value ~= tostring(sound.value or key)
+                or previous.label ~= (sound.label or tostring(sound.value or key))
+                or previous.path ~= sound.path then unchanged = false end
         end
     end
-    table.sort(bundled, function(a, b) return a.label < b.label end)
-    for _, choice in ipairs(bundled) do choices[#choices + 1] = choice end
-    if GetThemeSound("levelUp") then
-        choices[#choices + 1] = { value = "THEME", label = "Theme sound" }
+    if unchanged and count == #bundledSoundChoices then return bundledSoundChoices end
+    local choices, snapshot = {}, {}
+    for key, sound in pairs(sounds) do
+        if type(sound) == "table" and type(sound.path) == "string" then
+            local id = tostring(sound.value or key)
+            snapshot[key] = {value = id, label = sound.label or id, path = sound.path}
+            choices[#choices + 1] = {value = BUNDLED_SOUND_PREFIX .. id, label = sound.label or id, literal = true}
+        end
     end
+    table.sort(choices, function(a, b) return a.label < b.label end)
+    bundledSoundSource, bundledSoundChoices, bundledSoundSnapshot = sounds, choices, snapshot
+    return choices
+end
+
+local function GetSharedSoundChoices()
     local media = GetSoundMedia()
+    if sharedSoundSource ~= media then
+        if sharedSoundSource and sharedSoundSource.UnregisterCallback then
+            sharedSoundSource.UnregisterCallback(soundMediaObserver, "LibSharedMedia_Registered")
+        end
+        sharedSoundSource, sharedSoundChoices = media, nil
+        if media and media.RegisterCallback then
+            media.RegisterCallback(soundMediaObserver, "LibSharedMedia_Registered", function(_, kind)
+                if kind == "sound" then sharedSoundChoices = nil end
+            end)
+        end
+    end
+    if sharedSoundChoices then return sharedSoundChoices end
+    local choices = {}
     local sounds = media and media:HashTable("sound")
     for _, name in ipairs(media and media:List("sound") or {}) do
         if sounds and sounds[name] and sounds[name] ~= "" then
-            choices[#choices + 1] = { value = SHARED_SOUND_PREFIX .. name, label = name, literal = true }
+            choices[#choices + 1] = {value = SHARED_SOUND_PREFIX .. name, label = name, literal = true}
         end
     end
+    -- A provider without registration callbacks must continue to be read live.
+    if media and media.RegisterCallback then sharedSoundChoices = choices end
+    return choices
+end
+
+function ns.GetSoundChoices()
+    local choices = {}
+    for _, choice in ipairs(ns.SOUND_CHOICES) do choices[#choices + 1] = choice end
+    for _, choice in ipairs(GetBundledSoundChoices()) do choices[#choices + 1] = choice end
+    if GetThemeSound("levelUp") then choices[#choices + 1] = {value = "THEME", label = "Theme sound"} end
+    for _, choice in ipairs(GetSharedSoundChoices()) do choices[#choices + 1] = choice end
     for _, choice in ipairs(GetSavedSoundChoices()) do choices[#choices + 1] = choice end
     return choices
 end
@@ -2905,7 +2947,7 @@ SlashCmdList["GNOMELEVELUP"] = function(msg)
             print("|cff3fe0ffGnomeLevelUp|r: /glu debugmilestone <1-1000> or /glu debugmilestone reset")
             return
         end
-        if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
+        if ns.QueueOptionsRefresh then ns.QueueOptionsRefresh() end
         print("|cff3fe0ffGnomeLevelUp|r: " .. ns.L("Milestone interval") .. ": " .. ns.GetMilestoneInterval())
     elseif msg == "debugstats" or msg:match("^debugstats%s") then
         if not ns.IsDebugEnabled() then
@@ -3008,7 +3050,7 @@ SlashCmdList["GNOMELEVELUP"] = function(msg)
         else
             ns.db.debugEnabled = not ns.db.debugEnabled
         end
-        if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
+        if ns.QueueOptionsRefresh then ns.QueueOptionsRefresh() end
         PrintSettingStatus("Enable debug commands", ns.db.debugEnabled)
     elseif msg == "memory" then
         ns.PrintMemoryUsage()

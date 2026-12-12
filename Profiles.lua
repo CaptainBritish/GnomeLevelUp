@@ -88,7 +88,7 @@ local function ApplySettings(settings, refresh)
     if ns.SetMinimapButtonShown then ns.SetMinimapButtonShown(ns.db.minimapButtonShown) end
     if ns.RefreshBlizzardSuppression then ns.RefreshBlizzardSuppression() end
     if ns.RefreshPreviewSuspension then ns.RefreshPreviewSuspension() end
-    if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
+    if ns.QueueOptionsRefresh then ns.QueueOptionsRefresh() end
 end
 
 local function ProfileID(name)
@@ -245,7 +245,7 @@ function ns.RenameProfile(name)
     for _, selection in ipairs({ store, character }) do
         if selection.profileID == id or (not selection.profileID and selection.profile == old) then SetSelection(selection, name) end
     end
-    if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
+    if ns.QueueOptionsRefresh then ns.QueueOptionsRefresh() end
     return true
 end
 
@@ -261,7 +261,7 @@ function ns.DeleteProfile(name)
     for _, selection in ipairs({ store, character }) do
         if selection.profileID == id or (not selection.profileID and selection.profile == name) then SetSelection(selection, "Default") end
     end
-    if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
+    if ns.QueueOptionsRefresh then ns.QueueOptionsRefresh() end
     return true
 end
 

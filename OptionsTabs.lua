@@ -43,7 +43,7 @@ function ns.CreateOptionsTabs(panel, chrome, scroll, layout)
             self.selected = key
         end
         if key == "level_history" and ns.RefreshLevelHistoryOptions then ns.RefreshLevelHistoryOptions() end
-        layout:Reflow()
+        if self.onSelect then self.onSelect() else layout:Reflow() end
         if scroll and changed then
             local maximum = math.max(0, layout.parent:GetHeight() - scroll:GetHeight())
             scroll:SetVerticalScroll(math.min(maximum, self.scrollPositions[key] or 0))

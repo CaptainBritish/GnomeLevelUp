@@ -244,6 +244,9 @@ local function BuildOptions()
     local y = -16
     local sections = {}
     local currentSection
+    local function AddRefresher(refresh, area)
+        refreshers[#refreshers + 1] = {refresh = refresh, area = area or currentSection and currentSection.key}
+    end
 
     -- Row IDs preserve control order; measured cells handle wrapping and visibility.
     local optionLayout = ns.CreateOptionsLayout(body)
@@ -453,7 +456,7 @@ local function BuildOptions()
         end, debugOnly, trackedRowY, debugRowHeight)
         local cell = LayoutCell("stepper", rowY, left, label, nil, { label, valueText, minus, plus }, debugOnly,
             { value = valueText, minus = minus, plus = plus, optionLabel = labelText, isAvailable = isAvailable })
-        refreshers[#refreshers + 1] = refresh
+        AddRefresher(refresh, debugOnly and "debug" or nil)
         if not rowYOverride then y = y - 34 end
         return refresh, cell
     end
@@ -535,7 +538,7 @@ local function BuildOptions()
 
         LayoutCell("dropdown", rowY, labelX, label, dd, { label, dd }, debugOnly,
             { preferredWidth = widthOverride or 180, optionLabel = labelText })
-        refreshers[#refreshers + 1] = refresh
+        AddRefresher(refresh, debugOnly and "debug" or nil)
         if not rowYOverride then y = y - 36 end
         return refresh, dd, label
     end
@@ -568,7 +571,7 @@ local function BuildOptions()
         cb:SetScript("OnClick", function(self)
             if isAvailable and not isAvailable() then self:SetChecked(getValue() and true or false); return end
             setValue(self:GetChecked() and true or false)
-            if labelText == ns.L("Classic Mode") then ns.RefreshOptionsPanel() end
+            if labelText == ns.L("Classic Mode") then ns.QueueOptionsRefresh() end
             ns.RefreshOptionTooltip()
         end)
         local fs = body:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
@@ -580,12 +583,12 @@ local function BuildOptions()
         fs:SetText(labelText)
         LayoutCell("checkbox", rowY, left, fs, cb, { fs, cb }, debugOnly)
         if trainerOnly then cb.gluOptionsCell.isVisible = IsForeverMode end
-        refreshers[#refreshers + 1] = function()
+        AddRefresher(function()
             local allowed = not isAvailable or isAvailable()
             cb:SetChecked(getValue() and true or false)
             cb:SetEnabled(allowed)
             fs:SetTextColor(allowed and 1 or .45, allowed and 1 or .45, allowed and 1 or .45)
-        end
+        end, parent == footer and "footer" or debugOnly and "debug" or nil)
         if not rowYOverride then y = y - 32 end
         return cb, fs, rowY
     end
@@ -649,7 +652,7 @@ local function BuildOptions()
             ns.db.portraitMode = value
             ns.RefreshClassIcon()
             ns.RefreshPopupLayout()
-            ns.RefreshOptionsPanel()
+            ns.QueueOptionsRefresh()
         end, appearanceRow, 140, LEFT, CONTROL_X)
 
     local portraitRingDropdown
@@ -750,7 +753,7 @@ local function BuildOptions()
                 if labelText ~= "Timeline colour" then ns.ApplyBackgroundOpacity(ns.db and ns.db.bgOpacity or 0.70) end
             end, backgroundHue and (ns.db.backgroundHueOpacity or 1) or nil)
         end)
-        refreshers[#refreshers + 1] = refresh
+        AddRefresher(refresh, debugOnly and "debug" or nil)
         refresh()
         if not rowYOverride then y = y - 34 end
         return swatch
@@ -865,14 +868,14 @@ local function BuildOptions()
             end)
             swatches[key] = btn
         end
-        refreshers[#refreshers + 1] = function()
+        AddRefresher(function()
             for key, btn in pairs(swatches) do
                 local c = ns.db.colors[key]
                 btn.fill:SetColorTexture(c[1], c[2], c[3], 1)
                 btn:Enable()
                 btn:SetAlpha(1)
             end
-        end
+        end)
         local timelineSwatch = AddColorPicker("Timeline colour", ns.GetTimelineColour, ns.SetTimelineColour,
             LEFT + 270, startY - math.floor((#colorEntries - 1) / 2) * 32)
         timelineSwatch.gluOptionsCell.isVisible = ns.LevelTimelineEnabled
@@ -1046,7 +1049,7 @@ local function BuildOptions()
             { columns = 3, column = column, minus = minus, plus = plus, optionLabel = spec.label })
         cell.isVisible = ns.ModelSettingsAvailable
         modelCells[#modelCells + 1], modelLabels[#modelLabels + 1] = cell, spec.label
-        refreshers[#refreshers + 1] = function() if not input:HasFocus() then refresh() end end
+        AddRefresher(function() if not input:HasFocus() then refresh() end end)
         refresh()
         if column == 3 or index == #ns.MODEL_SETTINGS then y = y - 60 end
     end
@@ -1241,7 +1244,7 @@ local function BuildOptions()
         function() return ns.db.debugEnabled end,
         function(v)
             ns.db.debugEnabled = v
-            ns.RefreshOptionsPanel()
+            ns.QueueOptionsRefresh()
         end, LEFT, y)
     y = y - 32
 
@@ -1304,9 +1307,9 @@ local function BuildOptions()
                 function() return ns.GetParticleValue(spec, kind) end, commit)
             local cell = LayoutCell("edit", rowY, LEFT + (column - 1) * 175, label, input, { label, input, minus, plus }, true,
                 { columns = 3, column = column, minus = minus, plus = plus })
-            refreshers[#refreshers + 1] = function()
+            AddRefresher(function()
                 if not input:HasFocus() then refresh() end
-            end
+            end, "debug")
             refresh()
             return cell
         end
@@ -1329,7 +1332,7 @@ local function BuildOptions()
             input:SetScript("OnEscapePressed", function(self) refresh(); self:ClearFocus() end)
             LayoutCell("edit", y, LEFT + (column - 1) * 175, label, input, { label, input }, true,
                 { columns = 3, column = column })
-            refreshers[#refreshers + 1] = function() if not input:HasFocus() then refresh() end end
+            AddRefresher(function() if not input:HasFocus() then refresh() end end, "debug")
             refresh()
             if column == 3 or index == #ns.ANIMATION_SOUND_SETTINGS then y = y - 60 end
         end
@@ -1449,7 +1452,7 @@ local function BuildOptions()
     y = y - 36
     historyReset = AddButton("Reset this character's times", 220, LEFT, y, function()
         ns.ClearCharacterLevelTimes(historyFrame.character)
-        ns.RefreshOptionsPanel()
+        ns.QueueOptionsRefresh()
     end)
     historyReset.gluOptionsCell.isAvailable = function() return historyFrame.character ~= nil end
     y = y - 32
@@ -1457,10 +1460,10 @@ local function BuildOptions()
     y = y - 32
     LayoutCell("history", y, LEFT, nil, historyFrame, { historyFrame }, false, { optionLabel = "Level History" })
     y = y - 40
-    refreshers[#refreshers + 1] = function()
+    AddRefresher(function()
         if not ns.IsDebugEnabled() then historyFrame.flavor = ns.GetCurrentFlavor() end
         historyReset:SetEnabled(historyFrame.character ~= nil)
-    end
+    end)
     function ns.RefreshLevelHistoryOptions(showCurrentCharacter)
         if showCurrentCharacter then historyFrame.character = currentCharacter end
         refreshHistoryCharacter()
@@ -1581,7 +1584,7 @@ local function BuildOptions()
             end)
             volumeCells[#volumeCells + 1] = LayoutCell("slider", rowY, left, label, slider, {label, slider, value}, nil,
                 {value = value, isVisible = spec.isVisible, columns = 3})
-            refreshers[#refreshers + 1] = function()
+            AddRefresher(function()
                 local enabled = ns.IsOptionAvailable(spec.key)
                 refreshing = true
                 slider:SetValue(ReadVolume())
@@ -1597,14 +1600,14 @@ local function BuildOptions()
                     value:SetText(enabled and string.format("%d%%", math.floor(ReadVolume() * 100 + .5))
                         or ns.L("Uses game volume"))
                 end
-            end
+            end)
         end
         AddSoundVolume({key = "soundVolume", label = "Sound volume"}, 0)
         for column, spec in ipairs(ns.ANIMATION_VOLUME_SETTINGS) do AddSoundVolume(spec, column) end
-        refreshers[#refreshers + 1] = function()
+        AddRefresher(function()
             local columns = (ns.db.clickToRevealAbilities == true or ns.db.mouseoverRevealAbilities == true) and 3 or 2
             for _, cell in ipairs(volumeCells) do cell.columns = columns end
-        end
+        end)
         y = rowY - 32
     end
 
@@ -1734,7 +1737,7 @@ local function BuildOptions()
             updatingSoundFields = false
             refreshButtons()
         end
-        refreshers[#refreshers + 1] = RefreshCustomSound
+        AddRefresher(RefreshCustomSound)
         local function SoundTextChanged()
             if updatingSoundFields then return end
             refreshButtons()
@@ -1760,7 +1763,8 @@ local function BuildOptions()
     function ns.RefreshSoundOptions()
         if not ns.db then return end
         -- Sound switches only change availability; layout owns visibility.
-        for index = soundRefreshStart, soundRefreshEnd do refreshers[index]() end
+        if optionTabs.selected ~= "sound" or not panel:IsShown() then return end
+        for index = soundRefreshStart, soundRefreshEnd do refreshers[index].refresh() end
         ns.RefreshOptionTooltip()
     end
 
@@ -1805,11 +1809,11 @@ local function BuildOptions()
                 ReflowSections()
             end)
         end)
-        refreshers[#refreshers + 1] = function()
+        AddRefresher(function()
             local canModify = ns.IsOptionAvailable("renameProfile")
             rename:SetEnabled(canModify)
             delete:SetEnabled(canModify)
-        end
+        end)
         y = y - 36
         status = AddLabel("", y)
         status:SetWidth(520)
@@ -1834,7 +1838,7 @@ local function BuildOptions()
             ns.db.forceFlavor = value
             ns.InvalidateTrainerIndex()
             ns.ApplyAddonState(false)
-            ns.RefreshOptionsPanel()
+            ns.QueueOptionsRefresh()
         end)
 
     local cacheStatusText = body:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -1860,7 +1864,7 @@ local function BuildOptions()
             status.npcName or ns.L("None"), lastScan, status.schemaVersion or 0, rescan)
         cacheStatusText:SetText(statusText)
     end
-    refreshers[#refreshers + 1] = RefreshCacheStatus
+    AddRefresher(RefreshCacheStatus)
     RefreshCacheStatus()
     y = y - 88
 
@@ -1930,8 +1934,14 @@ local function BuildOptions()
     body:HookScript("OnSizeChanged", function() if not optionLayout.running then ReflowSections() end end)
     RefreshOptionsWidth()
 
+    local refreshQueued, refreshGeneration, refreshing = false, 0, false
     function ns.RefreshOptionsPanel()
         if not ns.db then return end
+        if refreshing then return end
+        refreshGeneration = refreshGeneration + 1
+        refreshQueued = false
+        refreshing = true
+        if optionTabs.selected == "debug" and not ns.IsDebugEnabled() then optionTabs.selected = "mode" end
         for _, section in ipairs(sections) do
             section.collapsed = ns.db.collapsedSections and ns.db.collapsedSections[section.key] == true
             local title = section.title
@@ -1948,12 +1958,27 @@ local function BuildOptions()
             panel.gluDebugOptionsBuilt = true
             ns.GroupMouseOptions(optionLayout)
         end
-        for _, refresh in ipairs(refreshers) do
-            refresh()
+        for _, entry in ipairs(refreshers) do
+            if entry.area == "footer" or entry.area == optionTabs.selected then entry.refresh() end
         end
         optionLayout.defer = false
         RefreshOptionsWidth()
+        refreshing = false
     end
+    -- Setting changes in one frame share a refresh. Opening a tab flushes it
+    -- immediately, and hidden tabs read the latest settings when selected.
+    function ns.QueueOptionsRefresh()
+        if refreshQueued or not panel:IsShown() then return end
+        refreshQueued = true
+        local generation = refreshGeneration
+        local function Flush()
+            if generation ~= refreshGeneration then return end
+            refreshQueued = false
+            if panel:IsShown() then ns.RefreshOptionsPanel() end
+        end
+        if C_Timer and C_Timer.After then C_Timer.After(0, Flush) else Flush() end
+    end
+    optionTabs.onSelect = ns.RefreshOptionsPanel
 
     function ns.IsPreviewSuspensionRequested()
         return ns.db and ns.db.suspendPreview ~= false
@@ -2030,6 +2055,7 @@ end
 
 -- Refreshes caused by other settings changes should not create the controls.
 ns.RefreshOptionsPanel = function() end
+ns.QueueOptionsRefresh = function() end
 ns.RefreshSoundOptions = function() end
 function ns.IsPreviewSuspensionRequested()
     return ns.db and ns.db.suspendPreview ~= false

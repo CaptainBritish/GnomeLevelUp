@@ -1297,7 +1297,7 @@ function render.ApplyPlayerModelCamera(model)
     model:SetPaused(ns.db and (ns.db.backgroundAnimations == false) or false)
     model.cameraWidth, model.cameraHeight, model.cameraScale = model:GetWidth(), model:GetHeight(), model:GetEffectiveScale()
     model.applyingCamera = nil
-    if identityChanged and ns.optionsPanel and ns.optionsPanel:IsShown() and ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
+    if identityChanged and ns.optionsPanel and ns.optionsPanel:IsShown() and ns.QueueOptionsRefresh then ns.QueueOptionsRefresh() end
 end
 
 function render.SyncPlayerModelCamera()
@@ -1548,7 +1548,7 @@ frame:SetScript("OnEvent", function()
     local identityChanged = ns.RefreshPlayerModelIdentity()
     ns.RefreshClassIcon()
     if wasShown and model:IsShown() and ns.GetEffectivePortraitMode() == "player3d" then LoadPlayerPortraitModel(model) end
-    if identityChanged and ns.optionsPanel and ns.optionsPanel:IsShown() and ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
+    if identityChanged and ns.optionsPanel and ns.optionsPanel:IsShown() and ns.QueueOptionsRefresh then ns.QueueOptionsRefresh() end
 end)
 
 function ns.RefreshClassIcon()
@@ -5087,7 +5087,7 @@ function render.ReleasePopupData()
     for _, pool in ipairs(render.abilityPools) do
         for _, icon in ipairs(pool) do StopIconAnimation(icon) end
     end
-    if wasFormPreview and ns.optionsPanel and ns.optionsPanel:IsShown() and ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
+    if wasFormPreview and ns.optionsPanel and ns.optionsPanel:IsShown() and ns.QueueOptionsRefresh then ns.QueueOptionsRefresh() end
 end
 
 frame:HookScript("OnHide", function()
@@ -6154,8 +6154,8 @@ function ns.ShowLevelUp(currentLevel, statChanges, trainerAbilities, unlearnedWe
         end
     end, ns.CaptureErrorTrace)
     ns.PerfEnd(perf)
-    if (wasFormPreview or ns.GetPortraitPreviewTuning()) and ns.optionsPanel and ns.optionsPanel:IsShown() and ns.RefreshOptionsPanel then
-        ns.RefreshOptionsPanel()
+    if (wasFormPreview or ns.GetPortraitPreviewTuning()) and ns.optionsPanel and ns.optionsPanel:IsShown() and ns.QueueOptionsRefresh then
+        ns.QueueOptionsRefresh()
     end
     if not ok then
         ns.RecordError("popup", "render_failed", {

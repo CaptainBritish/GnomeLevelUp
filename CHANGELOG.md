@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.6
+
+##### Bug Fixes and Optimization
+
+* Options now refresh the active tab and combine repeated updates.
+* Ability reveals share one animation updater, fixing some issues where reveals do not complete properly.
+* Reduced repeated work when building the sound list.
+
 ## 2.0.5
 
 ##### Customization Options

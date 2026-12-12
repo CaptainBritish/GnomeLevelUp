@@ -7,6 +7,7 @@ local _, ns = ...
 -- Reveal state belongs to one popup, keyed by skill rather than recycled grid slots.
 function ns.InstallSkillReveal(render, content, frame, BoxColor)
     local revealingAll = false
+    local activeReveals, revealDriver = {}, nil
     local function Enabled()
         return ns.db and (ns.db.clickToRevealAbilities == true or ns.db.mouseoverRevealAbilities == true)
             and ns.NewAbilitiesEnabled() and not ns.db.clickThrough
@@ -70,13 +71,57 @@ function ns.InstallSkillReveal(render, content, frame, BoxColor)
     local function Finish(icon, quiet)
         local box = icon.skillBox
         local completed = box.animating and not quiet and Enabled() and frame:IsShown() and not frame.closingInputSuppressed
-        box.animating = nil;box:SetScript("OnUpdate", nil)
+        activeReveals[icon] = nil
+        if revealDriver and not next(activeReveals) then
+            revealDriver:SetScript("OnUpdate", nil);revealDriver:Hide()
+        end
+        box.animating = nil
         box:Hide();box:SetAlpha(1)
         Restore(icon)
         if completed then
             icon.skillTooltipReadyAt = GetTime() + .8
         end
         if not quiet then Resume(icon) end
+    end
+    local function UpdateReveal(icon, state, elapsed, enabled, intensity)
+        local box = icon.skillBox
+        local age, key = state.age, state.key
+        local impressive, charge, duration = state.impressive, state.charge, state.duration
+        if not frame:IsShown() or frame.closingInputSuppressed or key ~= icon.skillRevealKey or not enabled or ns.db.reducedMotion then
+            Finish(icon);return
+        end
+        age = age + elapsed
+        state.age = age
+        local open = math.max(0, math.min(1, (age - charge) / .22))
+        local burst = math.max(0, math.min(1, (age - charge) / (duration - charge)))
+        local size = icon:GetWidth()
+        if age < charge then
+            box.crate:SetPoint("CENTER", box, "CENTER", math.sin(age * 75) * (impressive and 3 or 1.5), 0)
+        elseif state.shaking then
+            state.shaking = false;box.crate:SetPoint("CENTER", box, "CENTER")
+        end
+        box.crate:SetSize(size * (1 + (impressive and .12 or .05) * math.min(1, age / charge)), size)
+        box.crate:SetAlpha(1 - open)
+        box.back:SetAlpha(1 - open)
+        box.flash:SetSize(size * (1 + burst * (impressive and 2.2 or .7)), size * (1 + burst * (impressive and 2.2 or .7)))
+        box.flash:SetAlpha(age >= charge and math.sin(math.pi * burst) * (impressive and 1 or .65) * intensity or 0)
+        local rotation = burst * (impressive and 1.2 or .3)
+        local cosine, sine = math.cos(rotation), math.sin(rotation)
+        local distance = size * burst * (impressive and 1.15 or .55)
+        for i, ray in ipairs(box.rays) do
+            ray:SetPoint("CENTER", box, "CENTER", (ray.directionX * cosine - ray.directionY * sine) * distance,
+                (ray.directionY * cosine + ray.directionX * sine) * distance)
+            ray:SetAlpha(age >= charge and (impressive or i % 2 == 0) and (1 - burst) * burst * 4 * intensity or 0)
+        end
+        local pop = 1 + math.sin(math.pi * open) * (impressive and .25 or .1)
+        icon.icon:SetSize(size * pop, icon:GetHeight() * pop)
+        icon.icon:SetAlpha(open);icon.border:SetAlpha(open);icon.costText:SetAlpha(open)
+        if age >= duration then Finish(icon) end
+    end
+    local function UpdateReveals(_, elapsed)
+        local enabled, intensity = Enabled(), ns.GetEffectIntensity()
+        elapsed = elapsed * math.max(.25, tonumber(ns.db.animSpeedMultiplier) or 1)
+        for icon, state in pairs(activeReveals) do UpdateReveal(icon, state, elapsed, enabled, intensity) end
     end
     local function Reveal(icon, batchTarget)
         local box = icon.skillBox
@@ -92,47 +137,23 @@ function ns.InstallSkillReveal(render, content, frame, BoxColor)
         if ns.db.reducedMotion or revealingAll and (not icon:IsShown() or icon.effectVisible == false) then
             Finish(icon);return true
         end
-        local age, key = 0, icon.skillRevealKey
+        local key = icon.skillRevealKey
         local impressive = icon.isNewAbility == true
         if not revealingAll then ns.PlayAnimationSound(impressive and "revealNewSkill" or "revealNewRank") end
         local charge, duration = impressive and .38 or .12, impressive and 1.1 or .55
-        local shaking = true
         box.crate:ClearAllPoints();box.crate:SetPoint("CENTER", box, "CENTER")
         box.flash:ClearAllPoints();box.flash:SetPoint("CENTER", box, "CENTER")
         icon.icon:ClearAllPoints();icon.icon:SetPoint("CENTER", icon, "CENTER")
         for _, ray in ipairs(box.rays) do ray:SetSize(impressive and 12 or 7, impressive and 12 or 7) end
         box.flash:SetVertexColor(impressive and 1 or .55, impressive and .76 or .78, impressive and .28 or 1)
-        box:SetScript("OnUpdate", function(_, elapsed)
-            if not frame:IsShown() or frame.closingInputSuppressed or key ~= icon.skillRevealKey or not Enabled() or ns.db.reducedMotion then
-                Finish(icon);return
-            end
-            age = age + elapsed * math.max(.25, tonumber(ns.db.animSpeedMultiplier) or 1)
-            local open = math.max(0, math.min(1, (age - charge) / .22))
-            local burst = math.max(0, math.min(1, (age - charge) / (duration - charge)))
-            local size = icon:GetWidth()
-            if age < charge then
-                box.crate:SetPoint("CENTER", box, "CENTER", math.sin(age * 75) * (impressive and 3 or 1.5), 0)
-            elseif shaking then
-                shaking = false;box.crate:SetPoint("CENTER", box, "CENTER")
-            end
-            box.crate:SetSize(size * (1 + (impressive and .12 or .05) * math.min(1, age / charge)), size)
-            box.crate:SetAlpha(1 - open)
-            box.back:SetAlpha(1 - open)
-            box.flash:SetSize(size * (1 + burst * (impressive and 2.2 or .7)), size * (1 + burst * (impressive and 2.2 or .7)))
-            box.flash:SetAlpha(age >= charge and math.sin(math.pi * burst) * (impressive and 1 or .65) * ns.GetEffectIntensity() or 0)
-            local rotation = burst * (impressive and 1.2 or .3)
-            local cosine, sine = math.cos(rotation), math.sin(rotation)
-            local distance = size * burst * (impressive and 1.15 or .55)
-            for i, ray in ipairs(box.rays) do
-                ray:SetPoint("CENTER", box, "CENTER", (ray.directionX * cosine - ray.directionY * sine) * distance,
-                    (ray.directionY * cosine + ray.directionX * sine) * distance)
-                ray:SetAlpha(age >= charge and (impressive or i % 2 == 0) and (1 - burst) * burst * 4 * ns.GetEffectIntensity() or 0)
-            end
-            local pop = 1 + math.sin(math.pi * open) * (impressive and .25 or .1)
-            icon.icon:SetSize(size * pop, icon:GetHeight() * pop)
-            icon.icon:SetAlpha(open);icon.border:SetAlpha(open);icon.costText:SetAlpha(open)
-            if age >= duration then Finish(icon) end
-        end)
+        activeReveals[icon] = {age = 0, key = key, impressive = impressive,
+            charge = charge, duration = duration, shaking = true}
+        if not revealDriver then
+            revealDriver = CreateFrame("Frame", nil, content)
+            content.skillRevealDriver = revealDriver
+        end
+        revealDriver:SetScript("OnUpdate", UpdateReveals)
+        revealDriver:Show()
         return true
     end
     render.RevealSkill = Reveal
@@ -250,7 +271,7 @@ function ns.InstallSkillReveal(render, content, frame, BoxColor)
                 icon.skillRevealKey = nil
                 icon.controllerSkillKey = nil
                 icon.skillTooltipReadyAt = nil
-                if icon.skillBox then icon.skillBox.animating = nil;icon.skillBox:SetScript("OnUpdate", nil);icon.skillBox:Hide() end
+                if icon.skillBox then Finish(icon, true) end
                 Restore(icon)
             end
         end

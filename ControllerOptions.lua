@@ -432,7 +432,7 @@ local function BuildEntries(key)
                     ns.db.backgroundStyle = v
                     ns.db.backgroundFillMode = v == "tile" and "tile" or "scale"
                     ns.ApplyBackgroundAppearance()
-                    ns.RefreshOptionsPanel()
+                    ns.QueueOptionsRefresh()
                 end, ns.BACKGROUND_FILL_CHOICES or {}),
             { label = "Background opacity", get = function() return string.format("%.0f%%", (tonumber(ns.db.bgOpacity) or 0.7) * 100) end,
                 activate = function(direction)

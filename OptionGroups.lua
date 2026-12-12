@@ -127,7 +127,7 @@ function ns.GroupControllerOptions(area, entries)
                 get = function() return ns.IsOptionGroupCollapsed(group.key) and "[+]" or "[-]" end,
                 activate = function()
                     ns.ToggleOptionGroup(group.key)
-                    if ns.RefreshOptionsPanel then ns.RefreshOptionsPanel() end
+                    if ns.QueueOptionsRefresh then ns.QueueOptionsRefresh() end
                 end,
             }
             if not ns.IsOptionGroupCollapsed(group.key) then
