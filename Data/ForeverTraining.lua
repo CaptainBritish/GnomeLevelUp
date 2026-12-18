@@ -3,7 +3,7 @@ local ADDON_NAME, ns = ...
 -- GnomeLevelUp custom Forever class-trainer catalogue.
 -- Names and icons resolve from the game client.
 -- Beast Training point costs are separate from the NPC gold fees stored here.
-ns.ForeverTrainingRevision = "1.6.7-custom-2026-11-21-spell-ranks"
+ns.ForeverTrainingRevision = "2.0.6-custom-2026-12-18-talent-requirements"
 ns.ClassTrainingForever = {
     DRUID = {
         [1] = {
@@ -85,7 +85,7 @@ ns.ClassTrainingForever = {
         },
         [28] = {
             { spellID = 5209, cost = 4500, familyID = 5209, rank = 1, requiredIds = { 5487 } },
-            { spellID = 3029, cost = 4500, familyID = 16942, rank = 2, requiredIds = { 16942 }, requiredTalentId = 16942, replacedBy = { 5201, 9849, 9850 } },
+            { spellID = 3029, cost = 4500, familyID = 1082, rank = 2, requiredIds = { 1082 }, replacedBy = { 5201, 9849, 9850 } },
             { spellID = 8998, cost = 4500, familyID = 8998, rank = 1, requiredIds = { 768 }, replacedBy = { 9000, 9892 } },
             { spellID = 5195, cost = 4500, familyID = 339, rank = 3, requiredIds = { 1062 } },
             { spellID = 8927, cost = 4500, familyID = 8921, rank = 5, requiredIds = { 8926 } },
@@ -131,7 +131,7 @@ ns.ClassTrainingForever = {
             { spellID = 9493, cost = 8000, familyID = 1079, rank = 3, requiredIds = { 9492 }, replacedBy = { 9752, 9894, 9896 } },
         },
         [38] = {
-            { spellID = 5201, cost = 9000, familyID = 16942, rank = 3, requiredIds = { 3029 }, requiredTalentId = 16942, replacedBy = { 9849, 9850 } },
+            { spellID = 5201, cost = 9000, familyID = 1082, rank = 3, requiredIds = { 3029 }, replacedBy = { 9849, 9850 } },
             { spellID = 5196, cost = 9000, familyID = 339, rank = 4, requiredIds = { 5195 } },
             { spellID = 8903, cost = 9000, familyID = 5185, rank = 7, requiredIds = { 6778 } },
             { spellID = 18657, cost = 9000, familyID = 2637, rank = 2, requiredIds = { 2637 } },
@@ -182,7 +182,7 @@ ns.ClassTrainingForever = {
             { spellID = 8905, cost = 16000, familyID = 5176, rank = 7, requiredIds = { 6780 } },
         },
         [48] = {
-            { spellID = 9849, cost = 17000, familyID = 16942, rank = 4, requiredIds = { 5201 }, requiredTalentId = 16942, replacedBy = { 9850 } },
+            { spellID = 9849, cost = 17000, familyID = 1082, rank = 4, requiredIds = { 5201 }, replacedBy = { 9850 } },
             { spellID = 9852, cost = 17000, familyID = 339, rank = 5, requiredIds = { 5196 } },
             { spellID = 22828, cost = 17000, familyID = 1328618, rank = 4, requiredIds = { 22827 }, replacedBy = { 22829, 31018 } },
             { spellID = 16813, cost = 17000, familyID = 16689, rank = 5, requiredIds = { 16812, 9852 } },
@@ -226,7 +226,7 @@ ns.ClassTrainingForever = {
             { spellID = 9827, cost = 25000, familyID = 9005, rank = 3, requiredIds = { 9823 } },
         },
         [58] = {
-            { spellID = 9850, cost = 26000, familyID = 16942, rank = 5, requiredIds = { 9849 }, requiredTalentId = 16942 },
+            { spellID = 9850, cost = 26000, familyID = 1082, rank = 5, requiredIds = { 9849 } },
             { spellID = 9853, cost = 26000, familyID = 339, rank = 6, requiredIds = { 9852 } },
             { spellID = 18658, cost = 26000, familyID = 2637, rank = 3, requiredIds = { 18657 } },
             { spellID = 1235827, cost = 26000, familyID = 1328617, rank = 5, requiredIds = { 1235826 }, requiredTalentId = 1328617 },
@@ -605,7 +605,7 @@ ns.ClassTrainingForever = {
             { spellID = 8402, cost = 11000, familyID = 133, rank = 7, requiredIds = { 8401 } },
             { spellID = 8495, cost = 11000, familyID = 1463, rank = 3, requiredIds = { 8494 } },
             { spellID = 12523, cost = 11000, familyID = 11366, rank = 4, requiredIds = { 12522 }, requiredTalentId = 11366 },
-            { spellID = 1326080, cost = 11000, familyID = 1326080, rank = 2, replacedBy = { 1326081, 1326082 } },
+            { spellID = 1326080, cost = 11000, familyID = 1326079, rank = 2, requiredIds = { 1326079 }, requiredTalentId = 1326079, replacedBy = { 1326081, 1326082 } },
         },
         [38] = {
             { spellID = 8439, cost = 12000, familyID = 1449, rank = 4, requiredIds = { 8438 } },
@@ -660,7 +660,7 @@ ns.ClassTrainingForever = {
             { spellID = 10215, cost = 21000, familyID = 2120, rank = 5, requiredIds = { 8423 } },
             { spellID = 1240046, cost = 21000, familyID = 1312002, rank = 5, requiredIds = { 1240045 }, requiredTalentId = 1312002 },
             { spellID = 12525, cost = 21000, familyID = 11366, rank = 6, requiredIds = { 12524 }, requiredTalentId = 11366 },
-            { spellID = 1326081, cost = 22000, familyID = 1326080, rank = 3, requiredIds = { 1326080 }, replacedBy = { 1326082 } },
+            { spellID = 1326081, cost = 22000, familyID = 1326079, rank = 3, requiredIds = { 1326080 }, requiredTalentId = 1326079, replacedBy = { 1326082 } },
         },
         [50] = {
             { spellID = 1239699, cost = 23000, familyID = 400574, rank = 4, requiredIds = { 1239697 }, requiredTalentId = 400574 },
@@ -716,7 +716,7 @@ ns.ClassTrainingForever = {
             { spellID = 10193, cost = 30000, familyID = 1463, rank = 6, requiredIds = { 10192 } },
             { spellID = 12826, cost = 30000, familyID = 118, rank = 4, requiredIds = { 12825 } },
             { spellID = 18809, cost = 30000, familyID = 11366, rank = 8, requiredIds = { 12526 }, requiredTalentId = 11366 },
-            { spellID = 1326082, cost = 30000, familyID = 1326080, rank = 4, requiredIds = { 1326081 } },
+            { spellID = 1326082, cost = 30000, familyID = 1326079, rank = 4, requiredIds = { 1326081 }, requiredTalentId = 1326079 },
         },
     },
     PALADIN = {
@@ -1299,7 +1299,6 @@ ns.ClassTrainingForever = {
         [40] = {
             { spellID = 8624, cost = 19000, familyID = 2098, rank = 6, requiredIds = { 8623 }, replacedBy = { 11299, 11300 } },
             { spellID = 8637, cost = 19000, familyID = 1966, rank = 3, requiredIds = { 6768 }, replacedBy = { 11303 } },
-            { spellID = 399956, cost = 10000, familyID = 1310706, rank = 2, requiredIds = { 1310706 }, requiredTalentId = 1310706, replacedBy = { 1241582, 1241584 } },
             { spellID = 1860, cost = 19000, familyID = 1860, rank = 1 },
             { spellID = 1786, cost = 19000, familyID = 1784, rank = 3, requiredIds = { 1785 }, replacedBy = { 1787 } },
             { spellID = 13228, cost = 19000, familyID = 13220, rank = 2, skills = { { level = 180, skill = 40 } }, replacedBy = { 13229, 13230 } },
@@ -1333,7 +1332,7 @@ ns.ClassTrainingForever = {
             { spellID = 11268, cost = 44000, familyID = 8676, rank = 5, requiredIds = { 11267 }, replacedBy = { 11269 } },
             { spellID = 3421, cost = 44000, familyID = 3420, rank = 2, skills = { { level = 230, skill = 40 } } },
             { spellID = 8643, cost = 44000, familyID = 408, rank = 2, requiredIds = { 408 } },
-            { spellID = 1241582, cost = 44000, familyID = 1310706, rank = 3, requiredIds = { 399956 }, requiredTalentId = 1310706, replacedBy = { 1241584 } },
+            { spellID = 1241582, cost = 44000, familyID = 399956, rank = 2, requiredIds = { 399956 }, requiredTalentId = 399956, replacedBy = { 1241584 } },
         },
         [52] = {
             { spellID = 11280, cost = 45000, familyID = 53, rank = 7, requiredIds = { 11279 }, replacedBy = { 11281 } },
@@ -1363,7 +1362,7 @@ ns.ClassTrainingForever = {
             { spellID = 11281, cost = 51000, familyID = 53, rank = 8, requiredIds = { 11280 } },
             { spellID = 11286, cost = 51000, familyID = 1776, rank = 5, requiredIds = { 11285 } },
             { spellID = 11343, cost = 51000, familyID = 8687, rank = 5, skills = { { level = 280, skill = 40 } } },
-            { spellID = 1241584, cost = 51000, familyID = 1310706, rank = 4, requiredIds = { 1241582 }, requiredTalentId = 1310706 },
+            { spellID = 1241584, cost = 51000, familyID = 399956, rank = 3, requiredIds = { 1241582 }, requiredTalentId = 399956 },
             { spellID = 11275, cost = 51000, familyID = 1943, rank = 6, requiredIds = { 11274 } },
             { spellID = 1787, cost = 51000, familyID = 1784, rank = 4, requiredIds = { 1786 } },
         },

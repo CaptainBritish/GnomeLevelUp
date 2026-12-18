@@ -56,8 +56,7 @@ local function BuildTimelineSkills(first, reached, last, cap, abilities, sample,
             local entries = catalogueByLevel[level]
             if not entries then return end
             for _, item in ipairs(entries) do
-                local talent = item.entry.requiredTalentId
-                if (not talent or ns.IsSpellKnownAcrossClients(talent))
+                if ns.IsTrainingTalentKnown(item.entry)
                     and not (item.entry.hunterPet and ns.IsHunterPetTeachingKnown and ns.IsHunterPetTeachingKnown(item.id)) then
                     local cost = item.entry.hunterPet and ns.GetHunterPetTrainerCost
                         and ns.GetHunterPetTrainerCost(item.id, item.cost) or item.cost

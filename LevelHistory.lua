@@ -5,6 +5,7 @@ local ADDON_NAME, ns = ...
 local samples
 local completedMaxRun
 local completedFinalInterval
+local accountBestCache, accountBestSource = {}, nil
 ---@alias GLUTimeRecordComparison {seconds: number, previous: number|nil, personal: boolean, guild: boolean}
 local SAMPLE_LEVEL_SECONDS = 20 * 60 * 60
 
@@ -39,6 +40,39 @@ local function Store()
     return GnomeLevelUpHistoryDB.characters
 end
 
+local function InvalidateAccountBests(flavor)
+    if flavor then accountBestCache[flavor] = nil else accountBestCache = {} end
+end
+
+local function GetAccountBests(flavor)
+    local characters = Store()
+    if accountBestSource ~= characters then
+        accountBestSource = characters
+        InvalidateAccountBests()
+    end
+    if accountBestCache[flavor] then return accountBestCache[flavor] end
+    local result = { intervals = {}, totals = {} }
+    local function Compare(target, values, key)
+        for level, seconds in pairs(type(values) == "table" and values or {}) do
+            if type(level) == "number" and level >= 1 and level <= 1000 and level % 1 == 0 and ValidTime(seconds) then
+                local previous = target[level]
+                if not previous or seconds < previous.seconds then target[level] = {seconds = seconds, owner = key} end
+            end
+        end
+    end
+    for key, character in pairs(characters) do
+        local record = type(character) == "table" and type(character.flavors) == "table" and character.flavors[flavor]
+        if type(record) == "table" then
+            Compare(result.intervals, record.bests, key)
+            Compare(result.totals, record.maxLevelTimes, key)
+            if ValidTime(record.fastest) and record.fastest >= 1
+                and (not result.fastest or record.fastest < result.fastest) then result.fastest = record.fastest end
+        end
+    end
+    accountBestCache[flavor] = result
+    return result
+end
+
 local function FlavorRecord(character, flavor)
     if type(character.flavors) ~= "table" then character.flavors = {} end
     if type(character.flavors[flavor]) ~= "table" then character.flavors[flavor] = {} end
@@ -66,6 +100,7 @@ function ns.SyncLevelHistory()
     end
     for _, flavor in ipairs({ "retail", "forever" }) do
         local record = FlavorRecord(character, flavor)
+        local changed = false
         local times = type(legacy.levelTimes) == "table" and legacy.levelTimes[flavor]
         local bests = type(legacy.levelBests) == "table" and legacy.levelBests[flavor]
         for level = 1, 999 do
@@ -74,39 +109,41 @@ function ns.SyncLevelHistory()
             if ValidTime(seconds) then record.times[level] = seconds end
             if ValidTime(best) and (not ValidTime(record.bests[level]) or best < record.bests[level]) then
                 record.bests[level] = best
+                changed = true
             end
         end
         local totals = type(legacy.maxLevelTimes) == "table" and legacy.maxLevelTimes[flavor]
         record.maxLevelTimes = type(record.maxLevelTimes) == "table" and record.maxLevelTimes or {}
         for cap, seconds in pairs(type(totals) == "table" and totals or {}) do
             if type(cap) == "number" and cap >= 2 and cap <= 1000 and cap % 1 == 0 and ValidTime(seconds) then
-                record.maxLevelTimes[cap] = seconds
+                if record.maxLevelTimes[cap] ~= seconds then
+                    record.maxLevelTimes[cap] = seconds
+                    changed = true
+                end
             end
         end
         local fastest = type(legacy.fastestLevelTimes) == "table" and legacy.fastestLevelTimes[flavor]
         if ValidTime(fastest) and fastest >= 1 and (not ValidTime(record.fastest) or fastest < record.fastest) then
             record.fastest = fastest
+            changed = true
         end
+        if changed then InvalidateAccountBests(flavor) end
     end
     return key, character
 end
 
 function ns.GetAccountFastestLevelTime()
     ns.SyncLevelHistory()
-    local fastest
-    for _, character in pairs(Store()) do
-        local record = type(character) == "table" and type(character.flavors) == "table"
-            and character.flavors[ns.GetCurrentFlavor()]
-        local value = type(record) == "table" and record.fastest
-        if ValidTime(value) and value >= 1 and (not fastest or value < fastest) then fastest = value end
-    end
-    return fastest
+    return GetAccountBests(ns.GetCurrentFlavor()).fastest
 end
 
 function ns.RecordAccountLevelPace(seconds)
     local _, character = ns.SyncLevelHistory()
     local record = FlavorRecord(character, ns.GetCurrentFlavor())
-    if not ValidTime(record.fastest) or seconds < record.fastest then record.fastest = seconds end
+    if not ValidTime(record.fastest) or seconds < record.fastest then
+        record.fastest = seconds
+        InvalidateAccountBests(ns.GetCurrentFlavor())
+    end
 end
 
 function ns.ResetAccountCharacterTimers(key)
@@ -116,6 +153,7 @@ function ns.ResetAccountCharacterTimers(key)
     local character = characters[key]
     if type(character) ~= "table" then return false end
     character.flavors = {}
+    InvalidateAccountBests()
     character.timesResetRevision = (tonumber(character.timesResetRevision) or 0) + 1
     if key == current and type(GnomeLevelUpCharacterDB) == "table" then
         completedMaxRun = nil
@@ -152,12 +190,8 @@ function ns.RecordCompletedLevel(reachedLevel, seconds)
     if reachedLevel == ns.GetLevelCap() and seconds >= 1 then
         local flavor = ns.GetCurrentFlavor()
         if not completedFinalInterval or completedFinalInterval.level ~= reachedLevel or completedFinalInterval.flavor ~= flavor then
-            local previous
-            for _, character in pairs(Store()) do
-                local record = type(character) == "table" and type(character.flavors) == "table" and character.flavors[flavor]
-                local best = record and record.bests and record.bests[reachedLevel - 1]
-                if ValidTime(best) and (not previous or best < previous) then previous = best end
-            end
+            local best = GetAccountBests(flavor).intervals[reachedLevel - 1]
+            local previous = best and best.seconds
             completedFinalInterval = { level = reachedLevel, flavor = flavor, previous = previous }
         end
         completedFinalInterval.seconds = seconds
@@ -232,12 +266,8 @@ function ns.RecordMaxLevelTime(seconds)
     seconds = math.floor(seconds)
     local previous = db.maxLevelTimes[flavor][cap]
     if ValidTime(previous) and previous <= seconds then return false end
-    local personalPrevious
-    for _, character in pairs(Store()) do
-        local record = type(character) == "table" and type(character.flavors) == "table" and character.flavors[flavor]
-        local best = record and record.maxLevelTimes and record.maxLevelTimes[cap]
-        if ValidTime(best) and (not personalPrevious or best < personalPrevious) then personalPrevious = best end
-    end
+    local best = GetAccountBests(flavor).totals[cap]
+    local personalPrevious = best and best.seconds
     local guild = ns.GuildRecords and ns.GuildRecords.Enabled()
     local guildRecord = guild and ns.GetGuildLevelRecord(cap, flavor)
     local guildPrevious = guildRecord and guildRecord.seconds
@@ -369,6 +399,7 @@ function ns.GetLevelHistoryView(key, flavor)
     local sample = samples and ns.IsDebugEnabled() and key == current
     if sample then record = samples[flavor] end
     local cap = HistoryLevelCap(flavor)
+    local account = not sample and GetAccountBests(flavor)
     local view = { name = character.name, classToken = character.classToken, rows = {}, total = 0, count = 0, cap = cap, sample = sample }
     for level = 1, cap do
         local totalRun = level == cap
@@ -377,18 +408,13 @@ function ns.GetLevelHistoryView(key, flavor)
         if not ValidTime(row.time) then row.time = nil end
         if sample and not totalRun then
             row.accountBest, row.owner, row.ownBest = record.bests[level], character.name, true
-        elseif not sample then
-            for otherKey, other in pairs(characters) do
-                local otherRecord = type(other) == "table" and type(other.flavors) == "table" and other.flavors[flavor]
-                local bests
-                if type(otherRecord) == "table" then
-                    if totalRun then bests = otherRecord.maxLevelTimes else bests = otherRecord.bests end
-                end
-                local best = type(bests) == "table" and bests[level]
-                if ValidTime(best) and (not row.accountBest or best < row.accountBest
-                    or best == row.accountBest and otherKey == key) then
-                    row.accountBest, row.owner, row.ownBest = best, other.name, otherKey == key
-                end
+        elseif account then
+            local best = (totalRun and account.totals or account.intervals)[level]
+            if best then
+                local ownBests = totalRun and record.maxLevelTimes or record.bests
+                local ownBest = ownBests and ownBests[level] == best.seconds
+                local owner = ownBest and key or best.owner
+                row.accountBest, row.owner, row.ownBest = best.seconds, characters[owner].name, owner == key
             end
         end
         if row.time and not totalRun then view.total, view.count = view.total + row.time, view.count + 1 end

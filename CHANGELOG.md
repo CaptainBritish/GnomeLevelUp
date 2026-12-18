@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.7-alpha.1
+
+##### Bug Fixes and Optimization
+
+* Fixed Arcane Wrath ranks appearing without the required talent.
+* Fixed incorrect talent requirements hiding Druid Claw and Rogue Mutilate upgrades.
+* Talent checks now recognize learned higher ranks, keeping later upgrades available when rank 1 is no longer listed.
+* Reduced repeated work when comparing best times and finishing ability reveals.
+
 ## 2.0.6
 
 ##### Bug Fixes and Optimization

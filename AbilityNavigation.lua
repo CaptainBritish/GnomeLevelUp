@@ -223,9 +223,9 @@ function ns.InstallAbilityNavigation(render, content, frame)
         if not CanNavigate() then return false end
         return render.RevealAllSkills()
     end
-    function render.SkillRevealFinished(icon)
+    function render.SkillRevealFinished(icon, deferGlyph)
         tooltipDirty = true
-        render.RefreshSkillRevealGlyph()
+        if not deferGlyph then render.RefreshSkillRevealGlyph() end
         if icon and not controllerActive and icon:IsMouseOver() then render.WaitForAbilityTooltip(icon) end
     end
     function render.ResetAbilityNavigation()

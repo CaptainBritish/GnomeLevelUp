@@ -8,6 +8,7 @@ local _, ns = ...
 function ns.InstallSkillReveal(render, content, frame, BoxColor)
     local revealingAll = false
     local activeReveals, revealDriver = {}, nil
+    local updatingReveals, resumePending = false, false
     local function Enabled()
         return ns.db and (ns.db.clickToRevealAbilities == true or ns.db.mouseoverRevealAbilities == true)
             and ns.NewAbilitiesEnabled() and not ns.db.clickThrough
@@ -64,7 +65,8 @@ function ns.InstallSkillReveal(render, content, frame, BoxColor)
     render.SkillRevealAnimating = IsRevealing
     local function Resume(icon)
         if revealingAll then return end
-        render.SkillRevealFinished(icon)
+        render.SkillRevealFinished(icon, updatingReveals)
+        if updatingReveals then resumePending = true;return end
         if frame:IsShown() and ns.RefreshPreviewSuspension then ns.RefreshPreviewSuspension() end
         if frame:IsShown() and ns.RefreshLevelTimeline then ns.RefreshLevelTimeline() end
     end
@@ -121,7 +123,10 @@ function ns.InstallSkillReveal(render, content, frame, BoxColor)
     local function UpdateReveals(_, elapsed)
         local enabled, intensity = Enabled(), ns.GetEffectIntensity()
         elapsed = elapsed * math.max(.25, tonumber(ns.db.animSpeedMultiplier) or 1)
+        updatingReveals = true
         for icon, state in pairs(activeReveals) do UpdateReveal(icon, state, elapsed, enabled, intensity) end
+        updatingReveals = false
+        if resumePending then resumePending = false;Resume() end
     end
     local function Reveal(icon, batchTarget)
         local box = icon.skillBox
@@ -262,6 +267,7 @@ function ns.InstallSkillReveal(render, content, frame, BoxColor)
         end
     end
     function render.ResetSkillReveals()
+        resumePending = false
         content.skillRevealGeneration = (content.skillRevealGeneration or 0) + 1
         render.ResetAbilityNavigation()
         content.skillRevealed = nil

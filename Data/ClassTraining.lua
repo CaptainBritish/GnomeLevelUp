@@ -91,10 +91,12 @@ end
 
 local knownTrainingLookupSource
 local knownTrainingLookup
+local knownTalentLookupSource, knownTalentLookupRevision, knownTalentLookup
 
 function ns.InvalidateKnownTrainingLookup()
     knownTrainingLookupSource = nil
     knownTrainingLookup = nil
+    knownTalentLookupSource, knownTalentLookupRevision, knownTalentLookup = nil, nil, nil
 end
 
 -- Build a quick lookup of spells already known by the player.
@@ -191,7 +193,7 @@ function ns.GetBundledTimelineTraining(level)
         if type(entry) == "table" and entry.spellID and not entry.hideInLevelUp and ns.IsTrainingEntryEligible(entry)
             and not (entry.hunterPet and ns.IsHunterPetTeachingKnown and ns.IsHunterPetTeachingKnown(entry.spellID))
             and (not entry.profession or (ns.db and ns.db.scanProfessionTrainers))
-            and (not entry.requiredTalentId or ns.IsSpellKnownAcrossClients(entry.requiredTalentId)) then
+            and ns.IsTrainingTalentKnown(entry) then
             -- An upcoming icon only needs the spell ID, even while its name loads.
             eligible[#eligible + 1] = entry
         end
@@ -282,6 +284,36 @@ function ns.GetTrainerCatalogLookups()
     return catalogIndex.byLevel, catalogIndex.bySpellID
 end
 
+function ns.IsTrainingTalentKnown(entry, known)
+    local talent = type(entry) == "table" and entry.requiredTalentId
+    if not talent then return true end
+    local snapshot = known and known.spells or ns.SnapshotSpellBook and ns.SnapshotSpellBook()
+    if snapshot and snapshot[talent]
+        or ns.IsSpellKnownAcrossClients and ns.IsSpellKnownAcrossClients(talent) then return true end
+    if not snapshot then return false end
+    if knownTalentLookupSource ~= snapshot or knownTalentLookupRevision ~= catalogRevision then
+        local talents = {}
+        local function ReadSource(source)
+            for _, entries in pairs(source or {}) do
+                for _, candidate in ipairs(entries) do
+                    local required = type(candidate) == "table" and candidate.requiredTalentId
+                    -- Read raw IDs so cold spell-name data cannot hide a talent.
+                    -- A learned upgrade also proves the ability was unlocked.
+                    if required and candidate.familyID == required
+                        and (snapshot[candidate.spellID] or ns.IsSpellKnownAcrossClients
+                            and ns.IsSpellKnownAcrossClients(candidate.spellID)) then
+                        talents[required] = true
+                    end
+                end
+            end
+        end
+        local static, scanned = GetClassSources()
+        ReadSource(static);ReadSource(scanned)
+        knownTalentLookupSource, knownTalentLookupRevision, knownTalentLookup = snapshot, catalogRevision, talents
+    end
+    return knownTalentLookup[talent] == true
+end
+
 -- Pet training records share the Hunter trainer catalog. Match complete
 -- ability names, never the word "pet", so Mend Pet/Revive Pet stay visible.
 local HUNTER_PET_TRAINING_NAMES = {
@@ -330,10 +362,9 @@ function ns.GetTrainerAbilitiesForLevel(level)
         for _, item in ipairs(entries) do
             local hunterPet = isHunter and ns.IsHunterPetTrainingEntry(item.entry)
             local include = hunterPet and showPetSkills or not hunterPet and not petOnly
-            local talent = item.entry.requiredTalentId
             if include and not item.entry.hideInLevelUp
                 and not (hunterPet and ns.IsHunterPetTeachingKnown and ns.IsHunterPetTeachingKnown(item.id))
-                and (not talent or ns.IsSpellKnownAcrossClients(talent)) then
+                and ns.IsTrainingTalentKnown(item.entry) then
                 local ability = BuildTrainerAbility(item, level)
                 if not ns.db.showOnlyNewSkills or ability.isNewAbility then abilities[#abilities + 1] = ability end
             end
@@ -357,10 +388,9 @@ function ns.GetUnlearnedTrainerCount(currentLevel)
     for _, item in ipairs(ns.GetTrainerCatalogIndex()) do
         local entry = item.entry
         local key = item.id or ns.TrainingEntryKey(entry, item.level)
-        local talent = entry.requiredTalentId
         if item.level <= currentLevel and not seen[key] and not entry.hideInLevelUp
             and not ns.IsHunterPetTrainingEntry(entry)
-            and (not talent or known.spells[talent] or ns.IsSpellKnownAcrossClients(talent))
+            and ns.IsTrainingTalentKnown(entry, known)
             and not (not entry.bundled and ns.IsTrainerSkillLearned(entry, item.level, learned))
             and not ns.IsTrainerSkillKnown(entry, known) then
             seen[key], count = true, count + 1
@@ -403,8 +433,7 @@ function ns.GetAllTrainableUpToLevel(currentLevel, spellSnapshot, rangeStart)
         local entry = catalogEntry.entry
         local learned = not entry.bundled and ns.IsTrainerSkillLearned
             and ns.IsTrainerSkillLearned(entry, catalogEntry.level, learnedStore)
-        local talentMatches = not entry.requiredTalentId or known.spells[entry.requiredTalentId]
-            or (ns.IsSpellKnownAcrossClients and ns.IsSpellKnownAcrossClients(entry.requiredTalentId))
+        local talentMatches = ns.IsTrainingTalentKnown(entry, known)
         local hunterPetSkill = classToken == "HUNTER"
             and ns.IsHunterPetTrainingEntry(catalogEntry.entry)
         -- Pet training knowledge cannot be inferred from the summoned pet.
