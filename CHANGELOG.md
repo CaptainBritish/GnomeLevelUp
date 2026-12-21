@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.7-alpha.1
+## 2.0.7
 
 ##### Bug Fixes and Optimization
 
