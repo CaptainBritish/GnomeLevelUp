@@ -5,6 +5,14 @@ local RegisterLocaleBuilder = ns.RegisterLocaleBuilder
 -- Every new UI string needs an entry here and in the other non-English files.
 
 RegisterLocaleBuilder("koKR", function() return {
+    ["Reset All"] = "모두 초기화",
+    ["Reset %s"] = "%s 초기화",
+    ["This tab has no settings to reset."] = "이 탭에는 초기화할 설정이 없습니다.",
+    ["Search"] = "검색",
+    ["Reset this tab"] = "이 탭 초기화",
+    ["No matching options."] = "일치하는 옵션이 없습니다.",
+    ["Clear the search to reset a tab."] = "탭을 초기화하려면 검색어를 지우세요.",
+    ["Restore this tab's defaults. Saved sounds, profiles, trainer data and recorded times are kept."] = "이 탭의 설정을 기본값으로 복원합니다. 저장된 소리, 프로필, 훈련사 데이터 및 기록된 시간은 유지됩니다.",
     ["New Guild Record!"] = "새 길드 최고 기록!",
     ["Delete"] = "삭제",
     ["Unknown"] = "알 수 없음",

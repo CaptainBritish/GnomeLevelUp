@@ -5,6 +5,14 @@ local RegisterLocaleBuilder = ns.RegisterLocaleBuilder
 -- Every new UI string needs an entry here and in the other non-English files.
 
 RegisterLocaleBuilder("itIT", function() return {
+    ["Reset All"] = "Reimposta tutto",
+    ["Reset %s"] = "Reimposta %s",
+    ["This tab has no settings to reset."] = "Questa scheda non contiene impostazioni da reimpostare.",
+    ["Search"] = "Cerca",
+    ["Reset this tab"] = "Reimposta scheda",
+    ["No matching options."] = "Nessuna opzione trovata.",
+    ["Clear the search to reset a tab."] = "Cancella la ricerca per reimpostare una scheda.",
+    ["Restore this tab's defaults. Saved sounds, profiles, trainer data and recorded times are kept."] = "Ripristina i valori predefiniti di questa scheda. Suoni, profili, dati degli istruttori e tempi salvati vengono conservati.",
     ["New Guild Record!"] = "Nuovo record della gilda!",
     ["Delete"] = "Elimina",
     ["Unknown"] = "Sconosciuto",

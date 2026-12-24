@@ -15,7 +15,7 @@ local function CommitFocusedInputs(layout)
 end
 
 function ns.CreateOptionsTabs(panel, chrome, scroll, layout)
-    local tabs = { selected = "appearance", scrollPositions = {}, buttons = {} }
+    local tabs = { selected = "appearance", scrollPositions = {}, buttons = {}, query = "" }
     local definitions = {
         {"appearance", "Appearance"}, {"colors", "Colors"}, {"animation", "Animation"},
         {"mode", "Mode"}, {"trainer_data", "Trainer Data"}, {"sound", "Sound"},
@@ -23,16 +23,86 @@ function ns.CreateOptionsTabs(panel, chrome, scroll, layout)
         {"level_history", "Level History"},
     }
     panel.gluOptionsTabs = tabs
+    local search = CreateFrame("EditBox", nil, chrome, "InputBoxTemplate")
+    search:SetAutoFocus(false)
+    search:SetMaxLetters(120)
+    search:SetHeight(24)
+    tabs.searchBox = search
+    local placeholder = search:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    placeholder:SetText(ns.L("Search"))
+    placeholder:SetTextColor(.5, .5, .5)
+    placeholder:SetJustifyH("LEFT")
+    placeholder:SetHeight(18)
+    placeholder:SetPoint("LEFT", search, "LEFT", 0, 0)
+    placeholder:SetPoint("RIGHT", search, "RIGHT", -4, 0)
+    placeholder:SetShown(search:GetText() == "")
+    tabs.searchPlaceholder = placeholder
+    function tabs:Reset(all)
+        if not all and self.query ~= "" then return end
+        CommitFocusedInputs(layout)
+        if all then ns.ResetOptionsToDefaults() else ns.ResetOptionsTab(self.selected) end
+    end
+    function tabs:GetLabel(key)
+        if key == "trainer_data" and ns.GetCurrentFlavor() == "retail" then return ns.L("Abilities") end
+        for _, spec in ipairs(definitions) do if spec[1] == key then return ns.L(spec[2]) end end
+        return key
+    end
+    local empty = layout.parent:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    empty:SetText(ns.L("No matching options."))
+    empty:SetPoint("TOPLEFT", layout.parent, "TOPLEFT", 16, -8)
+    empty:Hide()
+    tabs.emptyText = empty
+    layout.searchResults = function(count) empty:SetShown(tabs.query ~= "" and count == 0) end
+    layout.searchTitle = function(group)
+        local title = group.area
+        for _, spec in ipairs(definitions) do if spec[1] == group.area then title = spec[2];break end end
+        if group.area == "trainer_data" and ns.GetCurrentFlavor() == "retail" then title = "Abilities" end
+        return ns.L(title) .. " / " .. ns.L(group.title)
+    end
+    function tabs:Matches(cell)
+        if self.query == "" then return true end
+        local label = cell.optionLabel or cell.label and cell.label:GetText()
+            or cell.control and cell.control.GetText and cell.control:GetText() or ""
+        local description, source = ns.GetOptionDescription(label)
+        local text = table.concat({label, source or "", source and ns.L(source) or "",
+            description and ns.L(description) or "", cell.subsection and ns.L(cell.subsection.title) or ""}, " "):lower()
+        for word in self.query:gmatch("%S+") do
+            if not text:find(word, 1, true) then return false end
+        end
+        return true
+    end
+    layout.matchesSearch = function(cell) return tabs:Matches(cell) end
     layout.filterCell = function(cell)
         if cell.kind == "header" and not cell.subsectionHeader then return false end
         local key = cell.debugOnly and "debug" or cell.section and cell.section.key
+        if tabs.query ~= "" then return cell.subsectionHeader or tabs:Matches(cell) end
         return key == tabs.selected
     end
+    function tabs:SetSearch(value)
+        local query = (value or ""):match("^%s*(.-)%s*$"):lower()
+        if self.query == query then return end
+        if self.query == "" and scroll then self.scrollPositions[self.selected] = scroll:GetVerticalScroll() end
+        CommitFocusedInputs(layout)
+        if GameTooltip then GameTooltip:Hide() end
+        if type(CloseDropDownMenus) == "function" then CloseDropDownMenus() end
+        self.query, layout.searching = query, query ~= ""
+        if self.onSelect then self.onSelect() else layout:Reflow() end
+        if scroll then scroll:SetVerticalScroll(query ~= "" and 0 or self.scrollPositions[self.selected] or 0) end
+    end
+    search:SetScript("OnTextChanged", function(self)
+        placeholder:SetShown(self:GetText() == "")
+        tabs:SetSearch(self:GetText())
+    end)
+    search:SetScript("OnEscapePressed", function(self)
+        if self:GetText() ~= "" then self:SetText("") else self:ClearFocus() end
+    end)
+    search:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
     function tabs:Select(key)
         if key == "debug" and not ns.IsDebugEnabled() then return false end
         local found = false
         for _, definition in ipairs(definitions) do if definition[1] == key then found = true end end
         if not found then return false end
+        if self.query ~= "" then search:SetText("") end
         local changed = self.selected ~= key
         if changed then
             if scroll then self.scrollPositions[self.selected] = scroll:GetVerticalScroll() end
@@ -65,8 +135,26 @@ function ns.CreateOptionsTabs(panel, chrome, scroll, layout)
         button:SetScript("OnClick", function() tabs:Select(key) end)
         tabs.buttons[#tabs.buttons + 1] = button
     end
-    function tabs:Layout(width, top)
+    function tabs:Layout(width, top, logo)
         if self.selected == "debug" and not ns.IsDebugEnabled() then self.selected = "mode" end
+        search:ClearAllPoints()
+        local searchWidth = logo and (width + 32 - logo:GetWidth()) / 2 - 34 or 0
+        if searchWidth >= 80 then
+            search:SetPoint("TOPLEFT", chrome, "TOPLEFT", 22, -10)
+            search:SetPoint("TOPRIGHT", logo, "TOPLEFT", -12, -2)
+        else
+            -- Narrow settings windows cannot fit a field beside the logo.
+            search:SetPoint("TOPLEFT", chrome, "TOPLEFT", 22, -top)
+            search:SetPoint("TOPRIGHT", chrome, "TOPRIGHT", -16, -top)
+            top = top + 32
+        end
+        placeholder:SetText(ns.L("Search"))
+        ns.ApplyLocaleFont(placeholder)
+        ns.ApplyLocaleFont(search)
+        if self.resetButton then
+            self.resetButton:SetText(ns.L("Reset %s", self:GetLabel(self.selected)))
+            self.resetButton:SetEnabled(self.query == "" and ns.CanResetOptionsTab(self.selected))
+        end
         local visible = {}
         for index, button in ipairs(self.buttons) do
             local key, label = definitions[index][1], definitions[index][2]

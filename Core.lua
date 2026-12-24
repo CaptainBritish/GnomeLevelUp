@@ -1707,6 +1707,89 @@ function ns.ResetOptionsToDefaults()
     ns.QueueOptionsRefresh()
 end
 
+-- Tab resets only touch controls from that page. Saved media, profiles, trainer
+-- scans, records and the popup's position are never part of these resets.
+local tabResetKeys = {
+    appearance = {"portraitMode", "portraitRingEnabled", "portraitRingTexture", "portraitRingChoice",
+        "druidForms2D", "backgroundMode", "backgroundTheme", "backgroundChoice", "frameChoice",
+        "backgroundStyle", "backgroundFillMode", "frameStrata", "customFontPath", "themeFontSizes",
+        "themeFontSizeOffsets", "themeFontSizeOffset", "themeFontPreferences", "themeFontDefinition",
+        "statTextScale", "headingTextScale", "timeTextScale", "abilityCostSize", "horizontalAbilityCostSize",
+        "duration", "scale", "horizontalScale", "sectionPadding", "compactHorizontalPadding", "bgOpacity",
+        "horizontalMode", "compactMode", "lockFramePosition", "showLevelTimeline", "timelineSteps",
+        "timelineOpacity", "timelineSkillCount", "showTimelineNextUnlock"},
+    colors = {"colors", "backgroundColor", "backgroundHueOpacity", "frameColor", "portraitRingColor",
+        "themeHuePreferences", "useClassColors", "showTextShadow", "classColourPortraitBackground",
+        "timelineColour", "timelineClassColour"},
+    animation = {"reducedMotion", "gentleEffects", "milestoneAnimations", "maxLevelCelebration",
+        "portraitAnimation", "highlightNewAbilities", "emphasizeStatGains", "clickToRevealAbilities",
+        "mouseoverRevealAbilities", "portraitSparks", "backgroundEmbers", "weatherMotes", "portraitRingSettle",
+        "frameEdgeGlow", "dividerReveal", "portraitRingGlint", "animSpeedMultiplier", "statSlideDirection"},
+    mode = {"screenshotMilestones", "screenshotEveryLevel", "screenshotPersonalBests", "screenshotGuildRecords",
+        "shortenRetailStatTotals", "relevantRetailStatsOnly", "equalStatWidths", "abbreviateStatNames",
+        "hideBlizzardLevelUp", "rightClickClose", "showSecondaryStats", "secondaryStatStartPercent",
+        "minimapButtonShown", "minimapTrainingCount", "waitForCombatEnd", "ignoreMouseoverDelay",
+        "ignoreMouseoverDelayUserSet", "clickThrough", "debugEnabled", "enabled", "controllerGlyphStyle", "milestoneInterval"},
+    trainer_data = {"showNewAbilities", "useHorizontalAbilityScroll", "monitorTrainerChanges", "autoScanTrainers",
+        "showTrainerCosts", "showTrainerCostsInTooltips", "showWarlockPetSkills", "showHunterPetSkills",
+        "showSavedBeastTraining", "showWeaponSkills", "filterWarlockPetByActivePet",
+        "showOnlyCurrentLevelSkills", "showOnlyNewSkills", "showLatestTrainingRanks"},
+    sound = {"playSound", "muteNativeDing", "useThemeSounds", "useGLUSounds", "soundChoice",
+        "useThemeLevelUpSound", "levelUpSoundCustomized", "soundChannel", "soundVolume",
+        "effectSoundVolume", "revealSoundVolume", "customSoundFile", "customSoundChoice"},
+    level_history = {"showLevelTime", "guildTimeSync"},
+    cache_status = {"forceFlavor"},
+}
+
+function ns.CanResetOptionsTab(key)
+    return tabResetKeys[key] ~= nil or key == "debug" and ns.IsDebugEnabled()
+end
+
+function ns.ResetOptionsTab(key)
+    if key == "debug" then return ns.ResetDebugSettings() end
+    local keys = tabResetKeys[key]
+    if not keys then return false end
+    ns.InvalidateColorPicker()
+    if key == "sound" and ns.StopAnimationSounds then ns.StopAnimationSounds(true) end
+    ResetSettingKeys(keys)
+    if key == "appearance" then
+        for _, spec in ipairs(ns.MODEL_SETTINGS) do ns.db[spec.key] = CopySetting(defaults[spec.key]) end
+        if GnomeLevelUpCharacterDB then
+            GnomeLevelUpCharacterDB.portraitModelTuning = nil
+            GnomeLevelUpCharacterDB.separateDruidPortraitSettings = nil
+        end
+    elseif key == "colors" then
+        ns.db.classColorBackup, ns.db.classColorOverrides = nil, nil
+        ns.SyncClassColors()
+    elseif key == "sound" then
+        ns.SoundSelectionChanged()
+    elseif key == "cache_status" then
+        if ns.InvalidateTrainerIndex then ns.InvalidateTrainerIndex() end
+        if ns.RefreshBlizzardSuppression then ns.RefreshBlizzardSuppression() end
+    end
+    if ns.db.collapsedSections then
+        for group in pairs(ns.db.collapsedSections) do
+            if group:sub(1, #key + 1) == key .. ":" then ns.db.collapsedSections[group] = nil end
+        end
+    end
+    if ns.ApplyPlayerModelSettings then ns.ApplyPlayerModelSettings() end
+    if ns.ApplyColors then ns.ApplyColors() end
+    if ns.ApplyTextShadow then ns.ApplyTextShadow(ns.db.showTextShadow) end
+    if ns.ApplyClickThrough then ns.ApplyClickThrough(ns.db.clickThrough) end
+    if ns.SetMinimapButtonShown then ns.SetMinimapButtonShown(ns.db.minimapButtonShown) end
+    if ns.RefreshMinimapTrainingCount then ns.RefreshMinimapTrainingCount() end
+    if ns.RefreshClassIcon then ns.RefreshClassIcon() end
+    if ns.RefreshVisualEffects then ns.RefreshVisualEffects() end
+    if ns.RefreshPreviewSuspension then ns.RefreshPreviewSuspension() end
+    if key == "trainer_data" or key == "animation" or key == "mode" or key == "cache_status" then
+        if ns.RefreshPopupContent then ns.RefreshPopupContent() end
+    end
+    if key == "mode" then ns.ApplyAddonState(true) end
+    ns.ApplyCurrentAppearance()
+    if ns.QueueOptionsRefresh then ns.QueueOptionsRefresh() end
+    return true
+end
+
 
 ns.SOUND_CHOICES = {
     { value = "LEVELUP", label = "Level Up (default)", fileID = 6696263, retailFileID = 567431 },

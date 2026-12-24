@@ -18,6 +18,14 @@ local _, ns = ...
 local RegisterLocaleBuilder = ns.RegisterLocaleBuilder
 
 RegisterLocaleBuilder("enUS", function() return {
+    ["Reset All"] = "Reset All",
+    ["Reset %s"] = "Reset %s",
+    ["This tab has no settings to reset."] = "This tab has no settings to reset.",
+    ["Search"] = "Search",
+    ["Reset this tab"] = "Reset this tab",
+    ["No matching options."] = "No matching options.",
+    ["Clear the search to reset a tab."] = "Clear the search to reset a tab.",
+    ["Restore this tab's defaults. Saved sounds, profiles, trainer data and recorded times are kept."] = "Restore this tab's defaults. Saved sounds, profiles, trainer data and recorded times are kept.",
     ["%s (recommended for gamepad)"] = "%s (recommended for gamepad)",
     ["%s hue"] = "%s hue",
     ["%s rotation"] = "%s rotation",

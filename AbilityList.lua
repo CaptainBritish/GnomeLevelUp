@@ -22,6 +22,41 @@ function ns.InstallAbilityList(render, content, frame, style)
         return viewport.scrollMaximum or 0
     end
 
+    local function LayoutScrollHints(viewport)
+        local slider = viewport.slider
+        local vertical = viewport.verticalLayout
+        for index, hint in ipairs(viewport.scrollHints) do
+            local direction = index == 1 and -1 or 1
+            hint:ClearAllPoints()
+            if vertical then
+                hint:SetSize(7, 14)
+                local edge = index == 1 and "TOPLEFT" or "BOTTOMLEFT"
+                hint:SetPoint(edge, slider, index == 1 and "TOPRIGHT" or "BOTTOMRIGHT", 3, direction * 2)
+            else
+                hint:SetSize(14, 7)
+                hint:SetPoint(index == 1 and "RIGHT" or "LEFT", slider,
+                    index == 1 and "LEFT" or "RIGHT", direction * 4, 0)
+            end
+            for arrow = 1, 3 do
+                for side = 1, 2 do
+                    local strip = hint.strips[(arrow - 1) * 2 + side]
+                    local cross = side == 1 and -1 or 1
+                    local along = (arrow - 2) * 4
+                    strip:ClearAllPoints()
+                    strip:SetPoint("CENTER", hint, "CENTER", vertical and cross * 1.2 or along,
+                        vertical and along or cross * 1.2)
+                    strip:SetRotation((vertical and direction * cross or -direction * cross) * math.pi / 4)
+                end
+            end
+        end
+    end
+
+    local function RefreshScrollHints(viewport, value)
+        local maximum = render.AbilityScrollRange(viewport)
+        viewport.scrollHints[1]:SetShown(maximum > .01 and (value or 0) > .01)
+        viewport.scrollHints[2]:SetShown(maximum > .01 and (value or 0) < maximum - .01)
+    end
+
     function render.ScrollAbilities(viewport, steps)
         if frame.closingInputSuppressed or ns.db and ns.db.clickThrough then return end
         local maximum = render.AbilityScrollRange(viewport)
@@ -86,6 +121,7 @@ function ns.InstallAbilityList(render, content, frame, style)
                 if render.RefreshAbilityVisibility then render.RefreshAbilityVisibility(viewport, value or 0) end
             end
             if ns.WakeAbilityEffects then ns.WakeAbilityEffects() end
+            RefreshScrollHints(viewport, value)
         end)
         slider:SetObeyStepOnDrag(false)
         viewport:EnableMouseWheel(true)
@@ -97,6 +133,22 @@ function ns.InstallAbilityList(render, content, frame, style)
         slider:SetScript("OnMouseWheel", ScrollWithWheel)
         slider:Hide()
         viewport.slider = slider
+        -- Children of the slider inherit both its visibility and entrance/exit
+        -- alpha, including when the horizontal popup reparents its scrollbar.
+        viewport.scrollHints = {}
+        for index = 1, 2 do
+            local hint = CreateFrame("Frame", nil, slider)
+            hint:EnableMouse(false)
+            hint.strips = {}
+            for stripIndex = 1, 6 do
+                local strip = hint:CreateTexture(nil, "OVERLAY")
+                strip:SetColorTexture(1, 1, 1, .8)
+                strip:SetSize(4, 1.2)
+                hint.strips[stripIndex] = strip
+            end
+            viewport.scrollHints[index] = hint
+            hint:Hide()
+        end
         viewport.scrollTrack:Hide()
 
         local row = CreateFrame("Frame", nil, viewport)
@@ -359,11 +411,15 @@ function ns.InstallAbilityList(render, content, frame, style)
             track:SetPoint("BOTTOMRIGHT", row.viewport, "BOTTOMRIGHT", -6, 0)
             track:SetWidth(2)
         else
-            slider:SetPoint("BOTTOMLEFT", row.viewport, "BOTTOMLEFT", 0, 0)
-            slider:SetPoint("BOTTOMRIGHT", row.viewport, "BOTTOMRIGHT", 0, 0)
+            -- Put the chevrons beside the track, within its existing clearance.
+            -- They must not sit above it, where they overlap the last icons.
+            local inset = 22
+            slider:SetPoint("BOTTOMLEFT", row.viewport, "BOTTOMLEFT", inset, 0)
+            slider:SetPoint("BOTTOMRIGHT", row.viewport, "BOTTOMRIGHT", -inset, 0)
             slider:SetHeight(style.metrics.scrollbarThickness)
-            track:SetPoint("BOTTOMLEFT", row.viewport, "BOTTOMLEFT", 0, 0)
-            track:SetPoint("BOTTOMRIGHT", row.viewport, "BOTTOMRIGHT", 0, 0)
+            local trackY = (style.metrics.scrollbarThickness - 2) / 2
+            track:SetPoint("BOTTOMLEFT", row.viewport, "BOTTOMLEFT", inset, trackY)
+            track:SetPoint("BOTTOMRIGHT", row.viewport, "BOTTOMRIGHT", -inset, trackY)
             track:SetHeight(2)
         end
         local thumb = slider:GetThumbTexture()
@@ -373,6 +429,7 @@ function ns.InstallAbilityList(render, content, frame, style)
         end
         local maximum = shouldScroll and math.max(0, vertical and totalHeight - viewportHeight or totalWidth - viewportWidth) or 0
         row.viewport.scrollMaximum = maximum
+        LayoutScrollHints(row.viewport)
         row.viewport.scrollStep = vertical and cellHeight + verticalGap or cellWidth + gap
         row.viewport:UpdateScrollChildRect()
         slider:SetMinMaxValues(0, maximum)
@@ -383,7 +440,10 @@ function ns.InstallAbilityList(render, content, frame, style)
         slider:SetShown(shouldScroll)
         track:SetShown(shouldScroll)
         local startX = -totalWidth / 2 + cellWidth / 2
-        local startY = totalHeight / 2 - cellHeight / 2
+        -- Scroll children include the lower scrollbar strip. Offset the icons
+        -- back up so that strip stays entirely beneath them rather than being
+        -- split above and below the row. This does not change the popup size.
+        local startY = totalHeight / 2 - cellHeight / 2 + scrollbarSpace / 2
 
         for i, spell in ipairs(abilities) do
             local icon = render.GetAbilityIcon(i, row, pool)
@@ -616,6 +676,7 @@ function ns.InstallAbilityList(render, content, frame, style)
         main.scrollTrack:SetWidth(2)
         main.slider:SetPoint("TOP", main, "TOPRIGHT", barX, 0)
         main.slider:SetHeight(math.max(main:GetHeight(), hasPet and pet:GetHeight() or 0))
+        LayoutScrollHints(main)
         main.scrollTrack:SetPoint("TOP", main.slider, "TOP", 0, 0)
         main.scrollTrack:SetHeight(main.slider:GetHeight())
         main:UpdateScrollChildRect()

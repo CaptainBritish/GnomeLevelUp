@@ -230,14 +230,17 @@ function ns.CreateOptionsLayout(parent, minimumHeight)
         table.sort(order, function(a, b) return a > b end)
         local top = self.topPadding and self.topPadding(width) or 84
         local debugEnabled = not ns.IsDebugEnabled or ns.IsDebugEnabled()
+        self.matchedCells = 0
         for _, group in pairs(self.subsections or {}) do
             group.available = false
             for _, cell in ipairs(group.cells) do
-                if (not cell.debugOnly or debugEnabled) and (not cell.isVisible or cell.isVisible()) then
+                if (not cell.debugOnly or debugEnabled) and (not cell.isVisible or cell.isVisible())
+                    and (not self.searching or not self.matchesSearch or self.matchesSearch(cell)) then
                     group.available = true;break
                 end
             end
-            group.header.label:SetText((ns.IsOptionGroupCollapsed(group.key) and "[+] " or "[-] ") .. ns.L(group.title))
+            group.header.label:SetText(self.searching and self.searchTitle and self.searchTitle(group)
+                or (ns.IsOptionGroupCollapsed(group.key) and "[+] " or "[-] ") .. ns.L(group.title))
         end
         for _, originalY in ipairs(order) do
             local cells = {}
@@ -248,10 +251,13 @@ function ns.CreateOptionsLayout(parent, minimumHeight)
                         and (not cell.debugOnly or debugEnabled)
                         and (not cell.isVisible or cell.isVisible())
                         and (not cell.subsection or cell.subsection.available
-                            and not ns.IsOptionGroupHidden(cell.subsection.key)
-                            and (cell.subsectionHeader or not ns.IsOptionGroupCollapsed(cell.subsection.key)))
+                            and (self.searching or not ns.IsOptionGroupHidden(cell.subsection.key))
+                            and (self.searching or cell.subsectionHeader or not ns.IsOptionGroupCollapsed(cell.subsection.key)))
                     for _, widget in ipairs(cell.widgets) do widget:SetShown(shown) end
-                    if shown then cells[#cells + 1] = cell end
+                    if shown then
+                        cells[#cells + 1] = cell
+                        if cell.kind ~= "header" then self.matchedCells = self.matchedCells + 1 end
+                    end
                 end
             end
             table.sort(cells, function(a, b) return a.x < b.x end)
@@ -260,6 +266,7 @@ function ns.CreateOptionsLayout(parent, minimumHeight)
                 if cells[1].columns then
                     columns = math.min(cells[1].columns, math.max(1, math.floor((width + 16) / 160)))
                 end
+                if self.columnCount then columns = math.min(#cells, self.columnCount(width)) end
                 if #cells == 3 and cells[1].kind == "checkbox" and cells[2].kind == "checkbox"
                     and cells[3].kind == "checkbox" and width >= 482 then columns = 3 end
                 local cellWidth = (width - (columns - 1) * 16) / columns
@@ -284,6 +291,7 @@ function ns.CreateOptionsLayout(parent, minimumHeight)
             end
         end
         parent:SetHeight(math.max(minimumHeight or 260, top + (self.bottomPadding or 16)))
+        if self.searchResults then self.searchResults(self.matchedCells) end
         if self.onReflow then self.onReflow() end
         self.running = false
     end

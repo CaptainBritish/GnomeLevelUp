@@ -5,6 +5,14 @@ local RegisterLocaleBuilder = ns.RegisterLocaleBuilder
 -- Lines whose text is still in English have not been translated yet.
 
 RegisterLocaleBuilder("trTR", function() return {
+    ["Reset All"] = "Tümünü sıfırla",
+    ["Reset %s"] = "%s ayarlarını sıfırla",
+    ["This tab has no settings to reset."] = "Bu sekmede sıfırlanacak ayar yok.",
+    ["Search"] = "Ara",
+    ["Reset this tab"] = "Bu sekmeyi sıfırla",
+    ["No matching options."] = "Eşleşen seçenek bulunamadı.",
+    ["Clear the search to reset a tab."] = "Sekmeyi sıfırlamak için aramayı temizle.",
+    ["Restore this tab's defaults. Saved sounds, profiles, trainer data and recorded times are kept."] = "Bu sekmenin varsayılan ayarlarını geri yükler. Kaydedilen sesler, profiller, eğitmen verileri ve süreler korunur.",
     ["New Guild Record!"] = "Yeni Lonca Rekoru!",
     ["Delete"] = "Sil",
     ["Unknown"] = "Bilinmiyor",

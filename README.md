@@ -1,6 +1,6 @@
 # GnomeLevelUp
 
-**Version 2.0.7 · WoW Forever and Retail**
+**Version 2.0.8 · WoW Forever and Retail**
 
 A CRPG-inspired level-up screen showing stat gains, available abilities and
 level times, with customizable themes, sounds and controller support.
@@ -13,6 +13,10 @@ level times, with customizable themes, sounds and controller support.
 
 The minimap button opens settings with a left-click, replays your last recorded
 level-up with a right-click, and previews a level-up with a middle-click.
+
+Use the **Search** field to find controls across tabs, including their tooltip text.
+The bottom bar has **Reset All** and a reset named for the current tab. Tab resets
+keep saved sounds, profiles, trainer data and recorded times.
 
 ## Features
 

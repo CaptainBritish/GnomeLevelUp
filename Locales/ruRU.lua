@@ -5,6 +5,14 @@ local RegisterLocaleBuilder = ns.RegisterLocaleBuilder
 -- Every new UI string needs an entry here and in the other non-English files.
 
 RegisterLocaleBuilder("ruRU", function() return {
+    ["Reset All"] = "Сбросить всё",
+    ["Reset %s"] = "Сбросить: %s",
+    ["This tab has no settings to reset."] = "На этой вкладке нет настроек для сброса.",
+    ["Search"] = "Поиск",
+    ["Reset this tab"] = "Сбросить вкладку",
+    ["No matching options."] = "Настройки не найдены.",
+    ["Clear the search to reset a tab."] = "Очистите поиск, чтобы сбросить настройки вкладки.",
+    ["Restore this tab's defaults. Saved sounds, profiles, trainer data and recorded times are kept."] = "Восстанавливает настройки этой вкладки по умолчанию. Сохранённые звуки, профили, данные наставников и время прохождения сохраняются.",
     ["New Guild Record!"] = "Новый рекорд гильдии!",
     ["Delete"] = "Удалить",
     ["Unknown"] = "Неизвестно",

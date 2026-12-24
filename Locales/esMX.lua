@@ -8,6 +8,14 @@ local RegisterLocaleBuilder = ns.RegisterLocaleBuilder
 -- Reuse Spanish vocabulary while keeping independent enable/disable flags.
 RegisterLocaleBuilder("esMX", ns.BuildSpanishLocale)
 RegisterLocaleBuilder("esMX", function() return {
+    ["Reset All"] = "Restablecer todo",
+    ["Reset %s"] = "Restablecer %s",
+    ["This tab has no settings to reset."] = "Esta pestaña no tiene ajustes que restablecer.",
+    ["Search"] = "Buscar",
+    ["Reset this tab"] = "Restablecer pestaña",
+    ["No matching options."] = "No se encontraron opciones.",
+    ["Clear the search to reset a tab."] = "Borra la búsqueda para restablecer una pestaña.",
+    ["Restore this tab's defaults. Saved sounds, profiles, trainer data and recorded times are kept."] = "Restaura los valores predeterminados de esta pestaña. Se conservan los sonidos, perfiles, datos de instructores y tiempos guardados.",
     ["New Guild Record!"] = "¡Nuevo récord de hermandad!",
     ["Delete"] = "Eliminar",
     ["Unknown"] = "Desconocido",

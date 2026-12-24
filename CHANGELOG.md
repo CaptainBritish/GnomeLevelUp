@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.8
+
+* Added a search box to Options
+* Added Reset All/current tab to the bottom bar.
+* Added an indicator to show when more skills are off-screen.
+* Fixed an extreme edge case that could happen if too many skills are requested at once.
+
 ## 2.0.7
 
 ##### Bug Fixes and Optimization

@@ -264,6 +264,7 @@ local function BuildOptions()
     local footerLayout = ns.CreateOptionsLayout(footer, 0)
     footerLayout.topPadding = function() return 12 end
     footerLayout.bottomPadding = 0
+    footerLayout.columnCount = function() return 4 end
     local optionTabs = ns.CreateOptionsTabs(panel, chrome, optionsScroll, optionLayout)
     function ns.SelectOptionsTab(key) return optionTabs:Select(key) end
     local IsForeverMode = ns.SupportsTrainerData
@@ -1097,7 +1098,6 @@ local function BuildOptions()
             ns.db.suspendPreview = value
             ns.RefreshPreviewSuspension()
         end, LEFT, 0, nil, nil, nil, footer)
-    suspendPreview.gluOptionsCell.columns = 3
     local previewMenu
     local previewCounts = { 0, 3, 9, 12 }
     local function PreviewWithCount(count)
@@ -1140,9 +1140,21 @@ local function BuildOptions()
         toggleMenu(1, nil, previewMenu, button, 0, 0)
     end, nil, nil, nil, footer)
     previewButton:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    AddButton("Reset Appearance", 150, LEFT + 320, 0, function()
-        ns.ResetAppearanceToDefaults()
+    local resetAll = AddButton("Reset All", 150, LEFT + 320, 0, function()
+        optionTabs:Reset(true)
     end, nil, nil, nil, footer)
+    local resetTab = AddButton("Reset this tab", 190, LEFT + 480, 0, function()
+        optionTabs:Reset(false)
+    end, nil, nil, nil, footer)
+    optionTabs.resetAllButton, optionTabs.resetButton = resetAll, resetTab
+    if resetTab.SetMotionScriptsWhileDisabled then resetTab:SetMotionScriptsWhileDisabled(true) end
+    resetTab:SetScript("OnEnter", function(self)
+        local reason = optionTabs.query ~= "" and "Clear the search to reset a tab."
+            or not ns.CanResetOptionsTab(optionTabs.selected) and "This tab has no settings to reset."
+            or "Restore this tab's defaults. Saved sounds, profiles, trainer data and recorded times are kept."
+        ns.ShowOptionTooltip(self, self:GetText(), reason)
+    end)
+    resetTab:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
     footerLayout.ready = true
 
     AddColorsSection()
@@ -1754,11 +1766,6 @@ local function BuildOptions()
         y = y - 36
     end
 
-    do
-        AddButton("Reset to Defaults", 150, LEFT, y, function() ns.ResetOptionsToDefaults() end)
-        y = y - 40
-    end
-
     local soundRefreshEnd = #refreshers
     function ns.RefreshSoundOptions()
         if not ns.db then return end
@@ -1901,7 +1908,7 @@ local function BuildOptions()
         controllerOptionsButton:ClearAllPoints()
         controllerOptionsButton:SetPoint("TOP", chrome, "TOP", 0, -headerBottom)
         local tabTop = headerBottom + (controllerOptionsButton:IsShown() and math.max(26, launcherHeight) + 12 or 0)
-        local headerHeight = optionTabs:Layout(width, tabTop) + 4
+        local headerHeight = optionTabs:Layout(width, tabTop, menuLogo) + 4
         chrome:SetHeight(headerHeight)
         footer:SetFrameLevel(panel:GetFrameLevel() + 30)
         footer:SetWidth(width + 32)
@@ -1959,7 +1966,7 @@ local function BuildOptions()
             ns.GroupMouseOptions(optionLayout)
         end
         for _, entry in ipairs(refreshers) do
-            if entry.area == "footer" or entry.area == optionTabs.selected then entry.refresh() end
+            if entry.area == "footer" or entry.area == optionTabs.selected or optionTabs.query ~= "" then entry.refresh() end
         end
         optionLayout.defer = false
         RefreshOptionsWidth()

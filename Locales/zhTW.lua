@@ -5,6 +5,14 @@ local RegisterLocaleBuilder = ns.RegisterLocaleBuilder
 -- Every new UI string needs an entry here and in the other non-English files.
 
 RegisterLocaleBuilder("zhTW", function() return {
+    ["Reset All"] = "全部重設",
+    ["Reset %s"] = "重設%s",
+    ["This tab has no settings to reset."] = "此頁沒有可重設的設定。",
+    ["Search"] = "搜尋",
+    ["Reset this tab"] = "重設此頁",
+    ["No matching options."] = "沒有符合的選項。",
+    ["Clear the search to reset a tab."] = "請清空搜尋後再重設此頁。",
+    ["Restore this tab's defaults. Saved sounds, profiles, trainer data and recorded times are kept."] = "恢復此頁的預設設定。已儲存的音效、設定檔、訓練師資料和時間紀錄將被保留。",
     ["New Guild Record!"] = "新公會紀錄！",
     ["Delete"] = "刪除",
     ["Unknown"] = "未知",
