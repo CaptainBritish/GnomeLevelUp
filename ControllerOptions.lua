@@ -31,6 +31,13 @@ local TAB_DEFS = {
     { key = "profile", label = "Profile" },
 }
 
+local function ResettableTab()
+    if setupMode then return end
+    local key = TAB_DEFS[tabIndex].key
+    if key == "trainer" then key = "trainer_data" end
+    if ns.CanResetOptionsTab(key) then return key end
+end
+
 local function IsActive()
     return ns.GetCurrentFlavor() ~= "retail" and ns.IsControllerUIActive()
 end
@@ -51,6 +58,7 @@ local CONTROLLER_HINT_ATLASES = {
         tabLeft = { "Gamepad_Ltr_LShoulder_64", "Gamepad_Gen_LShoulder_64" },
         tabRight = { "Gamepad_Ltr_RShoulder_64", "Gamepad_Gen_RShoulder_64" },
         close = { "gamepad_ltr_b_64", "Gamepad_Ltr_B_64" },
+        reset = { "gamepad_ltr_x_64", "Gamepad_Ltr_X_64" },
     },
     playstation = {
         move = { "Gamepad_Gen_Up_64", "Gamepad_Shp_Up_64" },
@@ -59,6 +67,7 @@ local CONTROLLER_HINT_ATLASES = {
         tabLeft = { "Gamepad_Shp_LShoulder_64", "Gamepad_Gen_LShoulder_64" },
         tabRight = { "Gamepad_Shp_RShoulder_64", "Gamepad_Gen_RShoulder_64" },
         close = { "gamepad_shp_circle_64", "Gamepad_Shp_Circle_64" },
+        reset = { "gamepad_shp_square_64", "Gamepad_Shp_Square_64" },
     },
     nintendo = {
         move = { "gamepad-switch-128x-dpad-up-normal" },
@@ -67,7 +76,14 @@ local CONTROLLER_HINT_ATLASES = {
         tabLeft = { "gamepad-switch-128x-shoulder-l-normal" },
         tabRight = { "gamepad-switch-128x-shoulder-r-normal" },
         close = { "gamepad-switch-128x-face-a-normal" },
+        reset = { "gamepad-switch-128x-face-y-normal" },
     },
+}
+
+local FACE_BUTTON_TEXT = {
+    xbox = {select = "A", close = "B", reset = "X"},
+    playstation = {select = "X", close = "O", reset = "[]"},
+    nintendo = {select = "B", close = "A", reset = "Y"},
 }
 
 local function ApplyHintAtlas(texture, candidates)
@@ -105,6 +121,16 @@ local function CreateControllerHintItem(parent, action, label, fallback, index)
     item.icon:Hide()
     item.secondaryIcon:Hide()
     item.fallback:Show()
+    if action == "reset" then
+        item:EnableMouse(true)
+        item:SetScript("OnEnter", function(self)
+            ns.ShowOptionTooltip(self, "Reset tab", ResettableTab()
+                and "Restore this tab's defaults. Saved sounds, profiles, trainer data and recorded times are kept."
+                or "This tab has no settings to reset.")
+        end)
+        item:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+        item:SetScript("OnHide", function(self) ns.HideOptionTooltip(self) end)
+    end
     return item
 end
 
@@ -119,7 +145,7 @@ local function RefreshControllerHints(items)
         else
             leftApplied = refs and ApplyHintAtlas(item.icon, refs[item.action]) or false
         end
-        local complete = type(item.action) ~= "table" or (leftApplied and rightApplied)
+        local complete = leftApplied and (type(item.action) ~= "table" or rightApplied)
         if complete then
             item.icon:Show()
             item.secondaryIcon:SetShown(rightApplied == true)
@@ -127,7 +153,8 @@ local function RefreshControllerHints(items)
         else
             item.icon:Hide()
             item.secondaryIcon:Hide()
-            item.fallback:SetText(item.fallbackText)
+            local buttons = FACE_BUTTON_TEXT[style]
+            item.fallback:SetText(buttons and buttons[item.action] or item.fallbackText)
             item.fallback:Show()
         end
     end
@@ -446,7 +473,7 @@ local function BuildEntries(key)
             { label = "Preview Level-Up", get = function() return "A to preview" end,
                 activate = function() ns.PreviewLevelUp() end },
             { label = "Reset Appearance", get = function() return "A to reset" end,
-                activate = function() ns.ResetAppearanceToDefaults() end },
+                activate = function() ns.ResetOptionsTab("appearance") end },
         }
         for index, setting in ipairs(ns.TEXT_SIZE_SETTINGS) do
             table.insert(entries, 9 + index, NumericOption(setting.key))
@@ -839,11 +866,12 @@ local function LayoutControllerChrome()
     local showHints = ControllerGlyphChoice() ~= "none"
     hint:SetShown(showHints)
     for _, item in ipairs(hint.items) do
-        local visible = showHints and not (setupMode and item.labelKey == "Tabs")
+        local visible = showHints and not (setupMode and (item.labelKey == "Tabs" or item.action == "reset"))
         item:SetShown(visible)
+        item:SetAlpha(item.action == "reset" and not ResettableTab() and .4 or 1)
         if visible then visibleHints[#visibleHints + 1] = item end
     end
-    local hintColumns = math.max(1, math.min(#visibleHints, math.floor((width + 8) / 132)))
+    local hintColumns = math.max(1, math.min(#visibleHints, math.floor((width + 8) / 114)))
     local hintWidth = math.min(160, (width - (hintColumns - 1) * 8) / hintColumns)
     local hintTop = 0
     for first = 1, #visibleHints, hintColumns do
@@ -1081,6 +1109,18 @@ local function Adjust(direction)
     Render()
 end
 
+local function ResetCurrentTab()
+    if not window or not window:IsShown() then return end
+    local key = ResettableTab()
+    if not key then return end
+    if GameTooltip then GameTooltip:Hide() end
+    ns.ResetOptionsTab(key)
+    selected, rowOffset = 1, 0
+    if window.scrollbar then window.scrollbar.inputValue, window.scrollbar.inputRowOffset = nil, nil end
+    controllerHelpActive = true
+    Render()
+end
+
 local function Bind(key, action)
     local button = inputButtons[key]
     if not button then
@@ -1114,6 +1154,7 @@ local function UpdateBindings(active)
     Bind("PADRSHOULDER", function() ChangeTab(1) end)
     Bind("PAD1", Activate)
     Bind("PAD2", Close)
+    Bind("PAD3", ResetCurrentTab)
     bindingsConfigured = true
 end
 
@@ -1327,7 +1368,8 @@ local function Build()
         CreateControllerHintItem(hint, "select", "Select", selectFallback, 2),
         CreateControllerHintItem(hint, "adjust", "Adjust", "< >", 3),
         CreateControllerHintItem(hint, { left = "tabLeft", right = "tabRight" }, "Tabs", "LB/RB", 4),
-        CreateControllerHintItem(hint, "close", "Close", closeFallback, 5),
+        CreateControllerHintItem(hint, "reset", "Reset tab", "X", 5),
+        CreateControllerHintItem(hint, "close", "Close", closeFallback, 6),
     }
     hint.items = hintItems
     RefreshControllerHints(hintItems)

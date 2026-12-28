@@ -5,6 +5,7 @@ local RegisterLocaleBuilder = ns.RegisterLocaleBuilder
 -- Lines whose text is still in English have not been translated yet.
 
 RegisterLocaleBuilder("trTR", function() return {
+    ["Reset tab"] = "Sekmeyi sıfırla",
     ["Reset All"] = "Tümünü sıfırla",
     ["Reset %s"] = "%s ayarlarını sıfırla",
     ["This tab has no settings to reset."] = "Bu sekmede sıfırlanacak ayar yok.",

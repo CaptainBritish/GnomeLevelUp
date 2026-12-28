@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.9
+
+##### Bug Fixes and Optimization
+
+* Cleared up some leftover code from a few versions ago.
+* Optimized searching some more.
+* Appearance resets now work the same with a mouse or controller.
+* Added reset tab to controller options.
+* Reduced unnecessary work when resetting tabs and searching Options.
+* Debug controls now load only when needed. Removed leftover Options layout code.
+
 ## 2.0.8
 
 * Added a search box to Options

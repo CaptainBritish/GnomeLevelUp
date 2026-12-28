@@ -5,6 +5,7 @@ local RegisterLocaleBuilder = ns.RegisterLocaleBuilder
 -- Every new UI string needs an entry here and in the other non-English files.
 
 RegisterLocaleBuilder("koKR", function() return {
+    ["Reset tab"] = "탭 초기화",
     ["Reset All"] = "모두 초기화",
     ["Reset %s"] = "%s 초기화",
     ["This tab has no settings to reset."] = "이 탭에는 초기화할 설정이 없습니다.",

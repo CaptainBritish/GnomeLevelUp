@@ -5,6 +5,7 @@ local RegisterLocaleBuilder = ns.RegisterLocaleBuilder
 -- Every new UI string needs an entry here and in the other non-English files.
 
 RegisterLocaleBuilder("ruRU", function() return {
+    ["Reset tab"] = "Сбросить вкладку",
     ["Reset All"] = "Сбросить всё",
     ["Reset %s"] = "Сбросить: %s",
     ["This tab has no settings to reset."] = "На этой вкладке нет настроек для сброса.",

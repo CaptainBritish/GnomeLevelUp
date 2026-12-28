@@ -5,6 +5,7 @@ local RegisterLocaleBuilder = ns.RegisterLocaleBuilder
 -- Every new UI string needs an entry here and in the other non-English files.
 
 RegisterLocaleBuilder("zhTW", function() return {
+    ["Reset tab"] = "重設此頁",
     ["Reset All"] = "全部重設",
     ["Reset %s"] = "重設%s",
     ["This tab has no settings to reset."] = "此頁沒有可重設的設定。",

@@ -242,7 +242,6 @@ local function BuildOptions()
 
     local refreshers = {}
     local y = -16
-    local sections = {}
     local currentSection
     local function AddRefresher(refresh, area)
         refreshers[#refreshers + 1] = {refresh = refresh, area = area or currentSection and currentSection.key}
@@ -321,42 +320,13 @@ local function BuildOptions()
         if not optionLayout.defer then ns.RefreshOptionTooltip() end
     end
 
-    -- Section headers share the same vertical rhythm as the controls beneath them.
-    local function AddSectionHeader(text, key)
-        text = ns.L(text)
-        y = y - 6
-        local headerY = y
-        local section = {
-            key = key or text:lower():gsub("[^%w]+", "_"),
-            title = text,
-            headerY = headerY,
-            collapsed = ns.db and ns.db.collapsedSections and ns.db.collapsedSections[key or text:lower():gsub("[^%w]+", "_")] == true,
-        }
-        sections[#sections + 1] = section
-        currentSection = section
-
-        local header = CreateFrame("Button", nil, body)
-        header:SetSize(520, 26)
-        header:SetPoint("TOPLEFT", body, "TOPLEFT", LEFT - 4, headerY + 4)
-        header:SetHighlightTexture("Interface\\Buttons\\UI-Listbox-Highlight", "ADD")
-        section.header = header
-        TrackElement(header, LEFT - 4, headerY + 4)
-
-        local fs = body:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-        fs:SetPoint("LEFT", header, "LEFT", 4, 0)
-        fs:SetText((section.collapsed and "[+] " or "[-] ") .. text)
-        section.label = fs
-        header:SetScript("OnClick", function()
-            section.collapsed = not section.collapsed
-            ns.db.collapsedSections[section.key] = section.collapsed or nil
-            fs:SetText((section.collapsed and "[+] " or "[-] ") .. text)
-            ReflowSections()
-        end)
-        LayoutCell("header", headerY, LEFT, fs, header, { header, fs })
-        y = y - 30
+    -- Tabs only need a stable area key; visible dividers are built by OptionGroups.
+    local function BeginOptionsTab(key)
+        currentSection = {key = key}
+        y = y - 36
     end
 
-    local function AddLabel(text, rowY, x, debugOnly, debugRowY, debugRowHeight)
+    local function AddLabel(text, rowY, x, debugOnly)
         text = ns.L(text)
         local fs = body:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         fs:SetPoint("TOPLEFT", body, "TOPLEFT", x or LEFT, rowY - 5)
@@ -367,7 +337,7 @@ local function BuildOptions()
         return fs
     end
 
-    local function AddButton(text, width, x, rowY, onClick, debugOnly, debugRowY, debugRowHeight, parent)
+    local function AddButton(text, width, x, rowY, onClick, debugOnly, parent)
         local body = parent or body
         local trainerOnly = trainerOnlyControls[text]
         text = ns.L(text)
@@ -424,12 +394,11 @@ local function BuildOptions()
         end
     end
 
-    local function AddStepper(labelText, formatValue, getValue, adjust, debugOnly, debugRowY, debugRowHeight, leftOverride, controlXOverride, rowYOverride, isAvailable)
+    local function AddStepper(labelText, formatValue, getValue, adjust, debugOnly, leftOverride, controlXOverride, rowYOverride, isAvailable)
         local rowY = rowYOverride or y
         local left = leftOverride or LEFT
         local controlX = controlXOverride or CONTROL_X
-        local trackedRowY = debugRowY or rowY
-        local label = AddLabel(labelText, rowY, left, debugOnly, trackedRowY, debugRowHeight)
+        local label = AddLabel(labelText, rowY, left, debugOnly)
         local valueText = body:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         valueText:SetPoint("TOPLEFT", body, "TOPLEFT", controlX + 30, rowY - 5)
         valueText:SetWidth(60)
@@ -450,11 +419,11 @@ local function BuildOptions()
         minus = AddButton("-", 24, controlX, rowY, function()
             adjust(-1)
             refresh()
-        end, debugOnly, trackedRowY, debugRowHeight)
+        end, debugOnly)
         plus = AddButton("+", 24, controlX + 96, rowY, function()
             adjust(1)
             refresh()
-        end, debugOnly, trackedRowY, debugRowHeight)
+        end, debugOnly)
         local cell = LayoutCell("stepper", rowY, left, label, nil, { label, valueText, minus, plus }, debugOnly,
             { value = valueText, minus = minus, plus = plus, optionLabel = labelText, isAvailable = isAvailable })
         AddRefresher(refresh, debugOnly and "debug" or nil)
@@ -466,17 +435,17 @@ local function BuildOptions()
         local setting = ns.OPTION_SETTINGS[key]
         return AddStepper(setting.label, setting.format, setting.get,
             function(direction) ns.AdjustNumericOption(key, direction) end,
-            nil, nil, nil, left, controlX, rowY, setting.isAvailable)
+            nil, left, controlX, rowY, setting.isAvailable)
     end
 
     local dropdownCount = 0
 
-    local function AddDropdown(labelText, choices, getCurrent, onSelect, rowYOverride, widthOverride, leftOverride, controlXOverride, debugOnly, debugRowHeight)
+    local function AddDropdown(labelText, choices, getCurrent, onSelect, rowYOverride, widthOverride, leftOverride, controlXOverride, debugOnly)
         dropdownCount = dropdownCount + 1
         local rowY = rowYOverride or y
         local labelX = leftOverride or LEFT
         local controlX = controlXOverride or CONTROL_X
-        local label = AddLabel(labelText, rowY, labelX, debugOnly, rowY, debugRowHeight)
+        local label = AddLabel(labelText, rowY, labelX, debugOnly)
         local dd = CreateFrame("Frame", "GnomeLevelUpDropdown" .. dropdownCount, body, "UIDropDownMenuTemplate")
         dd:SetPoint("TOPLEFT", body, "TOPLEFT", controlX - 16, rowY + 2)
         TrackElement(dd, controlX - 16, rowY + 2, debugOnly)
@@ -544,7 +513,7 @@ local function BuildOptions()
         return refresh, dd, label
     end
 
-    local function AddCheckbox(labelText, getValue, setValue, xOverride, rowYOverride, debugOnly, debugRowHeight, debugRowY, parent)
+    local function AddCheckbox(labelText, getValue, setValue, xOverride, rowYOverride, debugOnly, parent)
         local body = parent or body
         local setting = ns.OPTION_SETTINGS_BY_LABEL[labelText]
         if setting and not setting.step then getValue, setValue = setting.get, setting.set end
@@ -644,7 +613,7 @@ local function BuildOptions()
         return Make("-", -1), Make("+", 1)
     end
 
-    AddSectionHeader("Appearance", "appearance")
+    BeginOptionsTab("appearance")
 
     local appearanceRow = y
     local _, portraitDropdown = AddDropdown("Portrait", ns.PORTRAIT_CHOICES,
@@ -722,7 +691,7 @@ local function BuildOptions()
         local backgroundHue = labelText == "Background hue"
         local rowY = rowYOverride or y
         local left = xOverride or LEFT
-        local label = AddLabel(labelText, rowY, left, debugOnly, rowY, 34)
+        local label = AddLabel(labelText, rowY, left, debugOnly)
         local swatch = CreateFrame("Button", nil, body)
         swatch:SetSize(40, 20)
         swatch:SetPoint("TOPLEFT", body, "TOPLEFT", left + 170, rowY - 1)
@@ -766,7 +735,7 @@ local function BuildOptions()
         function(dir)
             ns.db.bgOpacity = math.max(0, math.min(1, ns.db.bgOpacity + dir * 0.05))
             ns.ApplyBackgroundOpacity(ns.db.bgOpacity)
-        end, nil, nil, nil, LEFT, CONTROL_X, y)
+        end, nil, LEFT, CONTROL_X, y)
 
     local _, costSizeCell = AddNumericOption("abilityCostSize", LEFT, CONTROL_X, y)
     costSizeCell.isVisible = ns.TrainerCostsEnabled
@@ -784,7 +753,7 @@ local function BuildOptions()
     end
 
     local function AddColorsSection()
-        AddSectionHeader("Colors", "colors")
+        BeginOptionsTab("colors")
 
         AddSmallSectionLabel("Textures")
         AddColorPicker("Background hue",
@@ -903,8 +872,6 @@ local function BuildOptions()
         y = y - height
     end
     DeferDebugControls(math.ceil(#textureColorChoices / 2) * (34 + 64), function()
-        local textureSwatches = {}
-        local textureTransformControls = {}
         local textureGridStartY = y
         for _, entry in ipairs(textureColorChoices) do
             local index = _
@@ -913,7 +880,7 @@ local function BuildOptions()
             local row = math.floor((index - 1) / 2)
             local rowY = textureGridStartY - row * 34
             local x0 = LEFT + column * 270
-            textureSwatches[key] = AddColorPicker(ns.L("%s hue", ns.L(label)),
+            AddColorPicker(ns.L("%s hue", ns.L(label)),
                 function()
                     return (ns.db.backgroundTextureColors and ns.db.backgroundTextureColors[key]) or WHITE_COLOR
                 end,
@@ -932,7 +899,7 @@ local function BuildOptions()
             local row = math.floor((index - 1) / 2)
             local rowY = textureTransformStartY - row * 64
             local x0 = LEFT + column * 270
-            local _, rotationDropdown = AddDropdown(ns.L("%s rotation", ns.L(label)), ns.BACKGROUND_ROTATION_CHOICES,
+            AddDropdown(ns.L("%s rotation", ns.L(label)), ns.BACKGROUND_ROTATION_CHOICES,
                 function()
                     local transform = ns.db.backgroundTextureTransforms[key]
                     return transform and tonumber(transform.rotation) or 0
@@ -940,9 +907,9 @@ local function BuildOptions()
                 function(value)
                     ns.db.backgroundTextureTransforms[key].rotation = value
                     ns.ApplyBackgroundAppearance()
-                end, rowY, 52, x0, x0 + 170, true, 64)
+                end, rowY, 52, x0, x0 + 170, true)
             local flipRowY = rowY - 30
-            local flipH = AddCheckbox("Flip H",
+            AddCheckbox("Flip H",
                 function()
                     local transform = ns.db.backgroundTextureTransforms[key]
                     return transform and transform.flipX
@@ -950,8 +917,8 @@ local function BuildOptions()
                 function(value)
                     ns.db.backgroundTextureTransforms[key].flipX = value
                     ns.ApplyBackgroundAppearance()
-                end, x0, flipRowY, true, 64, rowY)
-            local flipV = AddCheckbox("Flip V",
+                end, x0, flipRowY, true)
+            AddCheckbox("Flip V",
                 function()
                     local transform = ns.db.backgroundTextureTransforms[key]
                     return transform and transform.flipY
@@ -959,12 +926,7 @@ local function BuildOptions()
                 function(value)
                     ns.db.backgroundTextureTransforms[key].flipY = value
                     ns.ApplyBackgroundAppearance()
-                end, x0 + 130, flipRowY, true, 64, rowY)
-            textureTransformControls[#textureTransformControls + 1] = {
-                dropdown = rotationDropdown,
-                flipH = flipH,
-                flipV = flipV,
-            }
+                end, x0 + 130, flipRowY, true)
         end
         y = textureTransformStartY - math.ceil(#textureColorChoices / 2) * 64
     end)
@@ -1097,7 +1059,7 @@ local function BuildOptions()
         function(value)
             ns.db.suspendPreview = value
             ns.RefreshPreviewSuspension()
-        end, LEFT, 0, nil, nil, nil, footer)
+        end, LEFT, 0, nil, footer)
     local previewMenu
     local previewCounts = { 0, 3, 9, 12 }
     local function PreviewWithCount(count)
@@ -1138,14 +1100,14 @@ local function BuildOptions()
             previewMenu:Hide()
         end
         toggleMenu(1, nil, previewMenu, button, 0, 0)
-    end, nil, nil, nil, footer)
+    end, nil, footer)
     previewButton:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     local resetAll = AddButton("Reset All", 150, LEFT + 320, 0, function()
         optionTabs:Reset(true)
-    end, nil, nil, nil, footer)
+    end, nil, footer)
     local resetTab = AddButton("Reset this tab", 190, LEFT + 480, 0, function()
         optionTabs:Reset(false)
-    end, nil, nil, nil, footer)
+    end, nil, footer)
     optionTabs.resetAllButton, optionTabs.resetButton = resetAll, resetTab
     if resetTab.SetMotionScriptsWhileDisabled then resetTab:SetMotionScriptsWhileDisabled(true) end
     resetTab:SetScript("OnEnter", function(self)
@@ -1159,7 +1121,7 @@ local function BuildOptions()
 
     AddColorsSection()
 
-    AddSectionHeader("Animation", "animation")
+    BeginOptionsTab("animation")
 
     local function EffectToggle(label, key)
         local setting = ns.OPTION_SETTINGS[key]
@@ -1195,7 +1157,7 @@ local function BuildOptions()
         function() return ns.db.animSpeedMultiplier end,
         function(dir)
             ns.db.animSpeedMultiplier = math.max(0.25, math.min(3.0, ns.db.animSpeedMultiplier + dir * 0.25))
-        end, nil, nil, nil, LEFT, CONTROL_X, animationRow)
+        end, nil, LEFT, CONTROL_X, animationRow)
 
     AddDropdown("Slide direction", {
         { value = "none", label = "None" },
@@ -1207,7 +1169,7 @@ local function BuildOptions()
         animationRow, 140, LEFT + 270, CONTROL_X + 270)
     y = animationRow - 36
 
-    AddSectionHeader("Mode", "mode")
+    BeginOptionsTab("mode")
 
     AddSettingCheckboxPair("screenshotMilestones", "screenshotEveryLevel")
     AddSettingCheckboxPair("screenshotPersonalBests", "screenshotGuildRecords")
@@ -1281,17 +1243,17 @@ local function BuildOptions()
                 end
             end
             ns.ResetDebugSettings()
-        end, true, y, 32)
+        end, true)
         y = y - 32
         local allGrimoiresCheck = AddCheckbox("Show all available grimoires",
             function() return ns.db.showAllWarlockGrimoires == true end,
             function(v) ns.db.showAllWarlockGrimoires = v end,
-            LEFT, y, true, 32, y)
+            LEFT, y, true)
         allGrimoiresCheck.gluOptionsCell.isVisible = ns.TrainerAbilitiesEnabled
         local trainerReportCheck = AddCheckbox("Complete trainer reporting",
             function() return ns.db.completeTrainerReporting == true end,
             function(v) ns.db.completeTrainerReporting = v end,
-            LEFT + 270, y, true, 32, y)
+            LEFT + 270, y, true)
         trainerReportCheck.gluOptionsCell.isVisible = IsForeverMode
         y = y - 32
 
@@ -1367,18 +1329,18 @@ local function BuildOptions()
         AddButton("Fill sample times (20h)", 210, LEFT, y, function()
             ns.SetLevelHistorySamples(true)
             optionTabs:Select("level_history")
-        end, true, y, 32)
+        end, true)
         AddButton("Clear sample history", 180, LEFT + 230, y, function()
             ns.SetLevelHistorySamples(false)
-        end, true, y, 32)
+        end, true)
         y = y - 32
 
         AddButton("Print performance report", 170, LEFT, y, function()
             ns.PrintPerformanceDiagnostics()
-        end, true, y, 32)
+        end, true)
         AddButton("Reset performance data", 170, LEFT + 180, y, function()
             ns.ResetPerformanceDiagnostics()
-        end, true, y, 32)
+        end, true)
         y = y - 32
 
         AddStepper("Portrait ring scale",
@@ -1388,7 +1350,7 @@ local function BuildOptions()
                 ns.db[ns.GetPortraitRingSettingKey("Scale")] = math.max(0.5, math.min(2.0,
                     (tonumber(ns.db[ns.GetPortraitRingSettingKey("Scale")]) or 1.0) + dir * 0.05))
                 ns.RefreshPortraitGeometry()
-            end, true, y, 34)
+            end, true)
 
         AddStepper("Portrait ring offset X",
             function(v) return string.format("%+.0f", v) end,
@@ -1401,7 +1363,7 @@ local function BuildOptions()
                 ns.db[ns.GetPortraitRingSettingKey("Offset")].x = math.max(-50, math.min(50,
                     (tonumber(ns.db[ns.GetPortraitRingSettingKey("Offset")].x) or 0) + dir))
                 ns.RefreshPortraitGeometry()
-            end, true, y, 34)
+            end, true)
 
         AddStepper("Portrait ring offset Y",
             function(v) return string.format("%+.0f", v) end,
@@ -1414,7 +1376,7 @@ local function BuildOptions()
                 ns.db[ns.GetPortraitRingSettingKey("Offset")].y = math.max(-50, math.min(50,
                     (tonumber(ns.db[ns.GetPortraitRingSettingKey("Offset")].y) or 0) + dir))
                 ns.RefreshPortraitGeometry()
-            end, true, y, 34)
+            end, true)
 
     end)
 
@@ -1434,7 +1396,7 @@ local function BuildOptions()
         modeFooterRow, 180, LEFT + 270, CONTROL_X + 270)
     y = modeFooterRow - 36
 
-    AddSectionHeader("Level History", "level_history")
+    BeginOptionsTab("level_history")
     AddSettingCheckbox("showLevelTime", LEFT, y)
     AddSettingCheckbox("guildTimeSync", LEFT + 270, y)
     y = y - 34
@@ -1458,9 +1420,11 @@ local function BuildOptions()
             historyFrame.character = value
             if historyReset then historyReset:SetEnabled(value ~= nil) end
         end, y, 220)
-    AddDropdown("History mode", { { value = "retail", label = "Retail" }, { value = "forever", label = "WoW: Forever" } },
-        function() return historyFrame.flavor end,
-        function(value) historyFrame.flavor = value end, y, 180, LEFT + 270, CONTROL_X + 270, true)
+    DeferDebugControls(0, function()
+        AddDropdown("History mode", { { value = "retail", label = "Retail" }, { value = "forever", label = "WoW: Forever" } },
+            function() return historyFrame.flavor end,
+            function(value) historyFrame.flavor = value end, y, 180, LEFT + 270, CONTROL_X + 270, true)
+    end)
     y = y - 36
     historyReset = AddButton("Reset this character's times", 220, LEFT, y, function()
         ns.ClearCharacterLevelTimes(historyFrame.character)
@@ -1483,7 +1447,7 @@ local function BuildOptions()
         if optionTabs.selected == "level_history" then ReflowSections() end
     end
 
-    AddSectionHeader("Trainer Data", "trainer_data")
+    BeginOptionsTab("trainer_data")
 
     AddSettingCheckbox("showNewAbilities", LEFT, y)
     AddCheckbox("Use horizontal scrolling",
@@ -1526,7 +1490,7 @@ local function BuildOptions()
     end)
     y = y - 34
 
-    AddSectionHeader("Sound", "sound")
+    BeginOptionsTab("sound")
     local soundRefreshStart = #refreshers + 1
 
     AddCheckboxPair({
@@ -1776,7 +1740,7 @@ local function BuildOptions()
     end
 
     do
-        AddSectionHeader("Profile", "profile")
+        BeginOptionsTab("profile")
         AddCheckbox("Save per Character", ns.GetSavePerCharacter, ns.SetSavePerCharacter)
         AddDropdown("Profile", ns.GetProfileChoices, ns.GetActiveProfileName, ns.SelectProfile)
         AddLabel("Changes are saved automatically.", y):SetWidth(520)
@@ -1837,7 +1801,7 @@ local function BuildOptions()
         end
     end
 
-    AddSectionHeader("Cache Status", "cache_status")
+    BeginOptionsTab("cache_status")
 
     AddDropdown("Mode", ns.MODE_CHOICES,
         function() return ns.db.forceFlavor or "auto" end,
@@ -1949,17 +1913,8 @@ local function BuildOptions()
         refreshQueued = false
         refreshing = true
         if optionTabs.selected == "debug" and not ns.IsDebugEnabled() then optionTabs.selected = "mode" end
-        for _, section in ipairs(sections) do
-            section.collapsed = ns.db.collapsedSections and ns.db.collapsedSections[section.key] == true
-            local title = section.title
-            if ns.GetCurrentFlavor() == "retail" then
-                if section.key == "trainer_data" then title = "Abilities" end
-                if section.key == "cache_status" then title = "Mode" end
-            end
-            section.label:SetText((section.collapsed and "[+] " or "[-] ") .. ns.L(title))
-        end
         optionLayout.defer = true
-        if ns.IsDebugEnabled() and debugBuilders then
+        if ns.IsDebugEnabled() and debugBuilders and (optionTabs.selected == "debug" or optionTabs.query ~= "") then
             for _, build in ipairs(debugBuilders) do build() end
             debugBuilders = nil
             panel.gluDebugOptionsBuilt = true

@@ -246,8 +246,7 @@ function ns.CreateOptionsLayout(parent, minimumHeight)
             local cells = {}
             for _, cell in ipairs(self.rows[originalY]) do
                 if not cell.skip then
-                    local shown = (self.filterCell ~= nil or cell.kind == "header" or not (cell.section and cell.section.collapsed))
-                        and (not self.filterCell or self.filterCell(cell))
+                    local shown = (not self.filterCell or self.filterCell(cell))
                         and (not cell.debugOnly or debugEnabled)
                         and (not cell.isVisible or cell.isVisible())
                         and (not cell.subsection or cell.subsection.available

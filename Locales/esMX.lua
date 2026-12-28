@@ -8,6 +8,7 @@ local RegisterLocaleBuilder = ns.RegisterLocaleBuilder
 -- Reuse Spanish vocabulary while keeping independent enable/disable flags.
 RegisterLocaleBuilder("esMX", ns.BuildSpanishLocale)
 RegisterLocaleBuilder("esMX", function() return {
+    ["Reset tab"] = "Restablecer pestaña",
     ["Reset All"] = "Restablecer todo",
     ["Reset %s"] = "Restablecer %s",
     ["This tab has no settings to reset."] = "Esta pestaña no tiene ajustes que restablecer.",

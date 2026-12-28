@@ -158,8 +158,7 @@ function ns.GroupMouseOptions(layout)
     local groups, order, hidden = {}, {}, {}
     for _, cell in ipairs(cells) do
         local area = cell.debugOnly and "debug" or cell.section and cell.section.key
-        if cell.kind == "header" then hidden[#hidden + 1] = cell
-        elseif cell.subsectionLabel then
+        if cell.subsectionLabel then
             cell.skip = true
             for _, widget in ipairs(cell.widgets) do widget:Hide() end
         else

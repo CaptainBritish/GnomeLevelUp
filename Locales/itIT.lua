@@ -5,6 +5,7 @@ local RegisterLocaleBuilder = ns.RegisterLocaleBuilder
 -- Every new UI string needs an entry here and in the other non-English files.
 
 RegisterLocaleBuilder("itIT", function() return {
+    ["Reset tab"] = "Reimposta scheda",
     ["Reset All"] = "Reimposta tutto",
     ["Reset %s"] = "Reimposta %s",
     ["This tab has no settings to reset."] = "Questa scheda non contiene impostazioni da reimpostare.",

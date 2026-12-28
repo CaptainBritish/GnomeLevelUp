@@ -15,7 +15,7 @@ local function CommitFocusedInputs(layout)
 end
 
 function ns.CreateOptionsTabs(panel, chrome, scroll, layout)
-    local tabs = { selected = "appearance", scrollPositions = {}, buttons = {}, query = "" }
+    local tabs = { selected = "appearance", scrollPositions = {}, buttons = {}, query = "", searchWords = {} }
     local definitions = {
         {"appearance", "Appearance"}, {"colors", "Colors"}, {"animation", "Animation"},
         {"mode", "Mode"}, {"trainer_data", "Trainer Data"}, {"sound", "Sound"},
@@ -64,16 +64,24 @@ function ns.CreateOptionsTabs(panel, chrome, scroll, layout)
         local label = cell.optionLabel or cell.label and cell.label:GetText()
             or cell.control and cell.control.GetText and cell.control:GetText() or ""
         local description, source = ns.GetOptionDescription(label)
-        local text = table.concat({label, source or "", source and ns.L(source) or "",
-            description and ns.L(description) or "", cell.subsection and ns.L(cell.subsection.title) or ""}, " "):lower()
-        for word in self.query:gmatch("%S+") do
-            if not text:find(word, 1, true) then return false end
+        local locale, group = ns.GetLocale(), cell.subsection and cell.subsection.title
+        -- Keep one text entry per control, independent of how many queries are
+        -- typed. Locale, label and help changes replace it on the next match.
+        local cached = cell.searchCache
+        if not cached or cached.locale ~= locale or cached.label ~= label or cached.source ~= source
+            or cached.description ~= description or cached.group ~= group then
+            cached = {locale = locale, label = label, source = source, description = description, group = group,
+                text = table.concat({label, source or "", source and ns.L(source) or "",
+                    description and ns.L(description) or "", group and ns.L(group) or ""}, " "):lower()}
+            cell.searchCache = cached
+        end
+        for _, word in ipairs(self.searchWords) do
+            if not cached.text:find(word, 1, true) then return false end
         end
         return true
     end
     layout.matchesSearch = function(cell) return tabs:Matches(cell) end
     layout.filterCell = function(cell)
-        if cell.kind == "header" and not cell.subsectionHeader then return false end
         local key = cell.debugOnly and "debug" or cell.section and cell.section.key
         if tabs.query ~= "" then return cell.subsectionHeader or tabs:Matches(cell) end
         return key == tabs.selected
@@ -86,6 +94,8 @@ function ns.CreateOptionsTabs(panel, chrome, scroll, layout)
         if GameTooltip then GameTooltip:Hide() end
         if type(CloseDropDownMenus) == "function" then CloseDropDownMenus() end
         self.query, layout.searching = query, query ~= ""
+        self.searchWords = {}
+        for word in query:gmatch("%S+") do self.searchWords[#self.searchWords + 1] = word end
         if self.onSelect then self.onSelect() else layout:Reflow() end
         if scroll then scroll:SetVerticalScroll(query ~= "" and 0 or self.scrollPositions[self.selected] or 0) end
     end

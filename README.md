@@ -1,6 +1,6 @@
 # GnomeLevelUp
 
-**Version 2.0.8 · WoW Forever and Retail**
+**Version 2.0.9 · WoW Forever and Retail**
 
 A CRPG-inspired level-up screen showing stat gains, available abilities and
 level times, with customizable themes, sounds and controller support.
@@ -42,6 +42,7 @@ until combat ends is enabled by default.
 
 For hidden ability boxes, right-click reveals all remaining abilities. Controller
 confirm reveals one; X/Square reveals all (Y on Nintendo).
+In Controller Options, X/Square resets the current tab (Y on Nintendo).
 
 ## Guild records
 

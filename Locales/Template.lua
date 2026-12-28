@@ -18,6 +18,7 @@ local _, ns = ...
 local RegisterLocaleBuilder = ns.RegisterLocaleBuilder
 
 RegisterLocaleBuilder("enUS", function() return {
+    ["Reset tab"] = "Reset tab",
     ["Reset All"] = "Reset All",
     ["Reset %s"] = "Reset %s",
     ["This tab has no settings to reset."] = "This tab has no settings to reset.",

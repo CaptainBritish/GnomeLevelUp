@@ -5,6 +5,7 @@ local RegisterLocaleBuilder = ns.RegisterLocaleBuilder
 -- Every new UI string needs an entry here and in the other non-English files.
 
 RegisterLocaleBuilder("ptBR", function() return {
+    ["Reset tab"] = "Redefinir aba",
     ["Reset All"] = "Redefinir tudo",
     ["Reset %s"] = "Redefinir %s",
     ["This tab has no settings to reset."] = "Esta aba não tem configurações para redefinir.",

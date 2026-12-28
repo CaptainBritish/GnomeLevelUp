@@ -202,6 +202,7 @@ RegisterLocaleBuilder("esES", ns.BuildSpanishLocale)
 -- Register the startup message before selecting the initial language.
 -- Core applies the saved choice at ADDON_LOADED.
 RegisterLocaleBuilder("esES", function() return {
+    ["Reset tab"] = "Restablecer pestaña",
     ["Reset All"] = "Restablecer todo",
     ["Reset %s"] = "Restablecer %s",
     ["This tab has no settings to reset."] = "Esta pestaña no tiene ajustes que restablecer.",

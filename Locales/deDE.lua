@@ -5,6 +5,7 @@ local RegisterLocaleBuilder = ns.RegisterLocaleBuilder
 -- Every new UI string needs an entry here and in the other non-English files.
 
 RegisterLocaleBuilder("deDE", function() return {
+    ["Reset tab"] = "Reiter zurücksetzen",
     ["Reset All"] = "Alles zurücksetzen",
     ["Reset %s"] = "%s zurücksetzen",
     ["This tab has no settings to reset."] = "Dieser Reiter hat keine Einstellungen zum Zurücksetzen.",

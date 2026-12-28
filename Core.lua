@@ -1749,8 +1749,7 @@ function ns.ResetOptionsTab(key)
     if key == "debug" then return ns.ResetDebugSettings() end
     local keys = tabResetKeys[key]
     if not keys then return false end
-    ns.InvalidateColorPicker()
-    if key == "sound" and ns.StopAnimationSounds then ns.StopAnimationSounds(true) end
+    if key == "appearance" or key == "colors" then ns.InvalidateColorPicker() end
     ResetSettingKeys(keys)
     if key == "appearance" then
         for _, spec in ipairs(ns.MODEL_SETTINGS) do ns.db[spec.key] = CopySetting(defaults[spec.key]) end
@@ -1758,34 +1757,49 @@ function ns.ResetOptionsTab(key)
             GnomeLevelUpCharacterDB.portraitModelTuning = nil
             GnomeLevelUpCharacterDB.separateDruidPortraitSettings = nil
         end
+        ns.RefreshClassIcon()
+        ns.ApplyCurrentAppearance()
     elseif key == "colors" then
         ns.db.classColorBackup, ns.db.classColorOverrides = nil, nil
         ns.SyncClassColors()
+        ns.ApplyTextShadow(ns.db.showTextShadow)
+    elseif key == "animation" then
+        ns.RefreshVisualEffects()
+        ns.RefreshMaxLevelCelebration()
+        ns.RefreshPopupContent()
+        ns.RefreshPreviewSuspension()
+    elseif key == "mode" then
+        ns.ApplyClickThrough(ns.db.clickThrough)
+        ns.ApplyAddonState(true)
+        ns.SetMinimapButtonShown(ns.db.minimapButtonShown)
+        ns.RefreshMinimapTrainingCount()
+        ns.RefreshControllerGlyph()
+        ns.RefreshPopupLayout()
+        ns.RefreshPreviewSuspension()
+    elseif key == "trainer_data" then
+        ns.RefreshPopupContent()
+        ns.RefreshMinimapTrainingCount()
+        ns.RefreshPreviewSuspension()
     elseif key == "sound" then
+        if ns.StopAnimationSounds then ns.StopAnimationSounds(true) end
         ns.SoundSelectionChanged()
+    elseif key == "level_history" then
+        ns.RequestLevelPlayedTime()
+        ns.RefreshLevelPaceDisplay()
+        if ns.RefreshGuildTimeSync then ns.RefreshGuildTimeSync() end
+        if ns.RefreshLevelHistoryOptions then ns.RefreshLevelHistoryOptions() end
     elseif key == "cache_status" then
         if ns.InvalidateTrainerIndex then ns.InvalidateTrainerIndex() end
         if ns.RefreshBlizzardSuppression then ns.RefreshBlizzardSuppression() end
+        ns.ApplyAddonState(false)
+        ns.RefreshPopupContent()
+        ns.RefreshMinimapTrainingCount()
     end
     if ns.db.collapsedSections then
         for group in pairs(ns.db.collapsedSections) do
             if group:sub(1, #key + 1) == key .. ":" then ns.db.collapsedSections[group] = nil end
         end
     end
-    if ns.ApplyPlayerModelSettings then ns.ApplyPlayerModelSettings() end
-    if ns.ApplyColors then ns.ApplyColors() end
-    if ns.ApplyTextShadow then ns.ApplyTextShadow(ns.db.showTextShadow) end
-    if ns.ApplyClickThrough then ns.ApplyClickThrough(ns.db.clickThrough) end
-    if ns.SetMinimapButtonShown then ns.SetMinimapButtonShown(ns.db.minimapButtonShown) end
-    if ns.RefreshMinimapTrainingCount then ns.RefreshMinimapTrainingCount() end
-    if ns.RefreshClassIcon then ns.RefreshClassIcon() end
-    if ns.RefreshVisualEffects then ns.RefreshVisualEffects() end
-    if ns.RefreshPreviewSuspension then ns.RefreshPreviewSuspension() end
-    if key == "trainer_data" or key == "animation" or key == "mode" or key == "cache_status" then
-        if ns.RefreshPopupContent then ns.RefreshPopupContent() end
-    end
-    if key == "mode" then ns.ApplyAddonState(true) end
-    ns.ApplyCurrentAppearance()
     if ns.QueueOptionsRefresh then ns.QueueOptionsRefresh() end
     return true
 end
